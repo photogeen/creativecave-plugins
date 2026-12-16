@@ -58,7 +58,7 @@ Original MPC port by sd88me: {item['src']}
 Panel installer: https://github.com/photogeen/creativecave-plugins
 """
     base = 'Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/'
-    with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+    with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=5,strict_timestamps=False) as z:
         z.writestr('START HERE.txt',instructions)
         z.writestr('Setup.html',html)
         z.write(hub/'panel/LICENSE.txt','Panel-LICENSE.txt')
