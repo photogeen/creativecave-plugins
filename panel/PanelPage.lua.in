@@ -196,6 +196,15 @@ end
 local banks = {"Preset A","Preset B","Internal","01  Pop","02  Orchestral","03  Piano","04  Vintage Synth","05  World","06  Dance","07  Super Sound Set","08  Keyboards of the 60s and 70s","09  Session","10  Bass & Drum","11  Techno","12  HipHop","13  Vocal","14  Asia","15  Special FX","16  Orchestral II","17  Country","18  Latin","19  House","RD-500"}
 local short = {"Preset A","Preset B","Internal","01 Pop","02 Orchestra","03 Piano","04 Vintage","05 World","06 Dance","07 Super Set","08 Keys","09 Session","10 Bass/Drum","11 Techno","12 HipHop","13 Vocal","14 Asia","15 FX","16 Orch II","17 Country","18 Latin","19 House","RD-500"}
 local catalog = __LOCAL_CATALOG__
+-- Display a dense list but send stable bank IDs to the VST3.
+local installed, hostBank, listIndex = {}, {}, {}
+for id,row in ipairs(catalog) do
+    if id<=3 or #row~=1 or row[1]~="Unavailable" then
+        installed[#installed+1]=banks[id]
+        hostBank[#installed]=id-1
+    end
+    listIndex[id]=#installed
+end
 local function number(p,steps)
     return math.floor((MaschineHelper.getModulatedValueNormalized(p) or 0)*steps+.5)
 end
@@ -358,8 +367,8 @@ function PanelPage:jvDraw()
     local params=self.ParameterHandler.Parameters
     local bank=number(params[1],22)+1
     local isBank=self.JVCap==1
-    local items=isBank and banks or catalog[bank]
-    local pos=isBank and bank or math.min(#items,number(params[2],254)+1)
+    local items=isBank and installed or catalog[bank]
+    local pos=isBank and listIndex[bank] or math.min(#items,number(params[2],254)+1)
     local key=self.JVCap.."/"..bank.."/"..pos
     if key==self.JVLast then return end
     self.JVLast=key
@@ -492,14 +501,15 @@ function PanelPage:onScreenEncoder(i,inc)
     self.JVDelta=self.JVDelta-dir*count*step
     local params=self.ParameterHandler.Parameters
     local p=params[i]
-    local max=i==1 and 22 or #catalog[number(params[1],22)+1]-1
-    local pos=number(p,i==1 and 22 or 254)
+    local max=i==1 and #installed-1 or #catalog[number(params[1],22)+1]-1
+    local raw=number(p,i==1 and 22 or 254)
+    local pos=i==1 and listIndex[raw+1]-1 or raw
     -- Coalesced input still selects the adjacent patch, in either direction.
     local stride=i==2 and 1 or math.min(count,4)
     local target=math.max(0,math.min(max,pos+dir*stride))
     if target~=pos then
         if i==1 then
-            move(p,target-pos,true,true)
+            move(p,hostBank[target+1]-raw,true,true)
         else
             -- A wheel tick may span two of the 254 intervals on the host.
             -- After detecting this, use fine encoder increments with readback.

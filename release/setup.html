@@ -17,7 +17,7 @@ input::file-selector-button{background:#343941;color:white;margin-right:10px}but
 <p>On Maschine+, choose Settings → System → Advanced → Custom Resources → EXPORT. Select the exported <strong>Built-in/3.7.3</strong> folder below. Only five files are read.</p>
 <input id="base" type="file" webkitdirectory multiple aria-label="Exported 3.7.3 folder"></section>
 <section><h2>MINI-JV only · personal ROMs</h2>
-<p>Choose your five JV-880 v1.0.0 files, or all 26 files including expansions. If you already have MINI-JV, you can select the existing <strong>catalog.tsv</strong> alone to keep your patch names when rebuilding the panel.</p>
+<p>Select the five JV-880 v1.0.0 files and any SR-JV80 cards (01–19) together. The two RD-500 files are optional as a pair. When changing cards, back up the existing roms folder and move it off the card before copying the new one. If you already have MINI-JV, you can select the existing <strong>catalog.tsv</strong> alone to keep your patch names when rebuilding the panel.</p>
 <input id="rom" type="file" multiple accept=".bin,.BIN,.tsv" aria-label="Personal ROM files or existing catalog.tsv"></section>
 <button id="make">Prepare SD files</button> <a id="save" hidden download="CreativeCave-Setup.zip">Save ZIP ↓</a>
 <p id="status" role="status"></p>
@@ -75,20 +75,26 @@ async function importROMs(list,out){
  const rom=out[romRoot+"jv880_rom2.bin"];
  check(text.decode(rom).includes("VERSION 1.00"),"JV-880 firmware v1.0.0 required");
  const rows=[0x10ce0,0x18ce0,0x08ce0].map(x=>names(rom,x,64));
- if(list.length===5){while(rows.length<23)rows.push(["Unavailable"])}
- else{
-  check(list.length===26,"Select just the five base files or the complete set of 26.");
+ {
+  const cards=new Map();
+  for(const f of list){
+   if(/^jv880_(rom[12]|waverom[12]|nvram)\.bin$/i.test(f.name)||/^rd500_(patches|expansion)\.bin$/i.test(f.name))continue;
+   const m=f.name.match(/^SR-JV80-(0[1-9]|1[0-9])(?:[ _].*?)?(?: - CS (0x[0-9a-f]{8}))?\.bin$/i);
+   check(m,"Expected SR-JV80-01.bin through SR-JV80-19.bin. Check "+f.name);
+   check(!cards.has(+m[1]),"Duplicate SR-JV80-"+m[1]);
+   cards.set(+m[1],{file:f,id:m[1],checksum:m[2]});
+  }
   const scramble=(x,bits)=>bits.reduce((v,j,i)=>v|(((x>>>j)&1)<<i),0);
   const addr=[2,0,3,4,1,9,13,10,18,17,6,15,11,16,8,5,12,7,14,19];
   const lut=Uint8Array.from({length:256},(_,i)=>scramble(i,[2,0,4,5,7,6,3,1]));
   for(let i=1;i<=19;i++){
-   const prefix="SR-JV80-"+String(i).padStart(2,"0")+" ";
-   const file=list.find(f=>f.name.startsWith(prefix));
-   const m=file&&file.name.match(/^(SR-JV80-\d\d [^/:\\]+) - CS (0x[0-9a-f]{8})\.bin$/i);
-   check(m,"Expected "+prefix+"… - CS 0x12345678.bin");
-   const buf=await take(file.name,8388608,"expansions/"+m[1].replaceAll(" ","_")+".bin");
-   let sum=0;for(let j=0;j<buf.length;j++)sum+=buf[j];
-   check(sum===Number(m[2]),"Checksum mismatch: "+file.name);
+   if(!cards.has(i)){rows.push(["Unavailable"]);continue}
+   const {file,id,checksum}=cards.get(i);
+   const buf=await take(file.name,8388608,"expansions/SR-JV80-"+id+".bin");
+   if(checksum){
+    let sum=0;for(let j=0;j<buf.length;j++)sum+=buf[j];
+    check(sum===Number(checksum),"Checksum mismatch: "+file.name);
+   }
    const get=x=>lut[buf[(x&~0xfffff)|addr.reduce((v,j,i)=>v|(((x>>>i)&1)<<j),0)]];
    const num=(x,n)=>Array.from({length:n},(_,i)=>get(x+i)).reduce((a,b)=>a*256+b,0);
    const count=num(102,2),start=num(140,4);
@@ -97,12 +103,14 @@ async function importROMs(list,out){
     const b=get(start+r*362+k);return b>127?"�":b<32||b===127?" ":String.fromCharCode(b);
    }).join("").trim()));
   }
+  if(files.has("rd500_expansion.bin")||files.has("rd500_patches.bin")){
   await take("rd500_expansion.bin",8388608,"expansions/SR-JV80-RD500.bin");
   const rd=await take("rd500_patches.bin",131072);
   rows.push([0,0x7690,0x11ea2].flatMap((base,i)=>{
    const letter="ABC"[i];check(text.decode(rd.slice(base+16,base+31))==="RD-500 Preset "+letter,"Invalid RD-500 data");
    return names(rd,base+0xce0,64).map((s,j)=>letter+":"+(s||String(j+1).padStart(2,"0")+" empty"));
   }));
+  }else rows.push(["Unavailable"]);
  }
  out[romRoot+"catalog.tsv"]=rows.map(r=>r.join("\t")+"\n").join("");
  return rows;
@@ -138,7 +146,9 @@ if(typeof document!=="undefined"){
    status.textContent="Checking your files locally…";
    const files=await assemble([...by("base").files],[...by("rom").files]);
    save.href=URL.createObjectURL(zip(files));save.hidden=false;
-   status.textContent="Ready. Save and unpack the ZIP, then merge its Native Instruments folder into the SD card.";
+   const info=files[romRoot+"catalog.tsv"];
+   const count=info?info.trimEnd().split("\n").filter(x=>x!=="Unavailable").length:0;
+   status.textContent=(info?count+" active banks. ":"")+"Ready. Save and unpack the ZIP, then merge its Native Instruments folder into the SD card.";
   }catch(e){status.textContent=e.message}
   finally{make.disabled=false;by("rom").disabled=by("base").disabled=false}
  };

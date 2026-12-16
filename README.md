@@ -18,7 +18,7 @@ Play Idle Foundry’s CA-72 engine across eight panel pages. Sweep the ladder fi
 
 Touch an encoder to scroll through JV-880 patches. Isolate a tone, choose a PCM wave and edit its envelopes, velocity range and effects sends across both displays.
 
-**4 tones · Own ROMs required** · Original MAME licence • non-commercial only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-mini-jv/releases/download/v0.3.1/MINI-JV-0.3.1-MaschinePlus.zip) · [MPC original by sd88me](https://github.com/sd88me/mpc-vst-jv880)
+**4 tones · Own ROMs required** · Original MAME licence • non-commercial only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-mini-jv/releases/download/v0.3.2/MINI-JV-0.3.2-MaschinePlus.zip) · [MPC original by sd88me](https://github.com/sd88me/mpc-vst-jv880)
 
 ## [JN-106](https://github.com/photogeen/maschine-vst-jn-106)
 
@@ -36,7 +36,7 @@ Browse 128 Juno-60 and 128 Juno-106 sounds, shape the filter and switch between 
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
-**MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open `Setup.html` and select your five base files or the full set of 26. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
+**MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
 ### Interactive PANEL · once for all three instruments
 

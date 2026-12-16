@@ -39,7 +39,7 @@ def release(item, html, output):
 2. On Maschine+, enable Settings > System > Advanced > Custom VSTs and RESCAN.
    Choose Instrument > VST3 > CreativeCave > {name} in the first Sound slot.
 {'''   MINI-JV requires your own JV-880 v1.0.0 ROMs. Use Setup.html to prepare them
-   before playing. Select the five base files or the complete 26-file set.
+   before playing. Select the five base files and any subset of SR-JV80 cards.
    Skip ROM setup if your card already has the CreativeCave ROMs and index.
    Non-commercial use only. Never share the generated files.
 ''' if jv else ''}
