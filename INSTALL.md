@@ -1,25 +1,24 @@
 ## Installation
 
-The tested combination is **NativeOS 2.4.0, Maschine 3.7.3 and standalone Maschine+**. Use Python 3.10 or later on your computer. No Python packages, GitHub login or device shell access are needed.
+**Maschine+ · NativeOS 2.4 · Maschine 3.7.3**
 
-1. Save your project. Back up your SD card, including any existing Custom Resources and MINI-JV data. Enable **Settings → System → Advanced → Custom Resources** and choose **EXPORT**. Locate `Native Instruments/Maschine Resources/Built-in/3.7.3` on your SD card.
-2. [Download the installer](https://github.com/photogeen/creativecave-plugins/archive/refs/heads/main.zip) and the desired instrument ZIPs above. Unpack them in one directory and remove the `-main` suffix from each folder name. Open a terminal in that directory.
-3. Replace the example paths below with your own. This example installs both instruments that work without external ROMs.
+1. Download the **MaschinePlus.zip** asset from Releases and unzip it on your computer. Save your project and back up your SD card.
+2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
+3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
-```sh
-python3 creativecave-plugins/install.py "/path/to/Built-in/3.7.3" SD-ready maschine-vst-model-72 maschine-vst-jn-106
-```
+**MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open `Setup.html` and select your five base files or the full set of 26. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
-For all three, supply your own [MINI-JV ROM set](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks). You can leave out any unwanted instrument folder.
+### Interactive PANEL · once for all three instruments
 
-```sh
-python3 creativecave-plugins/install.py "/path/to/Built-in/3.7.3" SD-all maschine-vst-model-72 maschine-vst-jn-106 maschine-vst-mini-jv --roms "/path/to/your/roms"
-```
+If your current CreativeCave panel already works, skip this step. The VST3 works with standard Maschine controls without a resource export.
 
-4. Use a fresh output folder outside all repositories. The installer checks the VST3 and panel image hashes, then builds a single shared overlay from your export. It does not modify the export. **Include every CreativeCave instrument you want to keep on each run.** If another overlay edits the same files, merge those changes manually before copying. Keep generated files private. They contain NI resources and may contain your ROMs and patch index.
-5. With Maschine+ powered off, merge the contents of the new folder into the SD card root. Keep unrelated files. On macOS, use Finder’s **Merge** option instead of replacing the Native Instruments folder. Eject safely and boot.
-6. In **Settings → System → Advanced**, enable **Custom VSTs**, press **RESCAN**, then enable **Custom Resources** and press **RELOAD**. In the first plug-in slot of a Sound select **Instrument → VST3 → CreativeCave**. Turn on Keyboard mode to play. Press button 4 for **PANEL**, turn the eight encoders and press button 1 to return.
-7. If an earlier version still appears as Custom, save your work, restart Maschine+ and rescan. To roll back, restore your backup and rescan. The vendor change keeps the plug-in IDs.
+1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
+2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
+3. Click **Prepare SD files → Save ZIP**. Unpack the private ZIP, merge its **Native Instruments** folder onto the card and enable **Custom Resources → RELOAD**. Button 4 opens **PANEL**. Button 1 returns.
+
+Setup uses your local copy of five NI host files to add the PANEL button and browser graphics. The [NI example licence](https://github.com/photogeen/creativecave-plugins/blob/main/panel/LICENSE.txt) excludes host files from the MIT grant. Keep generated files private. If another custom overlay changes these files, back it up and merge the changes manually.
+
+[Advanced installation from source](https://github.com/photogeen/creativecave-plugins/blob/main/ADVANCED.md)
 
 ### What gets installed
 

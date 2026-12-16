@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CreativeCave · Maschine+ setup</title>
+<style>
+*{box-sizing:border-box}body{background:#101114;color:#f6f5ee;font:16px/1.5 system-ui,sans-serif;margin:5vh auto;padding:0 20px;max-width:740px}
+h1{font-size:clamp(28px,5vw,46px);letter-spacing:-.05em;margin:8px 0}h2{font-size:20px;margin:0}strong,small{color:#a9edc9}small{font-weight:bold;letter-spacing:.1em}
+section{padding:20px;border:1px solid #34383b;background:#1a1c20;border-radius:12px;margin:16px 0}p{color:#c6cacf;margin:8px 0 16px}
+input{max-width:100%;color:#e2e4e6}button,input::file-selector-button,a{border:none;border-radius:7px;background:#a9edc9;color:#10271e;font:600 15px system-ui;padding:11px 16px;cursor:pointer;text-decoration:none}
+input::file-selector-button{background:#343941;color:white;margin-right:10px}button:disabled{opacity:.55}code{color:white}#status{white-space:pre-line}
+</style></head>
+<body><small>CREATIVECAVE / MASCHINE+ 3.7.3</small>
+<h1>Set up your panel</h1>
+<p>Works offline. Your files stay on your computer. Already using the current CreativeCave panel and ROMs? Skip this tool and copy the release’s <code>Native Instruments</code> folder.</p>
+<section><h2>Interactive panel · once per card</h2>
+<p>On Maschine+, choose Settings → System → Advanced → Custom Resources → EXPORT. Select the exported <strong>Built-in/3.7.3</strong> folder below. Only five files are read.</p>
+<input id="base" type="file" webkitdirectory multiple aria-label="Exported 3.7.3 folder"></section>
+<section><h2>MINI-JV only · personal ROMs</h2>
+<p>Choose your five JV-880 v1.0.0 files, or all 26 files including expansions. If you already have MINI-JV, you can select the existing <strong>catalog.tsv</strong> alone to keep your patch names when rebuilding the panel.</p>
+<input id="rom" type="file" multiple accept=".bin,.BIN,.tsv" aria-label="Personal ROM files or existing catalog.tsv"></section>
+<button id="make">Prepare SD files</button> <a id="save" hidden download="CreativeCave-Setup.zip">Save ZIP ↓</a>
+<p id="status" role="status"></p>
+<p>Merge both the release and setup <code>Native Instruments</code> folders into the SD root. Back up existing overlays first. Keep the setup ZIP private.</p>
+<script>
+const assets=__ASSETS__;
+const enc=new TextEncoder(), text=new TextDecoder();
+const NI="Native Instruments/", custom=NI+"Maschine Resources/Custom/3.7.3/", romRoot=NI+"MINI-JV/jv880-roms/roms/";
+function check(ok,msg){if(!ok)throw Error(msg)}
+const table=Uint32Array.from({length:256},(_,i)=>{
+ for(let j=0;j<8;j++)i=i&1?(i>>>1)^0xedb88320:i>>>1;
+ return i>>>0;
+});
+function crc(b){
+ let x=0xffffffff;
+ for(let i=0;i<b.length;i++)x=table[(x^b[i])&255]^(x>>>8);
+ return (~x)>>>0;
+}
+// Uncompressed UTF-8 ZIP. There is no network dependency.
+function zip(files){
+ const parts=[],central=[];let offset=0,total=0;
+ for(const [path,value] of Object.entries(files)){
+  const name=enc.encode(path),bytes=typeof value==='string'?enc.encode(value):value;
+  const h=new Uint8Array(30),v=new DataView(h.buffer);
+  v.setUint32(0,0x04034b50,true);v.setUint16(4,20,true);v.setUint16(6,2048,true);
+  v.setUint16(12,33,true);v.setUint32(14,crc(bytes),true);
+  v.setUint32(18,bytes.length,true);v.setUint32(22,bytes.length,true);v.setUint16(26,name.length,true);
+  const c=new Uint8Array(46),d=new DataView(c.buffer);
+  d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);c.set(h.subarray(4),6);d.setUint32(42,offset,true);
+  parts.push(h,name,bytes);central.push(c,name);offset+=30+name.length+bytes.length;total+=46+name.length;
+ }
+ const end=new Uint8Array(22),v=new DataView(end.buffer);
+ v.setUint32(0,0x06054b50,true);v.setUint16(8,central.length/2,true);v.setUint16(10,central.length/2,true);
+ v.setUint32(12,total,true);v.setUint32(16,offset,true);
+ return new Blob([...parts,...central,end],{type:"application/zip"});
+}
+function names(buf,start,n){
+ check(n>0&&n<=255&&start+n*362<=buf.length,"Unexpected patch table");
+ return Array.from({length:n},(_,i)=>Array.from(buf.subarray(start+362*i,start+362*i+12),b=>b>=32&&b<127?String.fromCharCode(b):" ").join("").trim());
+}
+async function importROMs(list,out){
+ const files=new Map(list.map(f=>[f.name.toLowerCase(),f]));
+ if(list.length===1&&files.has('catalog.tsv')){
+  check(list[0].size<500000,"Invalid catalogue size");
+  return (await list[0].text()).trimEnd().split(/\r?\n/).map(x=>x.split("\t"));
+ }
+ async function take(name,size,dest=name){
+  const f=files.get(name.toLowerCase());
+  check(f&&f.size===size,"Missing or incorrect size: "+name);
+  const buf=new Uint8Array(await f.arrayBuffer());
+  out[romRoot+dest]=buf;return buf;
+ }
+ for(const [k,n] of Object.entries({rom1:32768,rom2:262144,waverom1:2097152,waverom2:2097152,nvram:32768}))
+  await take("jv880_"+k+".bin",n);
+ const rom=out[romRoot+"jv880_rom2.bin"];
+ check(text.decode(rom).includes("VERSION 1.00"),"JV-880 firmware v1.0.0 required");
+ const rows=[0x10ce0,0x18ce0,0x08ce0].map(x=>names(rom,x,64));
+ if(list.length===5){while(rows.length<23)rows.push(["Unavailable"])}
+ else{
+  check(list.length===26,"Select just the five base files or the complete set of 26.");
+  const scramble=(x,bits)=>bits.reduce((v,j,i)=>v|(((x>>>j)&1)<<i),0);
+  const addr=[2,0,3,4,1,9,13,10,18,17,6,15,11,16,8,5,12,7,14,19];
+  const lut=Uint8Array.from({length:256},(_,i)=>scramble(i,[2,0,4,5,7,6,3,1]));
+  for(let i=1;i<=19;i++){
+   const prefix="SR-JV80-"+String(i).padStart(2,"0")+" ";
+   const file=list.find(f=>f.name.startsWith(prefix));
+   const m=file&&file.name.match(/^(SR-JV80-\d\d [^/:\\]+) - CS (0x[0-9a-f]{8})\.bin$/i);
+   check(m,"Expected "+prefix+"… - CS 0x12345678.bin");
+   const buf=await take(file.name,8388608,"expansions/"+m[1].replaceAll(" ","_")+".bin");
+   let sum=0;for(let j=0;j<buf.length;j++)sum+=buf[j];
+   check(sum===Number(m[2]),"Checksum mismatch: "+file.name);
+   const get=x=>lut[buf[(x&~0xfffff)|addr.reduce((v,j,i)=>v|(((x>>>i)&1)<<j),0)]];
+   const num=(x,n)=>Array.from({length:n},(_,i)=>get(x+i)).reduce((a,b)=>a*256+b,0);
+   const count=num(102,2),start=num(140,4);
+   check(count>0&&count<=255&&start+count*362<=buf.length,"Invalid card table");
+   rows.push(Array.from({length:count},(_,r)=>Array.from({length:12},(_,k)=>{
+    const b=get(start+r*362+k);return b>127?"�":b<32||b===127?" ":String.fromCharCode(b);
+   }).join("").trim()));
+  }
+  await take("rd500_expansion.bin",8388608,"expansions/SR-JV80-RD500.bin");
+  const rd=await take("rd500_patches.bin",131072);
+  rows.push([0,0x7690,0x11ea2].flatMap((base,i)=>{
+   const letter="ABC"[i];check(text.decode(rd.slice(base+16,base+31))==="RD-500 Preset "+letter,"Invalid RD-500 data");
+   return names(rd,base+0xce0,64).map((s,j)=>letter+":"+(s||String(j+1).padStart(2,"0")+" empty"));
+  }));
+ }
+ out[romRoot+"catalog.tsv"]=rows.map(r=>r.join("\t")+"\n").join("");
+ return rows;
+}
+async function assemble(base,rom){
+ check(base.length||rom.length,"Select an export folder or your MINI-JV files first.");
+ const out={};
+ if(base.length){
+  for(const [path,spec] of Object.entries(assets.patches)){
+   const f=base.find(f=>f.webkitRelativePath.endsWith("/"+path));
+   check(f&&f.size<500000,"Select the Built-in/3.7.3 folder. Cannot find "+path);
+   const source=(await f.text()).replaceAll("\r\n","\n");
+   check(crc(enc.encode(source))===spec.crc,"Unexpected export: "+path+". Use an unmodified Maschine+ 3.7.3 export.");
+   const lines=source.match(/[^\n]*\n|[^\n]+$/g);
+   for(const [i,n,code] of spec.edits)lines.splice(i,n,code);
+   out[custom+path]=lines.join("");
+  }
+ }
+ const rows=rom.length?await importROMs(rom,out):Array.from({length:23},()=>["Unavailable"]);
+ check(rows.length===23&&rows.every(r=>r.length>0&&r.length<=255&&r.every(n=>n.length<100&&!/[\x00-\x1f]/.test(n))),"Invalid patch index");
+ const lua=x=>Array.isArray(x)?"{"+x.map(lua).join(",")+"}":JSON.stringify(x);
+ out[custom+"Scripts/Maschine/MaschineMH1071/Pages/PanelPage.lua"]=assets.lua.replace("__LOCAL_CATALOG__",()=>lua(rows));
+ if(base.length||rom.length>1)out[custom+"stylesheets/Maschine/HW/MaschineMH1071/PanelPage.txt"]=assets.css;
+ return out;
+}
+if(typeof document!=="undefined"){
+ const by=id=>document.getElementById(id),make=by("make"),save=by("save"),status=by("status");
+ function reset(){if(save.href)URL.revokeObjectURL(save.href);save.hidden=true;save.removeAttribute("href");status.textContent=""}
+ for(const id of ["base","rom"])by(id).onchange=reset;
+ make.onclick=async()=>{
+  reset();make.disabled=true;by("rom").disabled=by("base").disabled=true;
+  try{
+   status.textContent="Checking your files locally…";
+   const files=await assemble([...by("base").files],[...by("rom").files]);
+   save.href=URL.createObjectURL(zip(files));save.hidden=false;
+   status.textContent="Ready. Save and unpack the ZIP, then merge its Native Instruments folder into the SD card.";
+  }catch(e){status.textContent=e.message}
+  finally{make.disabled=false;by("rom").disabled=by("base").disabled=false}
+ };
+}
+</script></body></html>
