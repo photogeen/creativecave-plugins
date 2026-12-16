@@ -1,6 +1,6 @@
 # CreativeCave Plugins
 
-Standalone instruments for **Maschine+** · NativeOS 2.4 · Maschine 3.7.3 · Linux VST3
+CreativeCave ports [sd88me’s MPC and Force instruments](https://github.com/sd88me) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
 
 [Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)
 
@@ -8,25 +8,25 @@ Standalone instruments for **Maschine+** · NativeOS 2.4 · Maschine 3.7.3 · Li
 
 [![Model-72 panel](images/Model-72.png)](https://github.com/photogeen/maschine-vst-model-72)
 
-Three oscillators, a ladder filter and a feedback path for basses, leads and wide unison patches.
+Play Idle Foundry’s CA-72 engine across eight panel pages. Sweep the ladder filter from MAIN, patch the output back into the mixer or spread a unison lead across the stereo field.
 
-**19 presets · 8 pages** · GPL-3.0-or-later · [Download](https://github.com/photogeen/maschine-vst-model-72/archive/refs/heads/main.zip) · [Original by sd88me](https://github.com/sd88me/mpc-vst-model72)
+**19 presets · 8 pages** · GPL-3.0-or-later · [Download](https://github.com/photogeen/maschine-vst-model-72/archive/refs/heads/main.zip) · [MPC original by sd88me](https://github.com/sd88me/mpc-vst-model72)
 
 ## [MINI-JV](https://github.com/photogeen/maschine-vst-mini-jv)
 
 [![MINI-JV panel](images/MINI-JV.png)](https://github.com/photogeen/maschine-vst-mini-jv)
 
-Browse patches by touch, shape four tones and edit filters, envelopes and LFOs across both displays.
+Touch an encoder to scroll through JV-880 patches. Isolate a tone, choose a PCM wave and edit its envelopes, velocity range and effects sends across both displays.
 
-**4 tones · Own ROMs required** · Original MAME licence • non-commercial only · [Download](https://github.com/photogeen/maschine-vst-mini-jv/archive/refs/heads/main.zip) · [Original by sd88me](https://github.com/sd88me/mpc-vst-jv880)
+**4 tones · Own ROMs required** · Original MAME licence • non-commercial only · [Download](https://github.com/photogeen/maschine-vst-mini-jv/archive/refs/heads/main.zip) · [MPC original by sd88me](https://github.com/sd88me/mpc-vst-jv880)
 
 ## [JN-106](https://github.com/photogeen/maschine-vst-jn-106)
 
 [![JN-106 panel](images/JN-106.png)](https://github.com/photogeen/maschine-vst-jn-106)
 
-Switch between 60 and 106 models, layer chorus over strings and sequence patterns with the arpeggiator.
+Browse 128 Juno-60 and 128 Juno-106 sounds, shape the filter and switch between the two chorus modes. The arpeggiator has its own page for range, timing and transpose.
 
-**256 presets · 7 pages** · GPL-3.0-only · [Download](https://github.com/photogeen/maschine-vst-jn-106/archive/refs/heads/main.zip) · [Original by sd88me](https://github.com/sd88me/mpc-vst-jn106)
+**256 presets · 7 pages** · GPL-3.0-only · [Download](https://github.com/photogeen/maschine-vst-jn-106/archive/refs/heads/main.zip) · [MPC original by sd88me](https://github.com/sd88me/mpc-vst-jn106)
 
 ## Installation
 
