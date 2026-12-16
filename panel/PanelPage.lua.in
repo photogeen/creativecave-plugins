@@ -1,0 +1,787 @@
+-- SPDX-License-Identifier: MIT
+-- Copyright (c) 2026 inMusic NI GmbH
+
+------------------------------------------------------------------------------------------------------------------------
+-- PANEL page: the front panel of the focused plug-in over both displays, below the head row.
+--
+-- A plug-in has a panel when PanelPage.txt lists it: Bar#PanelTable carries one property "panel-<key>" per panel,
+-- where <key> is the plug-in's name in lower case without anything but letters and digits. The stylesheet also
+-- names the pictures by that key (attribute "panel"), so a new panel needs pictures and stylesheet rules only.
+--
+-- The page draws three things: a background picture per display, one picture strip of FRAMES frames per knob (the
+-- frame follows the parameter's normalised value) and the value text of each parameter. The eight parameters are
+-- those of the plug-in page; Maschine itself turns them from the encoders (ENC_MODE_CONTROL), as on that page.
+--
+-- The plug-in page opens this page from its PANEL button (ControlPageMK3). The page closes itself when the focus
+-- moves to a slot without a panel.
+--
+-- The controller registers the page on a borrowed page id, one that exists in Maschine and that no page of the
+-- Maschine+ uses, and stores it in PanelPage.PageID (make_overlay.py writes that patch).
+------------------------------------------------------------------------------------------------------------------------
+
+require "Scripts/Shared/Pages/PageMaschine"
+require "Scripts/Shared/Components/ScreenMaschine"
+require "Scripts/Shared/Helpers/MaschineHelper"
+
+local class = require 'Scripts/Shared/Helpers/classy'
+PanelPage = class( 'PanelPage', PageMaschine )
+
+-- Set by the controller once the page is registered. Without it no PANEL button shows.
+PanelPage.PageID = nil
+
+-- Geometry, as in PanelPage.txt and the background pictures. Positions are in the coordinates of one display.
+local HEAD_HEIGHT = 35
+local COLUMN_WIDTH = 120        -- one encoder
+local KNOB_SIZE = 66            -- one frame of a knob strip
+local KNOB_Y = 124              -- knob centre, below the head row
+local VALUE_WIDTH = 80
+local VALUE_Y = 192             -- top of the value window, below the head row
+local FRAMES = 64
+
+local BUTTON_INDEX_BACK = 1
+local POLL_TICKS = 2            -- the controller timer runs at 50 ticks a second
+
+local ATTR_PANEL = NI.UTILS.Symbol("panel")
+local ATTR_FRAME = NI.UTILS.Symbol("frame")
+
+local Table = nil               -- the widget that carries the panel-<key> properties
+local Known = {}                -- key -> whether the stylesheet lists it
+
+------------------------------------------------------------------------------------------------------------------------
+
+-- The key of the panel of the focus slot's plug-in, or nil: no slot, an internal module, a plug-in without a panel.
+function PanelPage.getFocusPanel()
+
+    if not Table or not PanelPage.PageID then
+        return nil
+    end
+
+    local Slot = NI.DATA.StateHelper.getFocusSlot(App)
+    local Module = Slot and Slot:getModule()
+    local Info = Module and Module:getInfo()
+    if not Info or Info:getId() ~= NI.DATA.ModuleInfo.ID_PLUGINHOST then
+        return nil
+    end
+
+    local Name = NI.DATA.SlotAlgorithms.getDisplayName(Slot)
+    local Key = string.gsub(string.lower(Name or ""), "[^%l%d]", "")
+    if not string.match(Key, "^%l") then
+        return nil -- attribute values must be identifiers
+    end
+
+    if Known[Key] == nil then
+        Known[Key] = Table:getStringProperty("panel-"..Key, "no") ~= "no"
+    end
+
+    return Known[Key] and Key or nil
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+function PanelPage.open()
+
+    if PanelPage.PageID and PanelPage.getFocusPanel() then
+        NHLController:getPageStack():pushPage(PanelPage.PageID)
+    end
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+-- The page
+------------------------------------------------------------------------------------------------------------------------
+
+function PanelPage:__init(Controller)
+
+    PageMaschine.__init(self, "PanelPage", Controller)
+
+    self.PageLEDs = { NI.HW.LED_CONTROL }
+
+    self.Panel = nil    -- the key of the panel that shows
+    self.Frames = {}    -- per knob, what the widgets show now
+    self.Texts = {}
+    self.Ticks = 0
+
+    self.ParameterHandler.PrevNextPageFunc = function(Inc)
+        if PanelPage.getFocusPanel()=="jn106" then
+            local n=NI.DATA.ParameterCache.getFocusPage(App)+1
+            if n+Inc>=1 and n+Inc<=7 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
+            return
+        end
+        if PanelPage.getFocusPanel()=="minijv" then
+            self:jvGo(math.max(1,math.min(33,self:jvPage()+Inc)))
+        else NI.DATA.ParameterCache.advanceFocusPage(App, Inc > 0) end
+    end
+    self:setupScreen()
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+function PanelPage:setupScreen()
+
+    self.Screen = ScreenMaschine(self)
+    self.Screen:addScreenButtonBar(self.Screen.ScreenLeft, {"BACK", "", "", ""}, "HeadButton")
+    self.Screen:addScreenButtonBar(self.Screen.ScreenRight, {"", "", "", ""}, "HeadButton")
+
+    self.Backgrounds = {}
+    self.Knobs = {}
+    self.Values = {}
+
+    -- inserted in drawing order: background, then knobs, then texts
+    for Side, Screen in ipairs({ self.Screen.ScreenLeft, self.Screen.ScreenRight }) do
+
+        self.Backgrounds[Side] = NI.GUI.insertLabel(Screen, Side == 1 and "PanelBackgroundLeft" or "PanelBackgroundRight")
+        self.Backgrounds[Side]:style("", "PanelBackground")
+        self.Backgrounds[Side]:setNoAlign(true)
+
+        for Column = 1, 4 do
+            local Index = (Side - 1) * 4 + Column
+            self.Knobs[Index] = NI.GUI.insertLabel(Screen, "PanelKnob"..Index)
+            self.Knobs[Index]:style("", "PanelKnob")
+            self.Knobs[Index]:setNoAlign(true)
+        end
+
+        for Column = 1, 4 do
+            local Index = (Side - 1) * 4 + Column
+            self.Values[Index] = NI.GUI.insertLabel(Screen, "PanelValue"..Index)
+            self.Values[Index]:style("", "PanelValue")
+            self.Values[Index]:setNoAlign(true)
+        end
+
+    end
+
+    Table = NI.GUI.insertBar(self.Screen.ScreenLeft, "PanelTable")
+    Table:style(NI.GUI.ALIGN_WIDGET_DOWN, "")
+    Table:setNoAlign(true)
+    Table:setVisible(false)
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+function PanelPage:placeWidgets()
+
+    for Side = 1, 2 do
+        self.Backgrounds[Side]:setPos(0, HEAD_HEIGHT)
+    end
+
+    for Index = 1, 8 do
+        local X = COLUMN_WIDTH * ((Index - 1) % 4) + COLUMN_WIDTH / 2
+        self.Knobs[Index]:setPos(X - KNOB_SIZE / 2, HEAD_HEIGHT + KNOB_Y - KNOB_SIZE / 2)
+        self.Values[Index]:setPos(X - VALUE_WIDTH / 2, HEAD_HEIGHT + VALUE_Y)
+    end
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+-- Runs Function unless an earlier call failed: an error must not repeat on every timer tick
+function PanelPage:guarded(Function)
+
+    if self.Failed then
+        return
+    end
+
+    local Ok, Error = pcall(Function)
+    if not Ok then
+        self.Failed = true
+        print("PanelPage stopped: "..tostring(Error))
+    end
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+local banks = {"Preset A","Preset B","Internal","01  Pop","02  Orchestral","03  Piano","04  Vintage Synth","05  World","06  Dance","07  Super Sound Set","08  Keyboards of the 60s and 70s","09  Session","10  Bass & Drum","11  Techno","12  HipHop","13  Vocal","14  Asia","15  Special FX","16  Orchestral II","17  Country","18  Latin","19  House","RD-500"}
+local short = {"Preset A","Preset B","Internal","01 Pop","02 Orchestra","03 Piano","04 Vintage","05 World","06 Dance","07 Super Set","08 Keys","09 Session","10 Bass/Drum","11 Techno","12 HipHop","13 Vocal","14 Asia","15 FX","16 Orch II","17 Country","18 Latin","19 House","RD-500"}
+local catalog = __LOCAL_CATALOG__
+local function number(p,steps)
+    return math.floor((MaschineHelper.getModulatedValueNormalized(p) or 0)*steps+.5)
+end
+-- Maschine can pad the plug-in page table to 16 pages. Check the actual
+-- parameter instead of inferring the layout from the total page count.
+local function isSelector(p)
+    if not p then return false end
+    local name=NI.GUI.ParameterWidgetHelper.getParameterName(p) or ""
+    if name:upper():gsub("[^A-Z]","")=="EDITTONE" then return true end
+    local text=NI.GUI.ParameterWidgetHelper.getValueString(p,false) or ""
+    return text:match("^Tone [1-4]$")~=nil
+end
+local function selector(self,search)
+    local slot=NI.DATA.StateHelper.getFocusSlot(App)
+    local module=slot and slot:getModule()
+    if not module then return end
+    local pages=math.min(32,module:getNumPages(0))
+    if self.JVPageIndex and self.JVPageIndex<pages then
+        local p=module:getParameter(0,self.JVPageIndex,self.JVColumn)
+        if isSelector(p) then return p end
+    end
+    if not search then return end
+    local layout={}
+    for page=0,pages-1 do
+        local names={}
+        for i=0,7 do
+            local p=module:getParameter(0,page,i)
+            if isSelector(p) then
+                self.JVPageIndex,self.JVColumn=page,i
+                print("MINI-JV tone selector "..(page+1).."/"..(i+1))
+                return p
+            end
+            names[i+1]=p and NI.GUI.ParameterWidgetHelper.getParameterName(p) or "-"
+        end
+        layout[page+1]=table.concat(names,",")
+    end
+    if not self.JVLogged then
+        print("MINI-JV tone layout "..pages.." "..table.concat(layout," | "))
+        self.JVLogged=true
+    end
+end
+local function focus(target)
+    local cache=NI.DATA.ParameterCache
+    local page=cache.getFocusPage(App)+1
+    for i=1,math.abs(target-page) do cache.advanceFocusPage(App,target>page) end
+end
+local function move(p,delta,fine,undo)
+    NI.DATA.ParameterAccess.addParameterWheelDelta(App,p,delta,fine,undo)
+end
+-- Wheel deltas can be fractions of a parameter step. Measure the actual
+-- response on controller ticks instead of assuming one tick per tone.
+function PanelPage:jvFollow(p)
+    local f=self.JVFollow
+    if not f then return end
+    p=p or selector(self,false)
+    if not p or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.JVFollow=nil return end
+    local x=MaschineHelper.getModulatedValueNormalized(p) or 0
+    local current=math.floor(x*3+.5)
+    self.JVSelectedTone=current
+    if current==f.goal or f.tries>=24 then
+        self.JVFollow=nil
+        print("MINI-JV tone target "..(f.goal+1).." actual "..(current+1).." raw "..x.." ticks "..f.tries)
+        return
+    end
+    local dir=current<f.goal and 1 or -1
+    local amount=math.abs(current-f.goal)
+    if f.last then
+        local gain=(x-f.last)/f.delta
+        if gain>0 then
+            amount=math.max(1,math.min(32,math.floor(math.abs(f.goal/3-x)/gain+.5)))
+        elseif dir*f.delta>0 then
+            amount=math.min(8,math.abs(f.delta)*2)
+        else amount=1 end
+    end
+    f.last=x
+    f.delta=dir*amount
+    f.tries=f.tries+1
+    move(p,f.delta,false,false)
+    self.JVSelectedTone=number(p,3)
+end
+function PanelPage:jvPage()
+    local page=NI.DATA.ParameterCache.getFocusPage(App)+1
+    if page<=5 then return page end
+    if self.JVSelecting then return self.JVSelecting end
+    if page>12 then
+        -- Recover a slot left on a padded host page by the old panel.
+        self.JVSelecting=1
+        focus(1)
+        self.JVSelecting=nil
+        return 1
+    end
+    local p=selector(self,false)
+    local tone=p and number(p,3) or self.JVSelectedTone or 0
+    return page+7*tone
+end
+function PanelPage:jvGo(target)
+    self.JVFollow=nil
+    if target<=5 then
+        focus(target)
+    else
+        local desired=math.floor((target-6)/7)
+        local physical=6+(target-6)%7
+        local p=selector(self,true)
+        self.JVSelecting=target
+        if not p then
+            -- Some hosts expose only the focused page via ParameterCache.
+            focus(13)
+            if NI.DATA.ParameterCache.getFocusPage(App)==12 then
+                local names={}
+                for i=0,7 do
+                    local candidate=NI.DATA.ParameterCache.getParameterByPosition(App,i)
+                    if isSelector(candidate) then p=candidate break end
+                    names[i+1]=candidate and NI.GUI.ParameterWidgetHelper.getParameterName(candidate) or "-"
+                end
+                if not p then print("MINI-JV tone cache "..table.concat(names,",")) end
+            end
+        end
+        if p then
+            self.JVFollow={goal=desired,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+            self:jvFollow(p)
+        else
+            self.JVSelectedTone=0
+            print("MINI-JV: EDIT TONE unavailable on page 13")
+        end
+        focus(physical)
+        self.JVSelecting=nil
+    end
+    self:setPanel("minijv")
+end
+function PanelPage:jvSetup()
+    self.JVList={}
+    local function label(id,style,x,y)
+        local w=NI.GUI.insertLabel(self.Screen.ScreenLeft,"JVList"..id)
+        w:style("",style)
+        w:setNoAlign(true)
+        w:setPos(x,HEAD_HEIGHT+y)
+        w:setVisible(false)
+        self.JVList[id]=w
+    end
+    label("BG","JVBrowser",0,0)
+    label("Title","JVHeading",151,6)
+    label("Count","JVCount",351,6)
+    for j=1,7 do
+        local y=50+25*(j-1)
+        local style=j==4 and "JVActive" or "JVItem"
+        label("Num"..j,style.."Num",20,y)
+        label("Row"..j,style,94,y)
+    end
+end
+function PanelPage:jvClose()
+    self.JVCap=nil
+    self.JVHold=nil
+    self.JVLast=nil
+    self.JVDelta=0
+    if self.JVList then for _,w in pairs(self.JVList) do w:setVisible(false) end end
+end
+function PanelPage:jvDraw()
+    if not self.JVCap then return end
+    if self.Panel~="minijvp1" or (not self.JVHold and self.Ticks>=self.JVUntil) then self:jvClose() return end
+    local params=self.ParameterHandler.Parameters
+    local bank=number(params[1],22)+1
+    local isBank=self.JVCap==1
+    local items=isBank and banks or catalog[bank]
+    local pos=isBank and bank or math.min(#items,number(params[2],254)+1)
+    local key=self.JVCap.."/"..bank.."/"..pos
+    if key==self.JVLast then return end
+    self.JVLast=key
+    local w=self.JVList
+    w.Title:setText(isBank and "BANK SELECT" or short[bank])
+    w.Count:setText(string.format("%03d / %03d",pos,#items))
+    for j=1,7 do
+        local i=pos+j-4
+        w["Num"..j]:setText(items[i] and string.format("%03d",i) or "")
+        w["Row"..j]:setText(items[i] or "")
+    end
+    for _,widget in pairs(w) do widget:setVisible(true) end
+end
+function PanelPage:jvOpen(i,held)
+    if not self.JVList then self:jvSetup() end
+    if self.JVCap~=i then self.JVDelta=0 self.JVHold=nil end
+    self.JVCap=i
+    self.JVHold=held or self.JVHold
+    self.JVUntil=self.Ticks+35
+    self:jvDraw()
+end
+local JNBanks={"60 A","60 B","106 A","106 B"}
+local JNNames={"A11 Strings 1","A12 Strings 2","A13 Strings 3","A14 Organ 1","A15 Organ 2","A16 Organ 3","A17 Brass","A18 Phase Brass","A21 Piano 1","A22 Piano 2","A23 Celesta","A24 Mellow Piano","A25 Harpsichord 1","A26 Harpsichord 2","A27 Guitar","A28 Synth Harp","A31 Bass 1","A32 Bass 2","A33 Clavichord 1","A34 Clavichord 2","A35 Pizzicato 1","A36 Pizzicato 2","A37 Xylophone","A38 Glockenspiel","A41 Violine","A42 Trumpet","A43 Horn","A44 Tuba","A45 Flute","A46 Clarinet","A47 Oboe","A48 English Horn","A51 Funny Cat","A52 Wah Brass","A53 Phase Combo","A54 Reed 1","A55 Popcorn","A56 Reed 2","A57 Reed 3","A58 PWM Chorus","A61 Synth Organ","A62 Effect Sound 1","A63 Effect Sound 2","A64 Space Harp","A65 Funk","A66 Space Sound 1","A67 Mysterious Inventi.","A68 Space Sound 2","A71 Perc Sound 1","A72 Perc Sound 2","A73 Whistle","A74 Effect Sound 3","A75 UFO","A76 Space Sound 3","A77 Surf","A78 Synth Drum","A81 Init","A82 Init","A83 Init","A84 Init","A85 Init","A86 Init","A87 Init","A88 Init","B11 Low Strings","B12 Mid Strings","B13 High Strings","B14 Staccato Strings","B15 Fanfare Brass","B16 Synth Brass","B17 Mellow Legato Brass","B18 High Brass","B21 Clav I","B22 Clav II","B23 Harpsichord","B24 Honky Tonk","B25 Chime Piano","B26 Space Piano","B27 Pluck I","B28 Pluck II","B31 B-3","B32 C-3","B33 B-3 #2","B34 Drawbar Organ","B35 Combo Organ I","B36 Combo Organ II","B37 Combo Organ III","B38 Pipe Organ","B41 Flute","B42 Clarinet","B43 Solo Trumpet","B44 Oboe","B45 Harmonica","B46 Strum","B47 Flamenco Guitar","B48 Harp","B51 Space Harp","B52 Ethereal","B53 Sweet Sweep","B54 Mellow Sweep","B55 Slow Sweep","B56 Space Sweep","B57 Chunky Chorus","B58 Squonk","B61 Synth Bass","B62 Pedal Bass","B63 String Bass","B64 Funk Bass","B65 Hammer Lead","B66 Duke Lead","B67 Neg Lead","B68 Blip Lead","B71 Wind","B72 Space Chime","B73 Space Swell","B74 Chopper Chord","B75 Lunar Landers","B76 Martian Chord","B77 Vulcan Turbos","B78 The Surge","B81 Init","B82 Init","B83 Init","B84 Init","B85 Init","B86 Init","B87 Init","B88 Init","A11 Brass","A12 Brass Swell","A13 Trumpet","A14 Flutes","A15 Moving Strings","A16 Brass & Strings","A17 Choir","A18 Piano I","A21 Organ I","A22 Organ II","A23 Combo Organ","A24 Calliope","A25 Donald Pluck","A26 Celeste","A27 E Piano I","A28 E Piano II","A31 Clock Chimes","A32 Steel Drums","A33 Xylophone","A34 Brass III","A35 Fanfare","A36 Strings III","A37 Pizzicato","A38 High Strings","A41 Bass Clarinet","A42 English Horn","A43 Brass Ensemble","A44 Guitar","A45 Koto","A46 Dark Pluck","A47 Funky I","A48 Synth Bass I","A51 Lead I","A52 Lead II","A53 Lead III","A54 Funky II","A55 Synth Bass II","A56 Funky III","A57 Thud Wah","A58 Going Up","A61 Piano II","A62 Clav.","A63 Frontier Organ","A64 Snare Drum","A65 Tom Toms","A66 Timpani","A67 Shaker","A68 Synth Pad","A71 Sweep I","A72 Pluck Sweep","A73 Repeater","A74 Sweep II","A75 Pluck Bell","A76 Dark Synth Piano","A77 Sustainer","A78 Wah Release","A81 Gong","A82 Resonance Funk","A83 Drum Booms","A84 Dust Storm","A85 Rocket Men","A86 Hand Claps","A87 FX Sweep","A88 Caverns","B11 Strings","B12 Violin","B13 Chorus Vibes","B14 Organ I","B15 Harpsichord I","B16 Recorder","B17 Perc Pluck","B18 Noise Sweep","B21 Space Chimes","B22 Nylon Guitar","B23 Orchestral Pad","B24 Bright Pluck","B25 Organ Bell","B26 Accordion","B27 FX Rise 1","B28 FX Rise 2","B31 Brass","B32 Helicopter","B33 Lute","B34 Chorus Funk","B35 Tomita","B36 FX Sweep 1","B37 Sharp Reed","B38 Bass Pluck","B41 Resonant Rise","B42 Harpsichord 2","B43 Dark Ensemble","B44 Contact Wah","B45 Noise Sweep 2","B46 Glassy Wah","B47 Phase Ensemble","B48 Chorused Bell","B51 Clav","B52 Organ 2","B53 Bassoon","B54 Auto Noise Sweep","B55 Brass Ensemble","B56 Ethereal","B57 Chorus Bell 2","B58 Blizzard","B61 E Piano Trem","B62 Clarinet","B63 Thunder","B64 Reedy Organ","B65 Flute / Horn","B66 Toy Rhodes","B67 Surf's Up","B68 OW Bass","B71 Piccolo","B72 Melodic Taps","B73 Meow Bass","B74 Violin (high)","B75 High Bells","B76 Rolling Wah","B77 Ping Bell","B78 Brassy Organ","B81 Low Dark Strings","B82 Piccolo Trumpet","B83 Cello","B84 High Strings","B85 Rocket Men","B86 Forbidden Planet","B87 Froggy","B88 Owgan"}
+local function jnIndex(params,i)
+    return number(params[i],i==1 and 3 or 63)
+end
+function PanelPage:jnHide()
+    self.JNCap=nil
+    self.JNHeld=nil
+    self.JNLast=nil
+    self.JNDelta=0
+    if self.JNWidgets then for _,w in pairs(self.JNWidgets) do w:setVisible(false) end end
+end
+function PanelPage:jnDraw()
+    if not self.JNCap then return end
+    if self.Panel~="jn106p1" or (not self.JNHeld and self.Ticks>=self.JNUntil) then self:jnHide() return end
+    local params=self.ParameterHandler.Parameters
+    local bank=jnIndex(params,1)
+    local idx=jnIndex(params,self.JNCap)
+    local key=self.JNCap.."/"..bank.."/"..idx
+    if key==self.JNLast then return end
+    self.JNLast=key
+    if not self.JNWidgets then
+        self.JNWidgets={}
+        local function label(id,style,x,y)
+            local w=NI.GUI.insertLabel(self.Screen.ScreenLeft,"JNPicker"..id)
+            w:style("",style)
+            w:setNoAlign(true)
+            w:setPos(x,HEAD_HEIGHT+y)
+            self.JNWidgets[id]=w
+        end
+        label("BG","JNPicker",0,0)
+        label("Title","JNTitle",121,6)
+        for j=1,7 do label(j,j==4 and "JNCurrent" or "JNRow",19,45+(j-1)*26) end
+    end
+    local w=self.JNWidgets
+    local isBank=self.JNCap==1
+    w.Title:setText(isBank and "BANK SELECT" or ("PATCH    /    "..JNBanks[bank+1].."     "..(idx+1).." / 64"))
+    for j=1,7 do
+        local n=idx+j-4
+        local text=""
+        if isBank then
+            if JNBanks[n+1] then text="JUNO-"..JNBanks[n+1].."     /     64 PATCHES" end
+        elseif n>=0 and n<64 then text=JNNames[bank*64+n+1] end
+        w[j]:setText(text)
+    end
+    for _,widget in pairs(w) do widget:setVisible(true) end
+end
+function PanelPage:jnOpen(i,down)
+    if i~=self.JNCap then self.JNDelta=0 self.JNHeld=nil end
+    self.JNCap=i
+    self.JNHeld=down or self.JNHeld
+    self.JNUntil=self.Ticks+35
+    self:jnDraw()
+end
+function PanelPage:jnFollow()
+    local f=self.JNTarget
+    if not f then return end
+    if self.Panel~="jn106p1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.JNTarget=nil return end
+    local params=self.ParameterHandler.Parameters
+    local p=params[f.i]
+    local pos=jnIndex(params,f.i)
+    if pos==f.target or f.tries>=24 then self.JNTarget=nil return end
+    local dist=f.target-pos
+    local sign=dist>0 and 1 or -1
+    local ticks=f.i==1 and 5 or 1
+    if f.last and f.last==pos then ticks=math.min(f.i==1 and 6 or 2,f.ticks+1) end
+    f.tries=f.tries+1
+    f.ticks=ticks
+    f.last=pos
+    move(p,sign*ticks,f.i==2,true)
+end
+function PanelPage:jnTurn(i,inc)
+    self:jnOpen(i,false)
+    local step=(i==1 and .04 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
+    if self.JNDelta*inc<0 then self.JNDelta=0 end
+    self.JNDelta=self.JNDelta+inc
+    if math.abs(self.JNDelta)+1e-7<step then return end
+    local dir=self.JNDelta>0 and 1 or -1
+    self.JNDelta=dir*(math.abs(self.JNDelta)%step)
+    local pos=jnIndex(self.ParameterHandler.Parameters,i)
+    if self.JNTarget and self.JNTarget.i==i then pos=self.JNTarget.target end
+    local target=math.max(0,math.min(i==1 and 3 or 63,pos+dir))
+    self.JNTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    self:jnFollow()
+    self:jnDraw()
+end
+
+function PanelPage:onCapTouched(i,down)
+    if self.Panel=="jn106p1" and (i==1 or i==2) then
+        if down then self:jnOpen(i,true)
+        elseif self.JNCap==i then self.JNHeld=nil self.JNUntil=self.Ticks+20 end
+        return
+    end
+    if self.Panel=="minijvp1" and (i==1 or i==2) then
+        if down then self:jvOpen(i,true)
+        elseif self.JVCap==i then self.JVHold=nil self.JVUntil=self.Ticks+20 end
+    elseif PageMaschine.onCapTouched then PageMaschine.onCapTouched(self,i,down) end
+end
+function PanelPage:onScreenEncoder(i,inc)
+    if self.Panel=="jn106p1" and i<=2 then self:jnTurn(i,inc) return end
+    if self.Panel~="minijvp1" or i>2 then return PageMaschine.onScreenEncoder(self,i,inc) end
+    self:jvOpen(i,false)
+    local step=(i==1 and .02 or .10) * (self.Controller:getShiftPressed() and 2 or 1)
+    if self.JVDelta*inc<0 then self.JVDelta=0 end
+    self.JVDelta=self.JVDelta+inc
+    local count=math.floor(math.abs(self.JVDelta)/step+1e-7)
+    if count==0 then return end
+    local dir=self.JVDelta>0 and 1 or -1
+    self.JVDelta=self.JVDelta-dir*count*step
+    local params=self.ParameterHandler.Parameters
+    local p=params[i]
+    local max=i==1 and 22 or #catalog[number(params[1],22)+1]-1
+    local pos=number(p,i==1 and 22 or 254)
+    -- Coalesced input still selects the adjacent patch, in either direction.
+    local stride=i==2 and 1 or math.min(count,4)
+    local target=math.max(0,math.min(max,pos+dir*stride))
+    if target~=pos then
+        if i==1 then
+            move(p,target-pos,true,true)
+        else
+            -- A wheel tick may span two of the 254 intervals on the host.
+            -- After detecting this, use fine encoder increments with readback.
+            if not self.JVFinePatch then
+                move(p,dir,true,true)
+                if (number(p,254)-target)*dir>0 then self.JVFinePatch=true end
+            end
+            if self.JVFinePatch then
+                local last=number(p,254)
+                local start=last
+                local delta=last<target and 1 or -1
+                for n=1,16 do
+                    if (target-last)*delta<=0 then break end
+                    NI.DATA.ParameterAccess.addParameterEncoderDelta(App,p,delta*.001,true,true)
+                    last=number(p,254)
+                end
+                if last==start then self.JVFinePatch=nil end
+            end
+        end
+        self:jvDraw()
+    end
+end
+
+function PanelPage:setPanel(Key)
+
+    if Key=="jn106" then
+        local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
+        if pg>7 then focus(1) pg=1 end
+        Key="jn106p"..pg
+    end
+    if Key == "minijv" then
+        local Page = self:jvPage()
+        Key = "minijvp"..math.max(1,math.min(33,Page))
+    end
+    if Key == "model72" then
+        local Page = NI.DATA.ParameterCache.getFocusPage(App) + 1
+        Key = "model72p"..math.max(1, math.min(8, Page))
+    end
+    if Key == self.Panel or not Key then
+        return
+    end
+
+    self:jvClose()
+    self:jnHide()
+    self.JNTarget=nil
+    self.Panel = Key
+    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
+    local JV = string.match(Key, "^minijvp")
+    local JN=string.match(Key,"^jn106p")
+    local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
+    for Index = 1, 8 do
+        local X = COLUMN_WIDTH * ((Index - 1) % 4) + COLUMN_WIDTH / 2
+        self.Values[Index]:setPos(X - Width / 2, HEAD_HEIGHT + (JN and 206 or JV and 88 or VALUE_Y))
+        self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + (JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
+    end
+    self:updateScreenButtons(true)
+    self.Frames = {}
+    self.Texts = {}
+
+    for Side = 1, 2 do
+        self.Backgrounds[Side]:setAttribute(ATTR_PANEL, Key)
+    end
+    for Index = 1, 8 do
+        self.Knobs[Index]:setAttribute(ATTR_PANEL, Key)
+        self.Values[Index]:setAttribute(ATTR_PANEL, Key)
+    end
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+function PanelPage:onShow(Show)
+
+    if Show then
+
+        self.Failed = false
+        self:guarded(function()
+            self:placeWidgets()
+            self.Panel = nil
+            self:setPanel(PanelPage.getFocusPanel())
+        end)
+
+        -- Maschine gives a page id it has no pad mode for no pads at all: play the sounds as on the plug-in page.
+        -- Maschine turns this into Keyboard or 16 Velocity mode when one of them is on. The base class restores
+        -- the page default when the page hides.
+        if NI.HW.FEATURE.PADS then
+            NHLController:setPadMode(NI.HW.PAD_MODE_SOUND)
+        end
+
+    else
+
+        self:jnHide()
+        self.JNTarget=nil
+        self.JVFollow=nil
+        self:jvClose()
+        NHLController:setEncoderMode(NI.HW.ENC_MODE_NONE)
+
+    end
+
+    PageMaschine.onShow(self, Show)
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+local JVStart = {0, 1, 2, 3, 6, 13, 20, 27, 34}
+local function JVGroup(Page)
+    for I = 2,8 do
+        if Page >= JVStart[I] and Page < JVStart[I+1] then return I end
+    end
+end
+
+function PanelPage:updateScreenButtons(ForceUpdate)
+
+    -- not the base class: on a modifier page id it makes button 1 the pin button
+    local Page = tonumber(string.match(self.Panel or "", "^model72p(%d+)$"))
+    local Names = {"BACK", "OSC", "MIXER", "FILTER", "ENV", "CTRL", "PATCH", "STEREO"}
+    local JN=tonumber(string.match(self.Panel or "","^jn106p(%d+)$"))
+    if JN then
+        Page=JN+1
+        Names={"BACK","PLAY","DCO","FILTER","ENV","LFO","ARP","SYSTEM"}
+    end
+    local JV = tonumber(string.match(self.Panel or "", "^minijvp(%d+)$"))
+    if JV then
+        Page = JVGroup(JV)
+        Names = {"BACK", "PLAY", "MACRO", "COMMON", "TONE 1", "TONE 2", "TONE 3", "TONE 4"}
+    end
+    for I = 2, 8 do
+        local Button = self.Screen.ScreenButton[I]
+        Button:style(Page and (not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
+        Button:setVisible(Page ~= nil)
+        Button:setEnabled(Page ~= nil)
+        Button:setSelected(Page == I)
+    end
+    self.Screen.ScreenButton[BUTTON_INDEX_BACK]:setSelected(false)
+    self.Controller:updateScreenButtonLEDs(self.Screen.ScreenButton)
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+-- The eight parameters of the focus slot's page, as the plug-in page collects them
+function PanelPage:updateParameters(ForceUpdate)
+
+    local Params = {}
+    for Index = 1, 8 do
+        Params[Index] = NI.DATA.ParameterCache.getParameterByPosition(App, Index - 1)
+    end
+
+    self.ParameterHandler.NumPages = NI.DATA.ParameterCache.getNumPages(App)
+    self.ParameterHandler.PageIndex = NI.DATA.ParameterCache.getFocusPage(App) + 1
+    self.ParameterHandler:setParameters(Params, true)
+    local caps=Params
+    if (PanelPage.getFocusPanel()=="minijv" or PanelPage.getFocusPanel()=="jn106") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+        caps={}
+        for i=3,8 do caps[i]=Params[i] end
+    end
+    self.Controller.CapacitiveList:assignParametersToCaps(caps)
+
+    self:guarded(function()
+        self:setPanel(PanelPage.getFocusPanel())
+        self:updateKnobs()
+        self:jvDraw()
+    end)
+
+    PageMaschine.updateParameters(self, ForceUpdate)
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+-- Knob frames and value texts from the parameters; touches a widget only when what it shows changes
+function PanelPage:updateKnobs()
+
+    for Index = 1, 8 do
+
+        local Param = self.ParameterHandler.Parameters[Index]
+        local Frame = 0
+        local Text = ""
+
+        if Param then
+            local Value = MaschineHelper.getModulatedValueNormalized(Param) or 0
+            Frame = math.floor(math.max(0, math.min(1, Value)) * (FRAMES - 1) + 0.5)
+            Text = NI.GUI.ParameterWidgetHelper.getValueString(Param, MaschineHelper.isAutoWriting())
+        end
+
+        if self.Panel=="jn106p4" and Index==6 then
+            local params=self.ParameterHandler.Parameters
+            Frame=(number(params[7],1)==0 and number(params[8],1)==0) and 63 or 0
+            Text=Frame==63 and "Bypass" or ""
+        end
+        if self.Panel=="jn106p1" and Index==2 and Param then
+            local params=self.ParameterHandler.Parameters
+            Text=JNNames[64*jnIndex(params,1)+jnIndex(params,2)+1]:sub(5)
+        end
+        if Frame ~= self.Frames[Index] then
+            self.Frames[Index] = Frame
+            self.Knobs[Index]:setAttribute(ATTR_FRAME, "f"..Frame)
+        end
+
+        if Text ~= self.Texts[Index] then
+            self.Texts[Index] = Text
+            self.Values[Index]:setText(Text)
+        end
+
+    end
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+-- Follows the focus and values that change without a model update (automation, modulation)
+function PanelPage:onControllerTimer()
+
+    self.Ticks = self.Ticks + 1
+    if self.Ticks % POLL_TICKS ~= 0 then
+        return
+    end
+
+    self:guarded(function()
+
+        local Key = PanelPage.getFocusPanel()
+
+        if not Key or not MaschineHelper:isShowingPlugins() then
+            if NHLController:getPageStack():getTopPage() == PanelPage.PageID then
+                NHLController:getPageStack():popPage()
+            end
+            return
+        end
+
+        if Key=="jn106" then self:jnFollow() self:jnDraw() else self.JNTarget=nil end
+        if Key=="minijv" then self:jvFollow() else self.JVFollow=nil end
+        self:setPanel(Key)
+
+        for Index = 1, 8 do
+            self.ParameterHandler.Parameters[Index] = NI.DATA.ParameterCache.getParameterByPosition(App, Index - 1)
+        end
+        self:updateKnobs()
+        self:jvDraw()
+
+    end)
+
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+function PanelPage:onScreenButton(Index, Pressed)
+
+    -- not the base class for BACK: on a modifier page id it toggles the pin state on button 1
+    if Index == BUTTON_INDEX_BACK then
+        if Pressed then
+            NHLController:getPageStack():popPage()
+        end
+        return
+    end
+
+    if Index>=2 and Index<=8 and PanelPage.getFocusPanel()=="jn106" then
+        if Pressed then focus(Index-1) self:setPanel("jn106") end
+        return
+    end
+    if Index >= 2 and Index <= 8 and PanelPage.getFocusPanel() == "minijv" then
+        if Pressed then
+            local Page = self:jvPage()
+            local Target = JVStart[Index]
+            if JVGroup(Page) == Index and Page + 1 < JVStart[Index+1] then Target = Page + 1 end
+            self:jvGo(Target)
+        end
+        return
+    end
+    if Index >= 2 and Index <= 8 and PanelPage.getFocusPanel() == "model72" then
+        if Pressed then
+            local Page = NI.DATA.ParameterCache.getFocusPage(App) + 1
+            local Target = Page == Index and 1 or Index
+            for Step = 1, math.abs(Target - Page) do
+                NI.DATA.ParameterCache.advanceFocusPage(App, Target > Page)
+            end
+            self:setPanel("model72")
+        end
+        return
+    end
+    PageMaschine.onScreenButton(self, Index, Pressed)
+
+end
+
+------------------------------------------------------------------------------------------------------------------------

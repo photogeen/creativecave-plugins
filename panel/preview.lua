@@ -1,0 +1,25 @@
+-- Product artwork for Model-72 on the Maschine+ SD card.
+local PreviewRoot = "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/Model72/"
+local function isModel72(Name)
+    if type(Name) ~= "string" then return false end
+    for Part in Name:gmatch("[^|]+") do
+        if Part:lower():gsub("[%s%-_]", "") == "model72" then return true end
+    end
+    return false
+end
+
+function ResourceHelper.model72Preview(Name, Kind)
+    if Kind == "MST_plugin" or Kind == "MST_artwork" then Kind = Kind.."_v2" end
+    if type(Name) == "string" then
+        for Part in Name:gmatch("[^|]+") do
+            if Part:lower():gsub("[%s%-_]", "") == "jn106" then
+                return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/JN106/"..Kind..".png"
+            end
+            if Part:lower():gsub("[%s%-_]", "") == "minijv" then
+                return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/MiniJV/"..Kind..".png"
+            end
+        end
+    end
+    if isModel72(Name) then return PreviewRoot..Kind..".png" end
+end
+

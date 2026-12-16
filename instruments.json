@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Model-72",
+    "version": "0.1.1",
+    "kind": "Circuit-modelled synth",
+    "desc": "Three oscillators, a ladder filter and a feedback path for basses, leads and wide unison patches.",
+    "spec": "19 presets · 8 pages",
+    "license": "GPL-3.0-or-later",
+    "url": "https://github.com/photogeen/maschine-vst-model-72",
+    "src": "https://github.com/sd88me/mpc-vst-model72"
+  },
+  {
+    "name": "MINI-JV",
+    "version": "0.3.1",
+    "kind": "JV-880 emulator",
+    "desc": "Browse patches by touch, shape four tones and edit filters, envelopes and LFOs across both displays.",
+    "spec": "4 tones · Own ROMs required",
+    "license": "Original MAME licence • non-commercial only",
+    "url": "https://github.com/photogeen/maschine-vst-mini-jv",
+    "src": "https://github.com/sd88me/mpc-vst-jv880"
+  },
+  {
+    "name": "JN-106",
+    "version": "0.1.0",
+    "kind": "Six-voice polysynth",
+    "desc": "Switch between 60 and 106 models, layer chorus over strings and sequence patterns with the arpeggiator.",
+    "spec": "256 presets · 7 pages",
+    "license": "GPL-3.0-only",
+    "url": "https://github.com/photogeen/maschine-vst-jn-106",
+    "src": "https://github.com/sd88me/mpc-vst-jn106"
+  }
+]

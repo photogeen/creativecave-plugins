@@ -1,0 +1,6 @@
+SD*/
+*.bin
+*.BIN
+*.tsv
+.DS_Store
+__pycache__/
