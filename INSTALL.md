@@ -8,9 +8,9 @@
 
 **MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
-### Interactive PANEL · once for all three instruments
+### Interactive PANEL · once for all four instruments
 
-If your current CreativeCave panel already works, skip this step. The VST3 works with standard Maschine controls without a resource export.
+For OB-Xd, run the **OB-Xd ZIP’s Setup.html** once even if you have an earlier panel. This setup supports all four instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
@@ -28,7 +28,7 @@ Setup uses your local copy of five NI host files to add the PANEL button and bro
 
 ### Credits and reuse
 
-Thank you to [sd88me](https://github.com/sd88me) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
+Thank you to [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
 
 ### Adding instruments
 

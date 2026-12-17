@@ -5,18 +5,18 @@ from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
 items=json.loads(Path('instruments.json').read_text())
 cards=[]
-rows=['# CreativeCave Plugins','CreativeCave ports [sd88me’s MPC and Force instruments](https://github.com/sd88me) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.','[Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)']
+rows=['# CreativeCave Plugins','CreativeCave ports MPC and Force instruments by [sd88me](https://github.com/sd88me) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.','[Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)']
 for n,item in enumerate(items,1):
     name=item['name']
     image=f'images/{name}.png'
     assert Path(image).is_file()
     url=item['url']
     download=f"{url}/releases/download/v{item['version']}/{name}-{item['version']}-MaschinePlus.zip"
-    rows.extend([f'## [{name}]({url})', f'[![{name} panel]({image})]({url})', item['desc'], f"**{item['spec']}** · {item['license']} · [Download SD ZIP]({download}) · [MPC original by sd88me]({item['src']})"])
+    rows.extend([f'## [{name}]({url})', f'[![{name} panel]({image})]({url})', item['desc'], f"**{item['spec']}** · {item['license']} · [Download SD ZIP]({download}) · [MPC original]({item['src']})"])
     data={k:escape(v) for k,v in item.items()}
     cards.append(('''<article><div class="info"><small>{index:02} / {kind}</small><h2><a href="{url}">{name}</a></h2>
 <p>{desc}</p><b>{spec}</b></div>
 <a class="screen" href="{url}"><img width="960" height="237" src="{image}" alt="{name} dual-display panel"></a>
-<footer><span>v{version} · {license}</span><div><a href="{src}">sd88me ↗</a><a href="{url}">Guide ↗</a><a class="zip" href="{download}">SD ZIP ↓</a></div></footer></article>''').format(index=n,image=image,download=download,**data))
+<footer><span>v{version} · {license}</span><div><a href="{src}">Source ↗</a><a href="{url}">Guide ↗</a><a class="zip" href="{download}">SD ZIP ↓</a></div></footer></article>''').format(index=n,image=image,download=download,**data))
 Path('index.html').write_text(Path('template.html').read_text().replace('<!-- instruments -->','\n'.join(cards)))
 Path('README.md').write_text('\n\n'.join(rows)+'\n\n'+Path('INSTALL.md').read_text())

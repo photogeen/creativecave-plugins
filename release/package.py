@@ -1,4 +1,4 @@
-"""Build the three SD releases from clean sibling checkouts and a local Built-in/3.7.3 export."""
+"""Build the SD releases from clean sibling checkouts and a local Built-in/3.7.3 export."""
 import argparse, difflib, hashlib, json, subprocess, sys, tempfile, zipfile, zlib
 from pathlib import Path
 hub = Path(__file__).resolve().parents[1]
@@ -43,8 +43,8 @@ def release(item, html, output):
    Skip ROM setup if your card already has the CreativeCave ROMs and index.
    Non-commercial use only. Never share the generated files.
 ''' if jv else ''}
-PANEL / once per card for these three instruments
-If the current CreativeCave panel is working, skip this part.
+PANEL / once per card for all four instruments
+Update older panels once using this setup for OB-Xd support.
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,
 select the exported Built-in/3.7.3 folder and prepare the setup ZIP.
 With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.
@@ -54,7 +54,7 @@ Enable Custom Resources and press RELOAD. Button 4 opens PANEL.
 
 Source, documentation and original licences are included in Source.
 {item['url']}/tree/{version}
-Original MPC port by sd88me: {item['src']}
+Original MPC port: {item['src']}
 Panel installer: https://github.com/photogeen/creativecave-plugins
 """
     base = 'Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/'

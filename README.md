@@ -1,6 +1,6 @@
 # CreativeCave Plugins
 
-CreativeCave ports [sd88me’s MPC and Force instruments](https://github.com/sd88me) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
+CreativeCave ports MPC and Force instruments by [sd88me](https://github.com/sd88me) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
 
 [Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)
 
@@ -10,7 +10,7 @@ CreativeCave ports [sd88me’s MPC and Force instruments](https://github.com/sd8
 
 Play Idle Foundry’s CA-72 engine across eight panel pages. Sweep the ladder filter from MAIN, patch the output back into the mixer or spread a unison lead across the stereo field.
 
-**19 presets · 8 pages** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-model-72/releases/download/v0.1.1/Model-72-0.1.1-MaschinePlus.zip) · [MPC original by sd88me](https://github.com/sd88me/mpc-vst-model72)
+**19 presets · 8 pages** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-model-72/releases/download/v0.1.1/Model-72-0.1.1-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-model72)
 
 ## [MINI-JV](https://github.com/photogeen/maschine-vst-mini-jv)
 
@@ -18,7 +18,7 @@ Play Idle Foundry’s CA-72 engine across eight panel pages. Sweep the ladder fi
 
 Touch an encoder to scroll through JV-880 patches. Isolate a tone, choose a PCM wave and edit its envelopes, velocity range and effects sends across both displays.
 
-**4 tones · Own ROMs required** · Original MAME licence • non-commercial only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-mini-jv/releases/download/v0.3.2/MINI-JV-0.3.2-MaschinePlus.zip) · [MPC original by sd88me](https://github.com/sd88me/mpc-vst-jv880)
+**4 tones · Own ROMs required** · Original MAME licence • non-commercial only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-mini-jv/releases/download/v0.3.2/MINI-JV-0.3.2-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-jv880)
 
 ## [JN-106](https://github.com/photogeen/maschine-vst-jn-106)
 
@@ -26,7 +26,15 @@ Touch an encoder to scroll through JV-880 patches. Isolate a tone, choose a PCM 
 
 Browse 128 Juno-60 and 128 Juno-106 sounds, shape the filter and switch between the two chorus modes. The arpeggiator has its own page for range, timing and transpose.
 
-**256 presets · 7 pages** · GPL-3.0-only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-jn-106/releases/download/v0.1.0/JN-106-0.1.0-MaschinePlus.zip) · [MPC original by sd88me](https://github.com/sd88me/mpc-vst-jn106)
+**256 presets · 7 pages** · GPL-3.0-only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-jn-106/releases/download/v0.1.0/JN-106-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-jn106)
+
+## [OB-Xd](https://github.com/photogeen/maschine-vst-ob-xd)
+
+[![OB-Xd panel](images/OB-Xd.png)](https://github.com/photogeen/maschine-vst-ob-xd)
+
+Start with 128 factory sounds. Blend two oscillators, shape the multimode filter and spread up to eight voices across the stereo field with individual pan controls.
+
+**128 presets · 10 pages** · GPL-3.0-only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-ob-xd/releases/download/v0.1.0/OB-Xd-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/saustin2010/mpc-vst-obxd)
 
 ## Installation
 
@@ -38,9 +46,9 @@ Browse 128 Juno-60 and 128 Juno-106 sounds, shape the filter and switch between 
 
 **MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
-### Interactive PANEL · once for all three instruments
+### Interactive PANEL · once for all four instruments
 
-If your current CreativeCave panel already works, skip this step. The VST3 works with standard Maschine controls without a resource export.
+For OB-Xd, run the **OB-Xd ZIP’s Setup.html** once even if you have an earlier panel. This setup supports all four instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
@@ -58,7 +66,7 @@ Setup uses your local copy of five NI host files to add the PANEL button and bro
 
 ### Credits and reuse
 
-Thank you to [sd88me](https://github.com/sd88me) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
+Thank you to [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
 
 ### Adding instruments
 

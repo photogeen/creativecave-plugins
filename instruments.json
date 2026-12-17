@@ -28,5 +28,15 @@
     "license": "GPL-3.0-only",
     "url": "https://github.com/photogeen/maschine-vst-jn-106",
     "src": "https://github.com/sd88me/mpc-vst-jn106"
+  },
+  {
+    "name": "OB-Xd",
+    "version": "0.1.0",
+    "kind": "Eight-voice polysynth",
+    "desc": "Start with 128 factory sounds. Blend two oscillators, shape the multimode filter and spread up to eight voices across the stereo field with individual pan controls.",
+    "spec": "128 presets · 10 pages",
+    "license": "GPL-3.0-only",
+    "url": "https://github.com/photogeen/maschine-vst-ob-xd",
+    "src": "https://github.com/saustin2010/mpc-vst-obxd"
   }
 ]

@@ -103,6 +103,11 @@ function PanelPage:__init(Controller)
     self.Ticks = 0
 
     self.ParameterHandler.PrevNextPageFunc = function(Inc)
+        if PanelPage.getFocusPanel()=="obxd" then
+            local n=NI.DATA.ParameterCache.getFocusPage(App)+1
+            if n+Inc>=1 and n+Inc<=10 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
+            return
+        end
         if PanelPage.getFocusPanel()=="jn106" then
             local n=NI.DATA.ParameterCache.getFocusPage(App)+1
             if n+Inc>=1 and n+Inc<=7 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
@@ -477,7 +482,100 @@ function PanelPage:jnTurn(i,inc)
     self:jnDraw()
 end
 
+local OBGroups={2,3,4,4,5,6,7,7,8,8}
+local OBBanks={"Factory A","Factory B"}
+local OBNames={"001   80ties Poly","002   All Thru The Night Flute","003   Banjo OB-Xa","004   Bella Synthetica","005   Bells 3","006   Bells OB-Xa","007   Big Church Organ","008   BJH The Song (Chords)","009   Calliope OB-Xa","010   Carillon OB-Xa","011   Celeste OB-Xa","012   Celestia","013   Celestial Piano","014   CembiSynth","015   Chorus Clav","016   Clarinet OB-Xa","017   Clavinet OB-Xa","018   Clavinet","019   Click Organ","020   Dance Organ","021   Dirty Church Org","022   DistoBee (-24","023   Double Reed OB-Xd","024   E. Piano","025   Edge Piano OB-Xa","026   Electric Piano OB-Xa","027   Erie E-Piano","028   Fiddle OB-Xa","029   Flanged Piano OB-Xa","030   FLSrhodes","031   FluteCalliops","032   Flutes OB-Xa","033   FM Bells OB-Xd","034   FMLute","035   Formanted","036   Funk Keys OB-Xa","037   Gamelan OB-Xd","038   Genevieve OB-8","039   Harmonica OB-Xa","040   Harp II OB-Xa","041   Harp OB-Xa","042   Harp Poly","043   Harp","044   Harpe Laser OB-Xd","045   High Bells","046   Holiday E.piano","047   House Organ","048   Hymn Organ OB-Xa","049   KB Obie Clavi","050   L-C-R","051   Let's Go Crazy Organ","052   Long Chimes OB-Xa","053   Marimba release","054   Mellow Keys","055   Mellow pulse","056   O-Bells 2","057   Oberharp","058   Obie Celeste","059   Obie Grand","060   Obie Rhodes","061   Obie Wurlie","062   Obiecorder","063   Obierators","064   Oboe - MW","065   OBX MusicBox","066   Obxd Piano","067   Old Transistor","068   Olympic Star","069   Organ 3","070   Organ Essemble","071   Organ Glass Toy FB","072   Organ OB-Xa","073   Oxygene","074   Perc Organ OB-Xa","075   Perky Organ","076   Piano 2 mks20","077   Piano Poppy","078   Piano","079   Pipe Organ OB-Xa","080   Plastic Piano","081   PLKDelicate Harp","082   PLKHarp","083   PLKStorybook Harp","084   PLKUltrabrite Zith","085   Poly Dreams OB-Xd","086   Pop Noise","087   Pulse Piana","088   Reed Organ OB-Xa","089   Reed Piano OB-Xa","090   RMI Piano OB-Xa","091   Rotary Organ OB-Xa","092   Rotorepublic F","093   Rotorepublic S","094   Rubber Clav OB-Xa","095   Sermon Fast","096   Sermon Slow","097   Shy Analog","098   Soft Church Org","099   Soft Piano OB-Xa","100   Staccato","101   Stops Out","102   Sunday Best","103   Swedish Chef","104   Syn Harp","105   Synthetic Piano OB-Xd","106   SYNTriHead (-6","107   Tile Drop","108   Toy Piano","109   US Siren","110   Vangelis Hymn","111   Velvet Mallets","112   Vibes OB-Xd","113   VinCellOh!","114   W Carlos HarpsiStrings","115   Water Piano OB-Xa","116   Wood Flute","117   WurlitXer","118   Wurlitzer","119   Default","120   Default","121   Default","122   Default","123   Default","124   Default","125   Default","126   Default","127   Default","128   Default"}
+local function obIndex(params,i)
+    return number(params[i],i==1 and 1 or 63)
+end
+function PanelPage:obHide()
+    self.OBCap=nil
+    self.OBHeld=nil
+    self.OBLast=nil
+    self.OBDelta=0
+    if self.OBWidgets then for _,w in pairs(self.OBWidgets) do w:setVisible(false) end end
+end
+function PanelPage:obDraw()
+    if not self.OBCap then return end
+    if self.Panel~="obxdp1" or (not self.OBHeld and self.Ticks>=self.OBUntil) then self:obHide() return end
+    local params=self.ParameterHandler.Parameters
+    local bank=obIndex(params,1)
+    local idx=obIndex(params,self.OBCap)
+    local key=self.OBCap.."/"..bank.."/"..idx
+    if key==self.OBLast then return end
+    self.OBLast=key
+    if not self.OBWidgets then
+        self.OBWidgets={}
+        local function label(id,style,x,y)
+            local w=NI.GUI.insertLabel(self.Screen.ScreenLeft,"OBPicker"..id)
+            w:style("",style)
+            w:setNoAlign(true)
+            w:setPos(x,HEAD_HEIGHT+y)
+            self.OBWidgets[id]=w
+        end
+        label("BG","OBPicker",0,0)
+        label("Title","OBTitle",121,6)
+        for j=1,7 do label(j,j==4 and "OBCurrent" or "OBRow",19,45+(j-1)*26) end
+    end
+    local w=self.OBWidgets
+    local isBank=self.OBCap==1
+    w.Title:setText(isBank and "BANK SELECT" or ("PATCH    /    "..OBBanks[bank+1].."     "..(idx+1).." / 64"))
+    for j=1,7 do
+        local n=idx+j-4
+        local text=""
+        if isBank then
+            if OBBanks[n+1] then text=OBBanks[n+1].."     /     64 PATCHES" end
+        elseif n>=0 and n<64 then text=OBNames[bank*64+n+1] end
+        w[j]:setText(text)
+    end
+    for _,widget in pairs(w) do widget:setVisible(true) end
+end
+function PanelPage:obOpen(i,down)
+    if i~=self.OBCap then self.OBDelta=0 self.OBHeld=nil end
+    self.OBCap=i
+    self.OBHeld=down or self.OBHeld
+    self.OBUntil=self.Ticks+35
+    self:obDraw()
+end
+function PanelPage:obFollow()
+    local f=self.OBTarget
+    if not f then return end
+    if self.Panel~="obxdp1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.OBTarget=nil return end
+    local params=self.ParameterHandler.Parameters
+    local p=params[f.i]
+    local pos=obIndex(params,f.i)
+    if pos==f.target or f.tries>=24 then self.OBTarget=nil return end
+    local dist=f.target-pos
+    local sign=dist>0 and 1 or -1
+    local ticks=f.i==1 and 12 or 1
+    if f.last and f.last==pos then ticks=math.min(f.i==1 and 18 or 2,f.ticks+1) end
+    f.tries=f.tries+1
+    f.ticks=ticks
+    f.last=pos
+    move(p,sign*ticks,f.i==2,true)
+end
+function PanelPage:obTurn(i,inc)
+    self:obOpen(i,false)
+    local step=(i==1 and .04 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
+    if self.OBDelta*inc<0 then self.OBDelta=0 end
+    self.OBDelta=self.OBDelta+inc
+    if math.abs(self.OBDelta)+1e-7<step then return end
+    local dir=self.OBDelta>0 and 1 or -1
+    self.OBDelta=dir*(math.abs(self.OBDelta)%step)
+    local pos=obIndex(self.ParameterHandler.Parameters,i)
+    if self.OBTarget and self.OBTarget.i==i then pos=self.OBTarget.target end
+    local target=math.max(0,math.min(i==1 and 1 or 63,pos+dir))
+    self.OBTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    self:obFollow()
+    self:obDraw()
+end
+
 function PanelPage:onCapTouched(i,down)
+    if self.Panel=="obxdp1" and (i==1 or i==2) then
+        if down then self:obOpen(i,true)
+        elseif self.OBCap==i then self.OBHeld=nil self.OBUntil=self.Ticks+20 end
+        return
+    end
     if self.Panel=="jn106p1" and (i==1 or i==2) then
         if down then self:jnOpen(i,true)
         elseif self.JNCap==i then self.JNHeld=nil self.JNUntil=self.Ticks+20 end
@@ -489,6 +587,7 @@ function PanelPage:onCapTouched(i,down)
     elseif PageMaschine.onCapTouched then PageMaschine.onCapTouched(self,i,down) end
 end
 function PanelPage:onScreenEncoder(i,inc)
+    if self.Panel=="obxdp1" and i<=2 then self:obTurn(i,inc) return end
     if self.Panel=="jn106p1" and i<=2 then self:jnTurn(i,inc) return end
     if self.Panel~="minijvp1" or i>2 then return PageMaschine.onScreenEncoder(self,i,inc) end
     self:jvOpen(i,false)
@@ -535,6 +634,11 @@ end
 
 function PanelPage:setPanel(Key)
 
+    if Key=="obxd" then
+        local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
+        if pg>10 then focus(1) pg=1 end
+        Key="obxdp"..pg
+    end
     if Key=="jn106" then
         local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
         if pg>7 then focus(1) pg=1 end
@@ -554,11 +658,11 @@ function PanelPage:setPanel(Key)
 
     self:jvClose()
     self:jnHide()
-    self.JNTarget=nil
+    self.JNTarget=nil self:obHide() self.OBTarget=nil
     self.Panel = Key
-    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
+    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
-    local JN=string.match(Key,"^jn106p")
+    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp")
     local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
     for Index = 1, 8 do
         local X = COLUMN_WIDTH * ((Index - 1) % 4) + COLUMN_WIDTH / 2
@@ -602,7 +706,7 @@ function PanelPage:onShow(Show)
     else
 
         self:jnHide()
-        self.JNTarget=nil
+        self.JNTarget=nil self:obHide() self.OBTarget=nil
         self.JVFollow=nil
         self:jvClose()
         NHLController:setEncoderMode(NI.HW.ENC_MODE_NONE)
@@ -632,6 +736,11 @@ function PanelPage:updateScreenButtons(ForceUpdate)
         Page=JN+1
         Names={"BACK","PLAY","DCO","FILTER","ENV","LFO","ARP","SYSTEM"}
     end
+    local OB=tonumber(string.match(self.Panel or "","^obxdp(%d+)$"))
+    if OB then
+        Page=OBGroups[OB]
+        Names={"BACK","PLAY","CTRL",OB==3 and "SHAPE" or "OSC","FILTER","ENV",OB==7 and "ROUTE" or "LFO",OB==9 and "STEREO" or "VOICE"}
+    end
     local JV = tonumber(string.match(self.Panel or "", "^minijvp(%d+)$"))
     if JV then
         Page = JVGroup(JV)
@@ -639,7 +748,7 @@ function PanelPage:updateScreenButtons(ForceUpdate)
     end
     for I = 2, 8 do
         local Button = self.Screen.ScreenButton[I]
-        Button:style(Page and (not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
+        Button:style(Page and (not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
         Button:setVisible(Page ~= nil)
         Button:setEnabled(Page ~= nil)
         Button:setSelected(Page == I)
@@ -663,7 +772,7 @@ function PanelPage:updateParameters(ForceUpdate)
     self.ParameterHandler.PageIndex = NI.DATA.ParameterCache.getFocusPage(App) + 1
     self.ParameterHandler:setParameters(Params, true)
     local caps=Params
-    if (PanelPage.getFocusPanel()=="minijv" or PanelPage.getFocusPanel()=="jn106") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+    if (PanelPage.getFocusPanel()=="minijv" or PanelPage.getFocusPanel()=="jn106" or PanelPage.getFocusPanel()=="obxd") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
         caps={}
         for i=3,8 do caps[i]=Params[i] end
     end
@@ -700,6 +809,10 @@ function PanelPage:updateKnobs()
             local params=self.ParameterHandler.Parameters
             Frame=(number(params[7],1)==0 and number(params[8],1)==0) and 63 or 0
             Text=Frame==63 and "Bypass" or ""
+        end
+        if self.Panel=="obxdp1" and Index==2 and Param then
+            local params=self.ParameterHandler.Parameters
+            Text=OBNames[64*obIndex(params,1)+obIndex(params,2)+1]:sub(7)
         end
         if self.Panel=="jn106p1" and Index==2 and Param then
             local params=self.ParameterHandler.Parameters
@@ -740,6 +853,7 @@ function PanelPage:onControllerTimer()
             return
         end
 
+        if Key=="obxd" then self:obFollow() self:obDraw() else self.OBTarget=nil end
         if Key=="jn106" then self:jnFollow() self:jnDraw() else self.JNTarget=nil end
         if Key=="minijv" then self:jvFollow() else self.JVFollow=nil end
         self:setPanel(Key)
@@ -766,6 +880,17 @@ function PanelPage:onScreenButton(Index, Pressed)
         return
     end
 
+    if Index>=2 and Index<=8 and PanelPage.getFocusPanel()=="obxd" then
+        if Pressed then
+            local pages={1,1,2,3,5,6,7,9}
+            local goal=pages[Index]
+            local now=NI.DATA.ParameterCache.getFocusPage(App)+1
+            if now==goal and OBGroups[now+1]==Index then goal=now+1 end
+            focus(goal)
+            self:setPanel("obxd")
+        end
+        return
+    end
     if Index>=2 and Index<=8 and PanelPage.getFocusPanel()=="jn106" then
         if Pressed then focus(Index-1) self:setPanel("jn106") end
         return
