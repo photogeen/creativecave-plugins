@@ -50,12 +50,6 @@ def assemble(args, sd):
         vst = repo / "SD/Native Instruments/VST"
         shutil.copytree(vst, ni / "VST", dirs_exist_ok=True)
         shutil.copytree(repo / "panel", pictures, dirs_exist_ok=True)
-        if (vst / "CRATE DIGGER.vst3").exists():
-            for src in (repo/"engine").iterdir():
-                if src.suffix in (".py",".json"):
-                    folder=ni/"CRATE DIGGER/engine"
-                    folder.mkdir(parents=True,exist_ok=True)
-                    shutil.copyfile(src, folder/src.name)
         if (vst / "MINI-JV.vst3").exists():
             if not args.roms:
                 raise ValueError("MINI-JV requires --roms PATH to your own JV-880 files")
@@ -67,7 +61,7 @@ def assemble(args, sd):
     page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text(code, encoding="utf-8")
     css = (panel / "PanelPage.txt").read_text().splitlines(True)
-    for key, file in (("model72","Panel/model72p1-left.png"), ("minijv","MiniJV/minijvp1-left.png"), ("cratedigger","CrateDigger/cratediggerp1-left.png"), ("soho101","Soho101/soho101p1-left.png"), ("obxd","OBXd/obxdp1-left.png"), ("jn106","JN106/jn106p1-left.png")):
+    for key, file in (("model72","Panel/model72p1-left.png"), ("minijv","MiniJV/minijvp1-left.png"), ("soho101","Soho101/soho101p1-left.png"), ("obxd","OBXd/obxdp1-left.png"), ("jn106","JN106/jn106p1-left.png")):
         if not (pictures / file).exists():
             skip = (f"panel-{key}:", f"[panel={key}", "/" + file.split("/")[0] + "/" if key != "model72" else "/Panel/model72")
             css = [line for line in css if not any(token in line for token in skip)]

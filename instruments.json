@@ -48,15 +48,5 @@
     "license": "AGPL-3.0-only",
     "url": "https://github.com/photogeen/maschine-vst-soho-101",
     "src": "https://github.com/sd88me/mpc-vst-mono101"
-  },
-  {
-    "name": "CRATE DIGGER",
-    "version": "0.1.0",
-    "kind": "Streaming record browser",
-    "desc": "Search YouTube, channels and Discogs from the encoders. Audition up to 16 results per search with pitch, gain and host sync. Internet required. Discogs needs your own token.",
-    "spec": "3 sources · 5 pages",
-    "license": "GPL-3.0-or-later",
-    "url": "https://github.com/photogeen/maschine-vst-crate-digger",
-    "src": "https://github.com/sd88me/mpc-vst-cratedigger"
   }
 ]

@@ -103,11 +103,6 @@ function PanelPage:__init(Controller)
     self.Ticks = 0
 
     self.ParameterHandler.PrevNextPageFunc = function(Inc)
-        if PanelPage.getFocusPanel()=="cratedigger" then
-            local n=NI.DATA.ParameterCache.getFocusPage(App)+1
-            if n+Inc>=1 and n+Inc<=5 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
-            return
-        end
         if PanelPage.getFocusPanel()=="soho101" then
             local n=NI.DATA.ParameterCache.getFocusPage(App)+1
             if n+Inc>=1 and n+Inc<=6 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
@@ -730,11 +725,6 @@ end
 
 function PanelPage:setPanel(Key)
 
-    if Key=="cratedigger" then
-        local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
-        if pg>5 then focus(1) pg=1 end
-        Key="cratediggerp"..pg
-    end
     if Key=="soho101" then
         local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
         if pg>6 then focus(1) pg=1 end
@@ -768,17 +758,11 @@ function PanelPage:setPanel(Key)
     self.Panel = Key
     NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
-    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or string.match(Key,"^cratediggerp")
+    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p")
     local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
     for Index = 1, 8 do
         local X = COLUMN_WIDTH * ((Index - 1) % 4) + COLUMN_WIDTH / 2
         self.Values[Index]:setPos(X - Width / 2, HEAD_HEIGHT + (JN and 206 or JV and 88 or VALUE_Y))
-        if string.match(Key,"^cratediggerp") then
-            self.Values[Index]:setPos(X-48,HEAD_HEIGHT+198)
-            if Key=="cratediggerp1" and Index>=7 then
-                self.Values[Index]:setPos(258,HEAD_HEIGHT+(Index==7 and 86 or 162))
-            end
-        end
         self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + (JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
     end
     self:updateScreenButtons(true)
@@ -858,11 +842,6 @@ function PanelPage:updateScreenButtons(ForceUpdate)
         Page=SH+1
         Names={"BACK","PLAY","OSC","FILTER","ENV / LFO","BENT","CTRL",""}
     end
-    local CD=tonumber(string.match(self.Panel or "","^cratediggerp(%d+)$"))
-    if CD then
-        Page=CD+1
-        Names={"BACK","PLAY","FILTERS","FIND","TEXT 1","TEXT 2",CD==1 and "SEARCH" or "",CD==1 and "PLAY / II" or ""}
-    end
     local JV = tonumber(string.match(self.Panel or "", "^minijvp(%d+)$"))
     if JV then
         Page = JVGroup(JV)
@@ -870,9 +849,9 @@ function PanelPage:updateScreenButtons(ForceUpdate)
     end
     for I = 2, 8 do
         local Button = self.Screen.ScreenButton[I]
-        Button:style(Page and (not CD and not SH and not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
+        Button:style(Page and (not SH and not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
         Button:setVisible(Page ~= nil)
-        Button:setEnabled(Page ~= nil and not (SH and I==8) and not (CD and CD>1 and I>=7))
+        Button:setEnabled(Page ~= nil and not (SH and I==8))
         Button:setSelected(Page == I)
     end
     self.Screen.ScreenButton[BUTTON_INDEX_BACK]:setSelected(false)
@@ -946,15 +925,6 @@ function PanelPage:updateKnobs()
             local params=self.ParameterHandler.Parameters
             Text=JNNames[64*jnIndex(params,1)+jnIndex(params,2)+1]:sub(5)
         end
-        if self.Panel=="cratediggerp1" and Index==7 and Text and #Text>21 then
-            local chars={}
-            for c in Text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do chars[#chars+1]=c end
-            if #chars>21 then
-                if self.DigTitle~=Text then self.DigTitle=Text self.DigStart=self.Ticks end
-                local first=1+math.max(0,math.min(#chars-21,math.floor((self.Ticks-self.DigStart)/5)%(#chars-5)-8))
-                Text=table.concat(chars,"",first,first+20)
-            end
-        end
         if Frame ~= self.Frames[Index] then
             self.Frames[Index] = Frame
             self.Knobs[Index]:setAttribute(ATTR_FRAME, "f"..Frame)
@@ -1018,20 +988,6 @@ function PanelPage:onScreenButton(Index, Pressed)
         return
     end
 
-    if Index>=2 and Index<=8 and PanelPage.getFocusPanel()=="cratedigger" then
-        if Pressed then
-            if Index<=6 then focus(Index-1) self:setPanel("cratedigger")
-            elseif self.Panel=="cratediggerp1" then
-                local p=self.ParameterHandler.Parameters[Index==7 and 1 or 3]
-                if p and Index==7 then move(p,number(p,1)==0 and 64 or -64,false,true)
-                elseif p then
-                    local x=number(p,2)
-                    move(p,x==2 and -18 or 64,false,true)
-                end
-            end
-        end
-        return
-    end
     if Index>=2 and Index<=8 and PanelPage.getFocusPanel()=="soho101" then
         if Pressed and Index<=7 then focus(Index-1) self:setPanel("soho101") end
         return

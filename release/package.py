@@ -26,8 +26,7 @@ def setup(builtin):
 def release(item, html, output):
     name = item['name']
     repo = hub.parent / item['url'].split('/')[-1]
-    slug=name.replace(" ","-")
-    path = output / f"{slug}-{item['version']}-MaschinePlus.zip"
+    path = output / f"{name}-{item['version']}-MaschinePlus.zip"
     version = subprocess.check_output(['git','-C',repo,'rev-parse','HEAD'],text=True).strip()
     if subprocess.check_output(['git','-C',repo,'status','--porcelain']):
         raise ValueError(f'Commit changes in {repo} before packaging')
@@ -44,8 +43,8 @@ def release(item, html, output):
    Skip ROM setup if your card already has the CreativeCave ROMs and index.
    Non-commercial use only. Never share the generated files.
 ''' if jv else ''}
-PANEL / once per card for all six instruments
-Update older panels once using this setup for CRATE DIGGER support.
+PANEL / once per card for all five instruments
+Update older panels once using this setup for SOHO-101 support.
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,
 select the exported Built-in/3.7.3 folder and prepare the setup ZIP.
 With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.
@@ -58,8 +57,6 @@ Source, documentation and original licences are included in Source.
 Original MPC port: {item['src']}
 Panel installer: https://github.com/photogeen/creativecave-plugins
 """
-    if name=='CRATE DIGGER':
-        instructions += "\nKeep the engine folder. First search downloads about 115 MB from PyPI. Allow 600 MB free.\nUse TEXT 1 to enter JAZZ, then PLAY > SEARCH. Discogs requires your own private token.\nSee Source/README.md for detailed controls and personal file paths.\n"
     base = 'Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/'
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=5,strict_timestamps=False) as z:
         z.writestr('START HERE.txt',instructions)
@@ -72,8 +69,6 @@ Panel installer: https://github.com/photogeen/creativecave-plugins
             assert hashlib.sha256((repo/key).read_bytes()).hexdigest()==sha
             if key.startswith('SD/Native Instruments/VST/') and key.endswith('.so'):
                 z.write(repo/key,key[3:])
-            elif key.startswith('engine/') and key.endswith(('.json','.py')) and name=='CRATE DIGGER':
-                z.write(repo/key,'Native Instruments/CRATE DIGGER/'+key)
             elif key.startswith('panel/') and key.endswith('.png'):
                 z.write(repo/key,base+key[6:])
             else:

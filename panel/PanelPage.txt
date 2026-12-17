@@ -11,7 +11,6 @@ Bar#PanelTable
 {
     width: 0;
     height: 0;
-    panel-cratedigger: url("Maschine/HW/MH1071/CrateDigger/cratediggerp1-left.png");
     panel-soho101: url("Maschine/HW/MH1071/Soho101/soho101p1-left.png");
     panel-obxd: url("Maschine/HW/MH1071/OBXd/obxdp1-left.png");
     panel-jn106: url("Maschine/HW/MH1071/JN106/jn106p1-left.png");
@@ -1077,60 +1076,3 @@ Label.SHPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/Soho101
 Label.SHTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.SHRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.SHCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
-Label.PanelValue[panel=cratediggerp1] { foreground-color: rgb(20,45,27); font-size: 15; width: 96; }
-Label#PanelBackgroundLeft[panel=cratediggerp1] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp1-left.png"); }
-Label#PanelBackgroundRight[panel=cratediggerp1] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp1-right.png"); }
-Label#PanelKnob1[panel=cratediggerp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/search.png"); animations: 64; }
-Label#PanelKnob2[panel=cratediggerp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob3[panel=cratediggerp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/play.png"); animations: 64; }
-Label#PanelKnob4[panel=cratediggerp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/sync.png"); animations: 64; }
-Label#PanelKnob5[panel=cratediggerp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/skip.png"); animations: 64; }
-Label#PanelKnob6[panel=cratediggerp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/fader.png"); animations: 64; }
-Label#PanelKnob7[panel=cratediggerp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/blank.png"); animations: 64; }
-Label#PanelKnob8[panel=cratediggerp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/blank.png"); animations: 64; }
-Label.PanelValue[panel=cratediggerp2] { foreground-color: rgb(20,45,27); font-size: 15; width: 96; }
-Label#PanelBackgroundLeft[panel=cratediggerp2] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp2-left.png"); }
-Label#PanelBackgroundRight[panel=cratediggerp2] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp2-right.png"); }
-Label#PanelKnob1[panel=cratediggerp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob2[panel=cratediggerp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob3[panel=cratediggerp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob4[panel=cratediggerp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob5[panel=cratediggerp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob6[panel=cratediggerp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob7[panel=cratediggerp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob8[panel=cratediggerp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label.PanelValue[panel=cratediggerp3] { foreground-color: rgb(20,45,27); font-size: 15; width: 96; }
-Label#PanelBackgroundLeft[panel=cratediggerp3] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp3-left.png"); }
-Label#PanelBackgroundRight[panel=cratediggerp3] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp3-right.png"); }
-Label#PanelKnob1[panel=cratediggerp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob2[panel=cratediggerp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob3[panel=cratediggerp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/music.png"); animations: 64; }
-Label#PanelKnob4[panel=cratediggerp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob5[panel=cratediggerp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/rpm.png"); animations: 64; }
-Label#PanelKnob6[panel=cratediggerp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/dial.png"); animations: 64; }
-Label#PanelKnob7[panel=cratediggerp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/meter.png"); animations: 64; }
-Label#PanelKnob8[panel=cratediggerp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/time.png"); animations: 64; }
-Label.PanelValue[panel=cratediggerp4] { foreground-color: rgb(20,45,27); font-size: 15; width: 96; }
-Label#PanelBackgroundLeft[panel=cratediggerp4] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp4-left.png"); }
-Label#PanelBackgroundRight[panel=cratediggerp4] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp4-right.png"); }
-Label#PanelKnob1[panel=cratediggerp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob2[panel=cratediggerp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob3[panel=cratediggerp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob4[panel=cratediggerp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob5[panel=cratediggerp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob6[panel=cratediggerp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob7[panel=cratediggerp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob8[panel=cratediggerp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label.PanelValue[panel=cratediggerp5] { foreground-color: rgb(20,45,27); font-size: 15; width: 96; }
-Label#PanelBackgroundLeft[panel=cratediggerp5] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp5-left.png"); }
-Label#PanelBackgroundRight[panel=cratediggerp5] { image: url("Maschine/HW/MH1071/CrateDigger/cratediggerp5-right.png"); }
-Label#PanelKnob1[panel=cratediggerp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob2[panel=cratediggerp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob3[panel=cratediggerp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob4[panel=cratediggerp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob5[panel=cratediggerp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob6[panel=cratediggerp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob7[panel=cratediggerp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelKnob8[panel=cratediggerp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/CrateDigger/lcd.png"); animations: 64; }
-Label#PanelValue7[panel=cratediggerp1] { width: 194; font-size: 15; foreground-color: rgb(20,45,27); }
-Label#PanelValue8[panel=cratediggerp1] { width: 194; font-size: 15; foreground-color: rgb(20,45,27); }
