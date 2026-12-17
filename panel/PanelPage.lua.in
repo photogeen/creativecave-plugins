@@ -843,12 +843,26 @@ function PanelPage:nrFollow()
     local pos,count=nrIndex(params,f.i)
     if count~=f.count or f.tries>=32 or pos==f.target then self.NRTarget=nil return end
     local dir=pos<f.target and 1 or -1
-    local ticks=1
-    if f.last==pos then ticks=math.min(f.ticks+1,3) end
+    -- Fine wheel deltas can round to zero for a stepped VST parameter.
+    -- Watch the raw value: short banks span several VST steps per slot.
+    local raw=MaschineHelper.getModulatedValueNormalized(p) or 0
+    f.stalled=raw==f.raw and f.stalled+1 or 0
+    f.raw=raw
     f.tries=f.tries+1
-    f.last=pos
-    f.ticks=ticks
-    move(p,dir*ticks,true,true)
+    if f.stalled>=3 or f.coarse then
+        f.coarse=true
+        move(p,dir,false,true)
+    else
+        local ticks=1
+        if f.i==2 and f.last==pos and f.previous and raw~=f.previous then
+            local distance=math.abs(raw-f.target/(count-1))
+            ticks=math.min(8,math.max(1,math.floor(distance*f.ticks/math.abs(raw-f.previous))))
+        elseif f.stalled>0 then ticks=f.stalled+1 end
+        f.last=pos
+        f.previous=raw
+        f.ticks=ticks
+        move(p,dir*ticks,true,true)
+    end
 end
 function PanelPage:nrTurn(i,inc)
     self:nrOpen(i,false)
