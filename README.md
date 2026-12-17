@@ -36,6 +36,14 @@ Start with 128 factory sounds. Blend two oscillators, shape the multimode filter
 
 **128 presets · 10 pages** · GPL-3.0-only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-ob-xd/releases/download/v0.1.0/OB-Xd-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/saustin2010/mpc-vst-obxd)
 
+## [SOHO-101](https://github.com/photogeen/maschine-vst-soho-101)
+
+[![SOHO-101 panel](images/SOHO-101.png)](https://github.com/photogeen/maschine-vst-soho-101)
+
+Play the Lemus SH-101 voice with glide, a resonant filter and a sub oscillator. Switch from Pure to Bent for overdrive, filter FM and tempo-synced modulation. No ROM required.
+
+**55 presets + Init · 6 pages** · AGPL-3.0-only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soho-101/releases/download/v0.1.0/SOHO-101-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-mono101)
+
 ## Installation
 
 **Maschine+ · NativeOS 2.4 · Maschine 3.7.3**
@@ -46,9 +54,9 @@ Start with 128 factory sounds. Blend two oscillators, shape the multimode filter
 
 **MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
-### Interactive PANEL · once for all four instruments
+### Interactive PANEL · once for all five instruments
 
-For OB-Xd, run the **OB-Xd ZIP’s Setup.html** once even if you have an earlier panel. This setup supports all four instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+For SOHO-101, run the **SOHO-101 ZIP’s Setup.html** once even if you have an earlier panel. This setup supports all five instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.

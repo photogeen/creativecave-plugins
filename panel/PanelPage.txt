@@ -11,6 +11,7 @@ Bar#PanelTable
 {
     width: 0;
     height: 0;
+    panel-soho101: url("Maschine/HW/MH1071/Soho101/soho101p1-left.png");
     panel-obxd: url("Maschine/HW/MH1071/OBXd/obxdp1-left.png");
     panel-jn106: url("Maschine/HW/MH1071/JN106/jn106p1-left.png");
     panel-minijv: url("Maschine/HW/MH1071/MiniJV/minijvp1-left.png");
@@ -1005,3 +1006,73 @@ Label.OBPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/OBXd/pi
 Label.OBTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.OBRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.OBCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.PanelValue[panel=soho101p1] { foreground-color: rgb(255,242,214); font-size: 15; width: 110; }
+Label#PanelBackgroundLeft[panel=soho101p1] { image: url("Maschine/HW/MH1071/Soho101/soho101p1-left.png"); }
+Label#PanelBackgroundRight[panel=soho101p1] { image: url("Maschine/HW/MH1071/Soho101/soho101p1-right.png"); }
+Label#PanelKnob1[panel=soho101p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/patch.png"); animations: 64; }
+Label#PanelKnob2[panel=soho101p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=soho101p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=soho101p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=soho101p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=soho101p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=soho101p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=soho101p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label.PanelValue[panel=soho101p2] { foreground-color: rgb(255,242,214); font-size: 15; width: 110; }
+Label#PanelBackgroundLeft[panel=soho101p2] { image: url("Maschine/HW/MH1071/Soho101/soho101p2-left.png"); }
+Label#PanelBackgroundRight[panel=soho101p2] { image: url("Maschine/HW/MH1071/Soho101/soho101p2-right.png"); }
+Label#PanelKnob1[panel=soho101p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=soho101p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=soho101p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=soho101p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=soho101p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=soho101p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=soho101p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=soho101p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label.PanelValue[panel=soho101p3] { foreground-color: rgb(255,242,214); font-size: 15; width: 110; }
+Label#PanelBackgroundLeft[panel=soho101p3] { image: url("Maschine/HW/MH1071/Soho101/soho101p3-left.png"); }
+Label#PanelBackgroundRight[panel=soho101p3] { image: url("Maschine/HW/MH1071/Soho101/soho101p3-right.png"); }
+Label#PanelKnob1[panel=soho101p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=soho101p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=soho101p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=soho101p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=soho101p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=soho101p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=soho101p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/switch.png"); animations: 64; }
+Label#PanelKnob8[panel=soho101p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label.PanelValue[panel=soho101p4] { foreground-color: rgb(255,242,214); font-size: 15; width: 110; }
+Label#PanelBackgroundLeft[panel=soho101p4] { image: url("Maschine/HW/MH1071/Soho101/soho101p4-left.png"); }
+Label#PanelBackgroundRight[panel=soho101p4] { image: url("Maschine/HW/MH1071/Soho101/soho101p4-right.png"); }
+Label#PanelKnob1[panel=soho101p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=soho101p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=soho101p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=soho101p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=soho101p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=soho101p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=soho101p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/switch.png"); animations: 64; }
+Label#PanelKnob8[panel=soho101p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label.PanelValue[panel=soho101p5] { foreground-color: rgb(255,242,214); font-size: 15; width: 110; }
+Label#PanelBackgroundLeft[panel=soho101p5] { image: url("Maschine/HW/MH1071/Soho101/soho101p5-left.png"); }
+Label#PanelBackgroundRight[panel=soho101p5] { image: url("Maschine/HW/MH1071/Soho101/soho101p5-right.png"); }
+Label#PanelKnob1[panel=soho101p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/switch.png"); animations: 64; }
+Label#PanelKnob2[panel=soho101p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=soho101p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=soho101p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=soho101p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=soho101p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=soho101p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=soho101p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/switch.png"); animations: 64; }
+Label.PanelValue[panel=soho101p6] { foreground-color: rgb(255,242,214); font-size: 15; width: 110; }
+Label#PanelBackgroundLeft[panel=soho101p6] { image: url("Maschine/HW/MH1071/Soho101/soho101p6-left.png"); }
+Label#PanelBackgroundRight[panel=soho101p6] { image: url("Maschine/HW/MH1071/Soho101/soho101p6-right.png"); }
+Label#PanelKnob1[panel=soho101p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=soho101p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=soho101p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=soho101p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=soho101p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=soho101p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/switch.png"); animations: 64; }
+Label#PanelKnob7[panel=soho101p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=soho101p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Soho101/dial.png"); animations: 64; }
+Label.SHPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/Soho101/picker.png"); }
+Label.SHTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.SHRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.SHCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }

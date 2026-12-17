@@ -43,8 +43,8 @@ def release(item, html, output):
    Skip ROM setup if your card already has the CreativeCave ROMs and index.
    Non-commercial use only. Never share the generated files.
 ''' if jv else ''}
-PANEL / once per card for all four instruments
-Update older panels once using this setup for OB-Xd support.
+PANEL / once per card for all five instruments
+Update older panels once using this setup for SOHO-101 support.
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,
 select the exported Built-in/3.7.3 folder and prepare the setup ZIP.
 With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.

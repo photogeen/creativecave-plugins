@@ -103,6 +103,11 @@ function PanelPage:__init(Controller)
     self.Ticks = 0
 
     self.ParameterHandler.PrevNextPageFunc = function(Inc)
+        if PanelPage.getFocusPanel()=="soho101" then
+            local n=NI.DATA.ParameterCache.getFocusPage(App)+1
+            if n+Inc>=1 and n+Inc<=6 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
+            return
+        end
         if PanelPage.getFocusPanel()=="obxd" then
             local n=NI.DATA.ParameterCache.getFocusPage(App)+1
             if n+Inc>=1 and n+Inc<=10 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
@@ -570,7 +575,92 @@ function PanelPage:obTurn(i,inc)
     self:obDraw()
 end
 
+local SHNames={"00   Init","01   Flute","02   Clarinet","03   Oboe","04   Trumpet","05   Horn","06   Tuba","07   Violin","08   Electric Bass","09   Harpsichord","10   Electric Piano I","11   Electric Piano II","12   Accordion","13   Xylophone","14   Vibraphone","15   Glockenspiel","16   Claves","17   Synth Drum","18   Fuzz Guitar","19   Funky","20   Jazz Organ I","21   Jazz Organ II","22   Effect Sound I","23   Effect Sound II","24   Funny Cat","25   Pulsar","26   Gong","27   Funky Bass","28   Synth Voice","29   Whistle","30   Barking","31   Chirping","32   Wind","33   Surf","34   Steam Locomotive","35   Machine Gun","36   Space Sound I","37   Space Sound II","38   Boat","39   Thunder","40   Random Notes","41   Acid 101","42   Sub Bass","43   Rubber Bass","44   PWM Lead","45   Squelch Lead","46   Pluck","47   Hollow Arp","48   Wobble Bass","49   S&H Bleeps","50   Zap Kick","51   Noise Snare","52   FM Growl","53   Driven Bass","54   Key Sync Wah","55   Buzz Pad"}
+local function shIndex(params,i)
+    return number(params[i],55)
+end
+function PanelPage:shHide()
+    self.SHCap=nil
+    self.SHHeld=nil
+    self.SHLast=nil
+    self.SHDelta=0
+    if self.SHWidgets then for _,w in pairs(self.SHWidgets) do w:setVisible(false) end end
+end
+function PanelPage:shDraw()
+    if not self.SHCap then return end
+    if self.Panel~="soho101p1" or (not self.SHHeld and self.Ticks>=self.SHUntil) then self:shHide() return end
+    local params=self.ParameterHandler.Parameters
+    local bank=0
+    local idx=shIndex(params,self.SHCap)
+    local key=self.SHCap.."/"..bank.."/"..idx
+    if key==self.SHLast then return end
+    self.SHLast=key
+    if not self.SHWidgets then
+        self.SHWidgets={}
+        local function label(id,style,x,y)
+            local w=NI.GUI.insertLabel(self.Screen.ScreenLeft,"SHPicker"..id)
+            w:style("",style)
+            w:setNoAlign(true)
+            w:setPos(x,HEAD_HEIGHT+y)
+            self.SHWidgets[id]=w
+        end
+        label("BG","SHPicker",0,0)
+        label("Title","SHTitle",131,6)
+        for j=1,7 do label(j,j==4 and "SHCurrent" or "SHRow",19,45+(j-1)*26) end
+    end
+    local w=self.SHWidgets
+    w.Title:setText("PATCH     /     "..idx.."     OF     55")
+    for j=1,7 do
+        w[j]:setText(SHNames[idx+j-3] or "")
+    end
+    for _,widget in pairs(w) do widget:setVisible(true) end
+end
+function PanelPage:shOpen(i,down)
+    if i~=self.SHCap then self.SHDelta=0 self.SHHeld=nil end
+    self.SHCap=i
+    self.SHHeld=down or self.SHHeld
+    self.SHUntil=self.Ticks+35
+    self:shDraw()
+end
+function PanelPage:shFollow()
+    local f=self.SHTarget
+    if not f then return end
+    if self.Panel~="soho101p1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.SHTarget=nil return end
+    local params=self.ParameterHandler.Parameters
+    local p=params[f.i]
+    local pos=shIndex(params,f.i)
+    if pos==f.target or f.tries>=24 then self.SHTarget=nil return end
+    local dist=f.target-pos
+    local sign=dist>0 and 1 or -1
+    local ticks=1
+    if f.last and f.last==pos then ticks=math.min(3,f.ticks+1) end
+    f.tries=f.tries+1
+    f.ticks=ticks
+    f.last=pos
+    move(p,sign*ticks,true,true)
+end
+function PanelPage:shTurn(i,inc)
+    self:shOpen(i,false)
+    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
+    if self.SHDelta*inc<0 then self.SHDelta=0 end
+    self.SHDelta=self.SHDelta+inc
+    if math.abs(self.SHDelta)+1e-7<step then return end
+    local dir=self.SHDelta>0 and 1 or -1
+    self.SHDelta=dir*(math.abs(self.SHDelta)%step)
+    local pos=shIndex(self.ParameterHandler.Parameters,i)
+    if self.SHTarget and self.SHTarget.i==i then pos=self.SHTarget.target end
+    local target=math.max(0,math.min(55,pos+dir))
+    self.SHTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    self:shFollow()
+    self:shDraw()
+end
+
 function PanelPage:onCapTouched(i,down)
+    if self.Panel=="soho101p1" and i==1 then
+        if down then self:shOpen(i,true)
+        elseif self.SHCap==i then self.SHHeld=nil self.SHUntil=self.Ticks+20 end
+        return
+    end
     if self.Panel=="obxdp1" and (i==1 or i==2) then
         if down then self:obOpen(i,true)
         elseif self.OBCap==i then self.OBHeld=nil self.OBUntil=self.Ticks+20 end
@@ -587,6 +677,7 @@ function PanelPage:onCapTouched(i,down)
     elseif PageMaschine.onCapTouched then PageMaschine.onCapTouched(self,i,down) end
 end
 function PanelPage:onScreenEncoder(i,inc)
+    if self.Panel=="soho101p1" and i==1 then self:shTurn(i,inc) return end
     if self.Panel=="obxdp1" and i<=2 then self:obTurn(i,inc) return end
     if self.Panel=="jn106p1" and i<=2 then self:jnTurn(i,inc) return end
     if self.Panel~="minijvp1" or i>2 then return PageMaschine.onScreenEncoder(self,i,inc) end
@@ -634,6 +725,11 @@ end
 
 function PanelPage:setPanel(Key)
 
+    if Key=="soho101" then
+        local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
+        if pg>6 then focus(1) pg=1 end
+        Key="soho101p"..pg
+    end
     if Key=="obxd" then
         local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
         if pg>10 then focus(1) pg=1 end
@@ -658,11 +754,11 @@ function PanelPage:setPanel(Key)
 
     self:jvClose()
     self:jnHide()
-    self.JNTarget=nil self:obHide() self.OBTarget=nil
+    self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil
     self.Panel = Key
-    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
+    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
-    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp")
+    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p")
     local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
     for Index = 1, 8 do
         local X = COLUMN_WIDTH * ((Index - 1) % 4) + COLUMN_WIDTH / 2
@@ -706,7 +802,7 @@ function PanelPage:onShow(Show)
     else
 
         self:jnHide()
-        self.JNTarget=nil self:obHide() self.OBTarget=nil
+        self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil
         self.JVFollow=nil
         self:jvClose()
         NHLController:setEncoderMode(NI.HW.ENC_MODE_NONE)
@@ -741,6 +837,11 @@ function PanelPage:updateScreenButtons(ForceUpdate)
         Page=OBGroups[OB]
         Names={"BACK","PLAY","CTRL",OB==3 and "SHAPE" or "OSC","FILTER","ENV",OB==7 and "ROUTE" or "LFO",OB==9 and "STEREO" or "VOICE"}
     end
+    local SH=tonumber(string.match(self.Panel or "","^soho101p(%d+)$"))
+    if SH then
+        Page=SH+1
+        Names={"BACK","PLAY","OSC","FILTER","ENV / LFO","BENT","CTRL",""}
+    end
     local JV = tonumber(string.match(self.Panel or "", "^minijvp(%d+)$"))
     if JV then
         Page = JVGroup(JV)
@@ -748,9 +849,9 @@ function PanelPage:updateScreenButtons(ForceUpdate)
     end
     for I = 2, 8 do
         local Button = self.Screen.ScreenButton[I]
-        Button:style(Page and (not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
+        Button:style(Page and (not SH and not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
         Button:setVisible(Page ~= nil)
-        Button:setEnabled(Page ~= nil)
+        Button:setEnabled(Page ~= nil and not (SH and I==8))
         Button:setSelected(Page == I)
     end
     self.Screen.ScreenButton[BUTTON_INDEX_BACK]:setSelected(false)
@@ -772,7 +873,10 @@ function PanelPage:updateParameters(ForceUpdate)
     self.ParameterHandler.PageIndex = NI.DATA.ParameterCache.getFocusPage(App) + 1
     self.ParameterHandler:setParameters(Params, true)
     local caps=Params
-    if (PanelPage.getFocusPanel()=="minijv" or PanelPage.getFocusPanel()=="jn106" or PanelPage.getFocusPanel()=="obxd") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+    if PanelPage.getFocusPanel()=="soho101" and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+        caps={}
+        for i=2,8 do caps[i]=Params[i] end
+    elseif (PanelPage.getFocusPanel()=="minijv" or PanelPage.getFocusPanel()=="jn106" or PanelPage.getFocusPanel()=="obxd") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
         caps={}
         for i=3,8 do caps[i]=Params[i] end
     end
@@ -809,6 +913,9 @@ function PanelPage:updateKnobs()
             local params=self.ParameterHandler.Parameters
             Frame=(number(params[7],1)==0 and number(params[8],1)==0) and 63 or 0
             Text=Frame==63 and "Bypass" or ""
+        end
+        if self.Panel=="soho101p1" and Index==1 and Param then
+            Text=SHNames[number(Param,55)+1]:sub(6)
         end
         if self.Panel=="obxdp1" and Index==2 and Param then
             local params=self.ParameterHandler.Parameters
@@ -853,6 +960,7 @@ function PanelPage:onControllerTimer()
             return
         end
 
+        if Key=="soho101" then self:shFollow() self:shDraw() else self.SHTarget=nil end
         if Key=="obxd" then self:obFollow() self:obDraw() else self.OBTarget=nil end
         if Key=="jn106" then self:jnFollow() self:jnDraw() else self.JNTarget=nil end
         if Key=="minijv" then self:jvFollow() else self.JVFollow=nil end
@@ -880,6 +988,10 @@ function PanelPage:onScreenButton(Index, Pressed)
         return
     end
 
+    if Index>=2 and Index<=8 and PanelPage.getFocusPanel()=="soho101" then
+        if Pressed and Index<=7 then focus(Index-1) self:setPanel("soho101") end
+        return
+    end
     if Index>=2 and Index<=8 and PanelPage.getFocusPanel()=="obxd" then
         if Pressed then
             local pages={1,1,2,3,5,6,7,9}
