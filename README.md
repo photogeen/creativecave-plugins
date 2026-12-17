@@ -58,7 +58,7 @@ Stack oscillators, switch the multimode filter and play a synced arpeggio. Brows
 
 Explore two oscillators, FM, ring modulation and 25 morph amounts. Requires your own Nord Lead 2X ROM. Reduced-rate playback changes modulation speed and filter response.
 
-**8 starters · 10 pages** · GPL-3.0 · [Download SD ZIP](https://github.com/photogeen/maschine-vst-nodalred2x/releases/download/v0.1.0/NODALRED2X-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-nodalred2x)
+**8 starters · 10 pages** · GPL-3.0 · [Download SD ZIP](https://github.com/photogeen/maschine-vst-nodalred2x/releases/download/v0.1.1/NODALRED2X-0.1.1-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-nodalred2x)
 
 ## Installation
 
