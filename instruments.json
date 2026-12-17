@@ -48,5 +48,15 @@
     "license": "AGPL-3.0-only",
     "url": "https://github.com/photogeen/maschine-vst-soho-101",
     "src": "https://github.com/sd88me/mpc-vst-mono101"
+  },
+  {
+    "name": "JUPE-6",
+    "version": "0.1.0",
+    "kind": "Six-voice analog model",
+    "desc": "Stack oscillators, switch the multimode filter and play a synced arpeggio. Browse 40 factory sounds in ten categories. AUTO runs in ECO on Maschine+.",
+    "spec": "40 presets + Init · 9 pages",
+    "license": "AGPL-3.0-only",
+    "url": "https://github.com/photogeen/maschine-vst-jupe-6",
+    "src": "https://github.com/sd88me/mpc-vst-jupe6"
   }
 ]

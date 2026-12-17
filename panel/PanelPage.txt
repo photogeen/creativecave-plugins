@@ -11,6 +11,7 @@ Bar#PanelTable
 {
     width: 0;
     height: 0;
+    panel-jupe6: url("Maschine/HW/MH1071/Jupe6/jupe6p1-left.png");
     panel-soho101: url("Maschine/HW/MH1071/Soho101/soho101p1-left.png");
     panel-obxd: url("Maschine/HW/MH1071/OBXd/obxdp1-left.png");
     panel-jn106: url("Maschine/HW/MH1071/JN106/jn106p1-left.png");
@@ -1076,3 +1077,106 @@ Label.SHPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/Soho101
 Label.SHTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.SHRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.SHCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.PanelValue[panel=jupe6p1] { foreground-color: rgb(255,151,45); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=jupe6p1] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p1-left.png"); }
+Label#PanelBackgroundRight[panel=jupe6p1] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p1-right.png"); }
+Label#PanelKnob1[panel=jupe6p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/patch.png"); animations: 64; }
+Label#PanelKnob2[panel=jupe6p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=jupe6p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=jupe6p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/quality.png"); animations: 64; }
+Label#PanelKnob5[panel=jupe6p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/assign.png"); animations: 64; }
+Label#PanelKnob6[panel=jupe6p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=jupe6p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/purple.png"); animations: 64; }
+Label#PanelKnob8[panel=jupe6p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label.PanelValue[panel=jupe6p2] { foreground-color: rgb(255,151,45); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=jupe6p2] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p2-left.png"); }
+Label#PanelBackgroundRight[panel=jupe6p2] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p2-right.png"); }
+Label#PanelKnob1[panel=jupe6p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/arp.png"); animations: 64; }
+Label#PanelKnob2[panel=jupe6p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=jupe6p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=jupe6p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob5[panel=jupe6p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/glide.png"); animations: 64; }
+Label#PanelKnob6[panel=jupe6p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=jupe6p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=jupe6p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/purple.png"); animations: 64; }
+Label.PanelValue[panel=jupe6p3] { foreground-color: rgb(255,151,45); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=jupe6p3] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p3-left.png"); }
+Label#PanelBackgroundRight[panel=jupe6p3] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p3-right.png"); }
+Label#PanelKnob1[panel=jupe6p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/vco1_range.png"); animations: 64; }
+Label#PanelKnob2[panel=jupe6p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/sync.png"); animations: 64; }
+Label#PanelKnob3[panel=jupe6p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=jupe6p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=jupe6p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label#PanelKnob6[panel=jupe6p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label#PanelKnob7[panel=jupe6p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label#PanelKnob8[panel=jupe6p3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label.PanelValue[panel=jupe6p4] { foreground-color: rgb(255,151,45); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=jupe6p4] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p4-left.png"); }
+Label#PanelBackgroundRight[panel=jupe6p4] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p4-right.png"); }
+Label#PanelKnob1[panel=jupe6p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/vco2_range.png"); animations: 64; }
+Label#PanelKnob2[panel=jupe6p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=jupe6p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=jupe6p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=jupe6p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label#PanelKnob6[panel=jupe6p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label#PanelKnob7[panel=jupe6p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label#PanelKnob8[panel=jupe6p4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label.PanelValue[panel=jupe6p5] { foreground-color: rgb(255,151,45); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=jupe6p5] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p5-left.png"); }
+Label#PanelBackgroundRight[panel=jupe6p5] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p5-right.png"); }
+Label#PanelKnob1[panel=jupe6p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/filter.png"); animations: 64; }
+Label#PanelKnob2[panel=jupe6p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=jupe6p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=jupe6p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=jupe6p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label#PanelKnob6[panel=jupe6p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=jupe6p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=jupe6p5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label.PanelValue[panel=jupe6p6] { foreground-color: rgb(255,151,45); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=jupe6p6] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p6-left.png"); }
+Label#PanelBackgroundRight[panel=jupe6p6] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p6-right.png"); }
+Label#PanelKnob1[panel=jupe6p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=jupe6p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=jupe6p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=jupe6p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=jupe6p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=jupe6p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=jupe6p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=jupe6p6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label.PanelValue[panel=jupe6p7] { foreground-color: rgb(255,151,45); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=jupe6p7] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p7-left.png"); }
+Label#PanelBackgroundRight[panel=jupe6p7] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p7-right.png"); }
+Label#PanelKnob1[panel=jupe6p7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob2[panel=jupe6p7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=jupe6p7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=jupe6p7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=jupe6p7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=jupe6p7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label#PanelKnob7[panel=jupe6p7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label#PanelKnob8[panel=jupe6p7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lightblue.png"); animations: 64; }
+Label.PanelValue[panel=jupe6p8] { foreground-color: rgb(255,151,45); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=jupe6p8] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p8-left.png"); }
+Label#PanelBackgroundRight[panel=jupe6p8] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p8-right.png"); }
+Label#PanelKnob1[panel=jupe6p8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=jupe6p8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=jupe6p8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=jupe6p8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=jupe6p8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=jupe6p8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=jupe6p8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob8[panel=jupe6p8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/cream_h.png"); animations: 64; }
+Label.PanelValue[panel=jupe6p9] { foreground-color: rgb(255,151,45); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=jupe6p9] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p9-left.png"); }
+Label#PanelBackgroundRight[panel=jupe6p9] { image: url("Maschine/HW/MH1071/Jupe6/jupe6p9-right.png"); }
+Label#PanelKnob1[panel=jupe6p9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=jupe6p9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=jupe6p9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/cream_h.png"); animations: 64; }
+Label#PanelKnob4[panel=jupe6p9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/lever.png"); animations: 64; }
+Label#PanelKnob5[panel=jupe6p9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/cream_h.png"); animations: 64; }
+Label#PanelKnob6[panel=jupe6p9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/cream_h.png"); animations: 64; }
+Label#PanelKnob7[panel=jupe6p9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label#PanelKnob8[panel=jupe6p9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Jupe6/knob.png"); animations: 64; }
+Label.JUPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/Jupe6/picker.png"); }
+Label.JUTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.JURow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.JUCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
