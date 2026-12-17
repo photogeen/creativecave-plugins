@@ -45,7 +45,9 @@ def release(item, html, output):
 ''' if jv else ''}
 {'''   Experimental reduced-rate playback. Copy your own 512 KiB Nord Lead 2X .bin to
    Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/roms/ before use.
-   Keep the ROM private. See Source/README.md for details.
+   Keep the ROM private. Optional Nord Lead 2 programs go directly in the
+   sibling Resources/banks/ folder. See Source/README.md for official downloads
+   and filenames. Use this Setup.html to refresh the read-only status panel.
 ''' if name=='NODALRED2X' else ''}
 PANEL / once per card for all seven instruments
 Update older panels once using this setup for NODALRED2X support.

@@ -782,7 +782,7 @@ function PanelPage:nrDraw()
         for j=1,7 do label(j,j==4 and "NRCurrent" or "NRRow",19,45+(j-1)*26) end
     end
     local w=self.NRWidgets
-    w.Title:setText("STARTERS".."     /     "..idx.."     OF     7")
+    w.Title:setText("STARTERS     /     "..(idx+1).."     OF     8")
     for j=1,7 do
         w[j]:setText(NRNames[idx+j-3] or "")
     end
@@ -832,6 +832,7 @@ local function nrExtras(p)
     return p and string.sub(NI.GUI.ParameterWidgetHelper.getValueString(p,false) or "",1,1)=="#"
 end
 function PanelPage:onCapTouched(i,down)
+    if self.Panel=="nodalred2xp1" and i==3 then return end
     if self.Panel=="nodalred2xp1" and i==1 and not nrExtras(self.ParameterHandler.Parameters[1]) then
         if down then self:nrOpen(i,true)
         elseif self.NRCap==i then self.NRHeld=nil self.NRUntil=self.Ticks+20 end
@@ -863,6 +864,7 @@ function PanelPage:onCapTouched(i,down)
     elseif PageMaschine.onCapTouched then PageMaschine.onCapTouched(self,i,down) end
 end
 function PanelPage:onScreenEncoder(i,inc)
+    if self.Panel=="nodalred2xp1" and i==3 then return end
     if self.Panel=="nodalred2xp1" and i==1 and not nrExtras(self.ParameterHandler.Parameters[1]) then self:nrTurn(i,inc) return end
     if self.Panel=="jupe6p1" and i==1 then self:juTurn(i,inc) return end
     if self.Panel=="soho101p1" and i==1 then self:shTurn(i,inc) return end
@@ -1089,6 +1091,11 @@ function PanelPage:updateParameters(ForceUpdate)
         caps={}
         for i=3,8 do caps[i]=Params[i] end
     end
+    if PanelPage.getFocusPanel()=="nodalred2x" and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+        local controls={}
+        for i=1,8 do if i~=3 then controls[i]=caps[i] end end
+        caps=controls
+    end
     self.Controller.CapacitiveList:assignParametersToCaps(caps)
 
     self:guarded(function()
@@ -1122,6 +1129,12 @@ function PanelPage:updateKnobs()
             local params=self.ParameterHandler.Parameters
             Frame=(number(params[7],1)==0 and number(params[8],1)==0) and 63 or 0
             Text=Frame==63 and "Bypass" or ""
+        end
+        if self.Panel=="nodalred2xp1" and Index==3 then
+            -- The numeric host cache can be stale. Use the live VST3 text.
+            local state=({["No ROM"]=0,Boot=16,Ready=32,Drops=47,Error=63})[Text]
+            Frame=state or 16
+            Text="ENGINE"
         end
         if self.Panel=="jupe6p1" and Index==1 and Param then
             Text=JUNames[number(Param,40)+1]:sub(6)
