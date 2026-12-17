@@ -51,8 +51,15 @@ def release(item, html, output):
    Restart after changing banks. Keep custom .txt name files in the same order
    as the corresponding sounds. Remove obsolete labels before swapping files.
 ''' if name=='NODALRED2X' else ''}
-PANEL / once per card for all nine instruments
-Update older panels once using this setup for OxZygen support.
+{'''   M-ONE requires your own M1 Rev 19 OS pair, IC36 through IC43, IC30 or
+   equivalent and a complete ALL DATA .syx. Copy to the ROMs folder inside
+   M-ONE.vst3/Contents/Resources and see Source/README.md. Without these
+   files the instrument remains silent. Keep your ROMs and dumps private.
+   Optional Plus+1 board files go in the separate Resources/Plus1 folder.
+   See Source/README.md for the seven filenames. Restart after adding files.
+''' if name=='M-ONE' else ''}
+PANEL / once per card for all ten instruments
+Update older panels once using this setup for M-ONE support.
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,
 select the exported Built-in/3.7.3 folder and prepare the setup ZIP.
 With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.
@@ -69,6 +76,9 @@ Panel installer: https://github.com/photogeen/creativecave-plugins
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=5,strict_timestamps=False) as z:
         z.writestr('START HERE.txt',instructions)
         z.writestr('Setup.html',html)
+        if name=='M-ONE':
+            for folder in ('ROMs','Plus1'):
+                z.writestr(f'Native Instruments/VST/M-ONE.vst3/Contents/Resources/{folder}/',b'')
         if name=='NODALRED2X':
             for folder in ('roms','banks'):
                 z.writestr(f'Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/{folder}/',b'')
@@ -79,6 +89,9 @@ Panel installer: https://github.com/photogeen/creativecave-plugins
             sha,key = line.split('  ',1)
             assert hashlib.sha256((repo/key).read_bytes()).hexdigest()==sha
             if key.startswith('SD/Native Instruments/VST/') and key.endswith('.so'):
+                z.write(repo/key,key[3:])
+            elif name=='M-ONE' and key=='SD/Native Instruments/VST/M-ONE.vst3/Contents/Resources/Banks/Fullban/Preview.m1b':
+                assert (repo/'upstream/Preview.m1b').read_bytes()==(repo/key).read_bytes()
                 z.write(repo/key,key[3:])
             elif name=='DEXED' and key.startswith('SD/Native Instruments/VST/DEXED.vst3/Contents/Resources/carts/') and key.endswith('.syx'):
                 assert (repo/'upstream/carts'/Path(key).name).read_bytes()==(repo/key).read_bytes()

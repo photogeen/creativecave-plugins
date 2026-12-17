@@ -13,6 +13,7 @@ Bar#PanelTable
     height: 0;
     panel-dexed: url("Maschine/HW/MH1071/Dexed/dexedp1-left.png");
     panel-oxzygen: url("Maschine/HW/MH1071/OxZygen/oxzygenp1-left.png");
+    panel-mone: url("Maschine/HW/MH1071/MOne/monep1-left.png");
     panel-nodalred2x: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp1-left.png");
     panel-jupe6: url("Maschine/HW/MH1071/Jupe6/jupe6p1-left.png");
     panel-soho101: url("Maschine/HW/MH1071/Soho101/soho101p1-left.png");
@@ -1629,3 +1630,67 @@ Label.OXPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/OxZygen
 Label.OXTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.OXRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.OXCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(24,22,25); horizontal-alignment: center; vertical-alignment: center; }
+
+Label.PanelValue[panel=monep1] { foreground-color: rgb(25,36,9); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=monep1] { image: url("Maschine/HW/MH1071/MOne/monep1-left.png"); }
+Label#PanelBackgroundRight[panel=monep1] { image: url("Maschine/HW/MH1071/MOne/monep1-right.png"); }
+Label#PanelKnob1[panel=monep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=monep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=monep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=monep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/toggle.png"); animations: 64; }
+Label#PanelKnob5[panel=monep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/toggle.png"); animations: 64; }
+Label#PanelKnob6[panel=monep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=monep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=monep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+
+Label.PanelValue[panel=monep2] { foreground-color: rgb(25,36,9); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=monep2] { image: url("Maschine/HW/MH1071/MOne/monep2-left.png"); }
+Label#PanelBackgroundRight[panel=monep2] { image: url("Maschine/HW/MH1071/MOne/monep2-right.png"); }
+Label#PanelKnob1[panel=monep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=monep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=monep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=monep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=monep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=monep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=monep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=monep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/toggle.png"); animations: 64; }
+
+Label.PanelValue[panel=monep3] { foreground-color: rgb(25,36,9); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=monep3] { image: url("Maschine/HW/MH1071/MOne/monep3-left.png"); }
+Label#PanelBackgroundRight[panel=monep3] { image: url("Maschine/HW/MH1071/MOne/monep3-right.png"); }
+Label#PanelKnob1[panel=monep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=monep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=monep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=monep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=monep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=monep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=monep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=monep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+
+Label.PanelValue[panel=monep4] { foreground-color: rgb(25,36,9); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=monep4] { image: url("Maschine/HW/MH1071/MOne/monep4-left.png"); }
+Label#PanelBackgroundRight[panel=monep4] { image: url("Maschine/HW/MH1071/MOne/monep4-right.png"); }
+Label#PanelKnob1[panel=monep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=monep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=monep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=monep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=monep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=monep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=monep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=monep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+
+Label.PanelValue[panel=monep5] { foreground-color: rgb(25,36,9); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=monep5] { image: url("Maschine/HW/MH1071/MOne/monep5-left.png"); }
+Label#PanelBackgroundRight[panel=monep5] { image: url("Maschine/HW/MH1071/MOne/monep5-right.png"); }
+Label#PanelKnob1[panel=monep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=monep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=monep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=monep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=monep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=monep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=monep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=monep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/MOne/dial.png"); animations: 64; }
+Label.MOPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/MOne/picker.png"); }
+Label.MOTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.MORow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(25,36,9); horizontal-alignment: center; vertical-alignment: center; }
+Label.MOCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(184,205,85); horizontal-alignment: center; vertical-alignment: center; }

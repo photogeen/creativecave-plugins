@@ -88,5 +88,15 @@
     "license": "MIT · CC0 samples",
     "url": "https://github.com/photogeen/maschine-vst-oxzygen",
     "src": "https://github.com/3dthc/OxZygen"
+  },
+  {
+    "name": "M-ONE",
+    "version": "0.1.1",
+    "kind": "PCM workstation · preview",
+    "desc": "Browse M1 programs and layered combinations by name. Adjust the filter, envelopes and both effects from five panel pages. The optional Plus+1 board adds 200 sounds.",
+    "spec": "210 sounds · 410 with Plus+1 · Own ROMs required",
+    "license": "GPL-3.0-or-later",
+    "url": "https://github.com/photogeen/maschine-vst-m-one",
+    "src": "https://github.com/fullbann/mpc-vst-m-one"
   }
 ]
