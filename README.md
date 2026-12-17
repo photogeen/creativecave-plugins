@@ -66,7 +66,7 @@ Explore two oscillators, FM, ring modulation and 25 morph amounts. Requires your
 
 Browse 33 cartridges by name, switch between 32 FM algorithms and shape each operator with four-stage envelopes. Import your own DX7 SysEx banks.
 
-**1,056 programs · 16 pages · No ROM required** · GPL-3.0 · [Download SD ZIP](https://github.com/photogeen/maschine-vst-dexed/releases/download/v0.1.0/DEXED-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-dx7)
+**1,056 programs · 16 pages · No ROM required** · GPL-3.0 · [Download SD ZIP](https://github.com/photogeen/maschine-vst-dexed/releases/download/v0.1.1/DEXED-0.1.1-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-dx7)
 
 ## Installation
 

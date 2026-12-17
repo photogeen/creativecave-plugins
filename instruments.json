@@ -71,7 +71,7 @@
   },
   {
     "name": "DEXED",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "kind": "Six-operator FM · preview",
     "desc": "Browse 33 cartridges by name, switch between 32 FM algorithms and shape each operator with four-stage envelopes. Import your own DX7 SysEx banks.",
     "spec": "1,056 programs · 16 pages · No ROM required",
