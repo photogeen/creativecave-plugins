@@ -47,7 +47,7 @@ def release(item, html, output):
    Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/roms/ before use.
    Keep the ROM private. Optional Nord Lead 2 programs go directly in the
    sibling Resources/banks/ folder. See Source/README.md for official downloads
-   and filenames. Use this Setup.html to refresh the read-only status panel.
+   and filenames. Use this Setup.html to enable the BANK and PRESET lists.
 ''' if name=='NODALRED2X' else ''}
 PANEL / once per card for all seven instruments
 Update older panels once using this setup for NODALRED2X support.

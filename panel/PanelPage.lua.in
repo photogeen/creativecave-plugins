@@ -748,9 +748,36 @@ function PanelPage:juTurn(i,inc)
 end
 
 local NRGroups={2,3,4,5,6,7,7,8,8,8}
-local NRNames={"00   INIT","01   SAW LEAD","02   PULSE BASS","03   SOFT PAD","04   PLUCK","05   SYNC SWEEP","06   RING BELL","07   ACID"}
+local NRNames={"INIT","SAW LEAD","PULSE BASS","SOFT PAD","PLUCK","SYNC SWEEP","RING BELL","ACID"}
+local function nrBank(params)
+    local p=params[1]
+    local text=p and NI.GUI.ParameterWidgetHelper.getValueString(p,false) or ""
+    local id,total,name,size=text:match("^(%d+)/(%d+) (.+) %((%d+)%)$")
+    total=tonumber(total) or 14
+    local bank=number(p,total-1)
+    if tonumber(id)~=bank+1 then name=nil size=nil end
+    return bank,total,name,tonumber(size) or (bank==0 and 8 or bank==1 and total==14 and 40 or 99)
+end
+local function nrBankLabel(self,b,total)
+    if b<0 or b>=total then return "" end
+    local known=self.NRBanks and self.NRBanks[b]
+    if known then return known end
+    if b==0 then return "STARTERS" end
+    if total==14 then
+        if b==1 then return "NL2 Factory" end
+        return "Card "..(math.floor((b-2)/3)+1).." B"..((b-2)%3+1)
+    end
+    return "Bank "..(b+1)
+end
+local function nrLabel(self,b,total,slot)
+    if b==0 then return NRNames[slot+1] end
+    local known=self.NRPrograms and self.NRPrograms[b.."/"..slot]
+    return known or nrBankLabel(self,b,total).."   /   Program "..string.format("%02d",slot+1)
+end
 local function nrIndex(params,i)
-    return number(params[i],7)
+    local b,total,name,size=nrBank(params)
+    if i==1 then return b,total end
+    return number(params[2],size-1),size
 end
 function PanelPage:nrHide()
     self.NRCap=nil
@@ -763,9 +790,12 @@ function PanelPage:nrDraw()
     if not self.NRCap then return end
     if self.Panel~="nodalred2xp1" or (not self.NRHeld and self.Ticks>=self.NRUntil) then self:nrHide() return end
     local params=self.ParameterHandler.Parameters
-    local bank=0
-    local idx=nrIndex(params,self.NRCap)
-    local key=self.NRCap.."/"..bank.."/"..idx
+    if not params[1] or not params[2] then return end
+    local bank,total,name,size=nrBank(params)
+    self.NRBanks=self.NRBanks or {}
+    self.NRBanks[bank]=name
+    local idx,count=nrIndex(params,self.NRCap)
+    local key=self.NRCap.."/"..bank.."/"..idx.."/"..count
     if key==self.NRLast then return end
     self.NRLast=key
     if not self.NRWidgets then
@@ -782,13 +812,21 @@ function PanelPage:nrDraw()
         for j=1,7 do label(j,j==4 and "NRCurrent" or "NRRow",19,45+(j-1)*26) end
     end
     local w=self.NRWidgets
-    w.Title:setText("STARTERS     /     "..(idx+1).."     OF     8")
+    local title=self.NRCap==1 and "BANK" or nrBankLabel(self,bank,total)
+    w.Title:setText(title.."    /    "..(idx+1).." OF "..count)
     for j=1,7 do
-        w[j]:setText(NRNames[idx+j-3] or "")
+        local n=idx+j-4
+        local label=""
+        if n>=0 and n<count then
+            local item=self.NRCap==1 and nrBankLabel(self,n,total) or nrLabel(self,bank,total,n)
+            label=string.format("%02d   %s",n+1,item)
+        end
+        w[j]:setText(label)
     end
     for _,widget in pairs(w) do widget:setVisible(true) end
 end
 function PanelPage:nrOpen(i,down)
+    if self.NRTarget and self.NRTarget.i~=i then self.NRTarget=nil end
     if i~=self.NRCap then self.NRDelta=0 self.NRHeld=nil end
     self.NRCap=i
     self.NRHeld=down or self.NRHeld
@@ -801,39 +839,39 @@ function PanelPage:nrFollow()
     if self.Panel~="nodalred2xp1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.NRTarget=nil return end
     local params=self.ParameterHandler.Parameters
     local p=params[f.i]
-    local pos=nrIndex(params,f.i)
-    if pos==f.target or f.tries>=24 then self.NRTarget=nil return end
-    local dist=f.target-pos
-    local sign=dist>0 and 1 or -1
+    if not p or not params[1] then self.NRTarget=nil return end
+    local pos,count=nrIndex(params,f.i)
+    if count~=f.count or f.tries>=32 or pos==f.target then self.NRTarget=nil return end
+    local dir=pos<f.target and 1 or -1
     local ticks=1
-    if f.last and f.last==pos then ticks=math.min(3,f.ticks+1) end
+    if f.last==pos then ticks=math.min(f.ticks+1,3) end
     f.tries=f.tries+1
-    f.ticks=ticks
     f.last=pos
-    move(p,sign*ticks,true,true)
+    f.ticks=ticks
+    move(p,dir*ticks,true,true)
 end
 function PanelPage:nrTurn(i,inc)
     self:nrOpen(i,false)
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
+    local step=(i==1 and .04 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
     if self.NRDelta*inc<0 then self.NRDelta=0 end
     self.NRDelta=self.NRDelta+inc
     if math.abs(self.NRDelta)+1e-7<step then return end
     local dir=self.NRDelta>0 and 1 or -1
-    self.NRDelta=dir*(math.abs(self.NRDelta)%step)
-    local pos=nrIndex(self.ParameterHandler.Parameters,i)
-    if self.NRTarget and self.NRTarget.i==i then pos=self.NRTarget.target end
-    local target=math.max(0,math.min(7,pos+dir))
-    self.NRTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    self.NRDelta=dir*math.max(0,math.abs(self.NRDelta)-math.floor((math.abs(self.NRDelta)+1e-7)/step)*step)
+    local params=self.ParameterHandler.Parameters
+    if not params[1] or not params[i] then return end
+    local pos,count=nrIndex(params,i)
+    if self.NRTarget and self.NRTarget.i==i and self.NRTarget.count==count then pos=self.NRTarget.target end
+    local target=math.max(0,math.min(count-1,pos+dir))
+    -- Clear the previous bank's fractional wheel position before switching.
+    if i==1 and target~=pos and params[2] then move(params[2],-128,false,true) end
+    self.NRTarget={target=target,i=i,count=count,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
     self:nrFollow()
     self:nrDraw()
 end
 
-local function nrExtras(p)
-    return p and string.sub(NI.GUI.ParameterWidgetHelper.getValueString(p,false) or "",1,1)=="#"
-end
 function PanelPage:onCapTouched(i,down)
-    if self.Panel=="nodalred2xp1" and i==3 then return end
-    if self.Panel=="nodalred2xp1" and i==1 and not nrExtras(self.ParameterHandler.Parameters[1]) then
+    if self.Panel=="nodalred2xp1" and (i==1 or i==2) then
         if down then self:nrOpen(i,true)
         elseif self.NRCap==i then self.NRHeld=nil self.NRUntil=self.Ticks+20 end
         return
@@ -864,8 +902,7 @@ function PanelPage:onCapTouched(i,down)
     elseif PageMaschine.onCapTouched then PageMaschine.onCapTouched(self,i,down) end
 end
 function PanelPage:onScreenEncoder(i,inc)
-    if self.Panel=="nodalred2xp1" and i==3 then return end
-    if self.Panel=="nodalred2xp1" and i==1 and not nrExtras(self.ParameterHandler.Parameters[1]) then self:nrTurn(i,inc) return end
+    if self.Panel=="nodalred2xp1" and (i==1 or i==2) then self:nrTurn(i,inc) return end
     if self.Panel=="jupe6p1" and i==1 then self:juTurn(i,inc) return end
     if self.Panel=="soho101p1" and i==1 then self:shTurn(i,inc) return end
     if self.Panel=="obxdp1" and i<=2 then self:obTurn(i,inc) return end
@@ -956,7 +993,7 @@ function PanelPage:setPanel(Key)
     self:jnHide()
     self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil
     self.Panel = Key
-    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or Key=="jupe6p1" or (Key=="nodalred2xp1" and not nrExtras(NI.DATA.ParameterCache.getParameterByPosition(App,0)))) and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
+    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or Key=="jupe6p1" or Key=="nodalred2xp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
     local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or (string.match(Key,"^jupe6p") or string.match(Key,"^nodalred2xp"))
     local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
@@ -1084,7 +1121,7 @@ function PanelPage:updateParameters(ForceUpdate)
     self.ParameterHandler.PageIndex = NI.DATA.ParameterCache.getFocusPage(App) + 1
     self.ParameterHandler:setParameters(Params, true)
     local caps=Params
-    if (PanelPage.getFocusPanel()=="soho101" or PanelPage.getFocusPanel()=="jupe6" or (PanelPage.getFocusPanel()=="nodalred2x" and not nrExtras(Params[1]))) and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+    if (PanelPage.getFocusPanel()=="soho101" or PanelPage.getFocusPanel()=="jupe6") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
         caps={}
         for i=2,8 do caps[i]=Params[i] end
     elseif (PanelPage.getFocusPanel()=="minijv" or PanelPage.getFocusPanel()=="jn106" or PanelPage.getFocusPanel()=="obxd") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
@@ -1092,9 +1129,8 @@ function PanelPage:updateParameters(ForceUpdate)
         for i=3,8 do caps[i]=Params[i] end
     end
     if PanelPage.getFocusPanel()=="nodalred2x" and NI.DATA.ParameterCache.getFocusPage(App)==0 then
-        local controls={}
-        for i=1,8 do if i~=3 then controls[i]=caps[i] end end
-        caps=controls
+        caps={}
+        for i=3,8 do caps[i]=Params[i] end
     end
     self.Controller.CapacitiveList:assignParametersToCaps(caps)
 
@@ -1130,11 +1166,23 @@ function PanelPage:updateKnobs()
             Frame=(number(params[7],1)==0 and number(params[8],1)==0) and 63 or 0
             Text=Frame==63 and "Bypass" or ""
         end
-        if self.Panel=="nodalred2xp1" and Index==3 then
-            -- The numeric host cache can be stale. Use the live VST3 text.
-            local state=({["No ROM"]=0,Boot=16,Ready=32,Drops=47,Error=63})[Text]
-            Frame=state or 16
-            Text="ENGINE"
+        if self.Panel=="nodalred2xp1" and Index<=2 and Param and self.ParameterHandler.Parameters[1] then
+            local params=self.ParameterHandler.Parameters
+            local bank,total,name,size=nrBank(params)
+            self.NRBanks=self.NRBanks or {}
+            self.NRBanks[bank]=name
+            if Index==1 then
+                Text=nrBankLabel(self,bank,total)
+            else
+                local slot=number(Param,size-1)
+                local n,label=Text:match("^(%d+) (.+)$")
+                if bank==0 then Text=NRNames[slot+1]
+                elseif tonumber(n)==slot+1 then
+                    self.NRPrograms=self.NRPrograms or {}
+                    self.NRPrograms[bank.."/"..slot]=label
+                    Text=label
+                else Text=string.format("Program %02d",slot+1) end
+            end
         end
         if self.Panel=="jupe6p1" and Index==1 and Param then
             Text=JUNames[number(Param,40)+1]:sub(6)

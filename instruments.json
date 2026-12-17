@@ -61,10 +61,10 @@
   },
   {
     "name": "NODALRED2X",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "kind": "Firmware emulation · preview",
     "desc": "Explore two oscillators, FM, ring modulation and 25 morph amounts. Requires your own Nord Lead 2X ROM. Reduced-rate playback changes modulation speed and filter response.",
-    "spec": "8 starters · 10 pages · MIDI/SysEx import",
+    "spec": "Bank and preset lists · 10 pages · MIDI/SysEx import",
     "license": "GPL-3.0",
     "url": "https://github.com/photogeen/maschine-vst-nodalred2x",
     "src": "https://github.com/sd88me/mpc-vst-nodalred2x"
