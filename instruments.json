@@ -68,5 +68,15 @@
     "license": "GPL-3.0",
     "url": "https://github.com/photogeen/maschine-vst-nodalred2x",
     "src": "https://github.com/sd88me/mpc-vst-nodalred2x"
+  },
+  {
+    "name": "DEXED",
+    "version": "0.1.0",
+    "kind": "Six-operator FM · preview",
+    "desc": "Browse 33 cartridges by name, switch between 32 FM algorithms and shape each operator with four-stage envelopes. Import your own DX7 SysEx banks.",
+    "spec": "1,056 programs · 16 pages · No ROM required",
+    "license": "GPL-3.0",
+    "url": "https://github.com/photogeen/maschine-vst-dexed",
+    "src": "https://github.com/sd88me/mpc-vst-dx7"
   }
 ]

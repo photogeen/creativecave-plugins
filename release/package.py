@@ -51,8 +51,8 @@ def release(item, html, output):
    Restart after changing banks. Keep custom .txt name files in the same order
    as the corresponding sounds. Remove obsolete labels before swapping files.
 ''' if name=='NODALRED2X' else ''}
-PANEL / once per card for all seven instruments
-Update older panels once using this setup for NODALRED2X support.
+PANEL / once per card for all eight instruments
+Update older panels once using this setup for DEXED support.
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,
 select the exported Built-in/3.7.3 folder and prepare the setup ZIP.
 With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.
@@ -79,6 +79,9 @@ Panel installer: https://github.com/photogeen/creativecave-plugins
             sha,key = line.split('  ',1)
             assert hashlib.sha256((repo/key).read_bytes()).hexdigest()==sha
             if key.startswith('SD/Native Instruments/VST/') and key.endswith('.so'):
+                z.write(repo/key,key[3:])
+            elif name=='DEXED' and key.startswith('SD/Native Instruments/VST/DEXED.vst3/Contents/Resources/carts/') and key.endswith('.syx'):
+                assert (repo/'upstream/carts'/Path(key).name).read_bytes()==(repo/key).read_bytes()
                 z.write(repo/key,key[3:])
             elif key.startswith('panel/') and key.endswith('.png'):
                 z.write(repo/key,base+key[6:])

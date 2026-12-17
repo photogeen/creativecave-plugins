@@ -11,6 +11,7 @@ Bar#PanelTable
 {
     width: 0;
     height: 0;
+    panel-dexed: url("Maschine/HW/MH1071/Dexed/dexedp1-left.png");
     panel-nodalred2x: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp1-left.png");
     panel-jupe6: url("Maschine/HW/MH1071/Jupe6/jupe6p1-left.png");
     panel-soho101: url("Maschine/HW/MH1071/Soho101/soho101p1-left.png");
@@ -1295,3 +1296,199 @@ Label.NRPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/NodalRe
 Label.NRTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.NRRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.NRCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+
+Label.PanelValue[panel=dexedp1] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp1] { image: url("Maschine/HW/MH1071/Dexed/dexedp1-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp1] { image: url("Maschine/HW/MH1071/Dexed/dexedp1-right.png"); }
+Label#PanelKnob1[panel=dexedp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/wheel.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/wheel.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/algo.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp2] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp2] { image: url("Maschine/HW/MH1071/Dexed/dexedp2-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp2] { image: url("Maschine/HW/MH1071/Dexed/dexedp2-right.png"); }
+Label#PanelKnob1[panel=dexedp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch6.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp3] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp3] { image: url("Maschine/HW/MH1071/Dexed/dexedp3-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp3] { image: url("Maschine/HW/MH1071/Dexed/dexedp3-right.png"); }
+Label#PanelKnob1[panel=dexedp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp4] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp4] { image: url("Maschine/HW/MH1071/Dexed/dexedp4-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp4] { image: url("Maschine/HW/MH1071/Dexed/dexedp4-right.png"); }
+Label#PanelKnob1[panel=dexedp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp5] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp5] { image: url("Maschine/HW/MH1071/Dexed/dexedp5-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp5] { image: url("Maschine/HW/MH1071/Dexed/dexedp5-right.png"); }
+Label#PanelKnob1[panel=dexedp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp6] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp6] { image: url("Maschine/HW/MH1071/Dexed/dexedp6-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp6] { image: url("Maschine/HW/MH1071/Dexed/dexedp6-right.png"); }
+Label#PanelKnob1[panel=dexedp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp7] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp7] { image: url("Maschine/HW/MH1071/Dexed/dexedp7-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp7] { image: url("Maschine/HW/MH1071/Dexed/dexedp7-right.png"); }
+Label#PanelKnob1[panel=dexedp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp8] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp8] { image: url("Maschine/HW/MH1071/Dexed/dexedp8-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp8] { image: url("Maschine/HW/MH1071/Dexed/dexedp8-right.png"); }
+Label#PanelKnob1[panel=dexedp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp9] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp9] { image: url("Maschine/HW/MH1071/Dexed/dexedp9-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp9] { image: url("Maschine/HW/MH1071/Dexed/dexedp9-right.png"); }
+Label#PanelKnob1[panel=dexedp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp10] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp10] { image: url("Maschine/HW/MH1071/Dexed/dexedp10-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp10] { image: url("Maschine/HW/MH1071/Dexed/dexedp10-right.png"); }
+Label#PanelKnob1[panel=dexedp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp11] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp11] { image: url("Maschine/HW/MH1071/Dexed/dexedp11-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp11] { image: url("Maschine/HW/MH1071/Dexed/dexedp11-right.png"); }
+Label#PanelKnob1[panel=dexedp11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp12] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp12] { image: url("Maschine/HW/MH1071/Dexed/dexedp12-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp12] { image: url("Maschine/HW/MH1071/Dexed/dexedp12-right.png"); }
+Label#PanelKnob1[panel=dexedp12] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp12] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp12] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp12] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp12] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp12] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp12] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp12] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp13] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp13] { image: url("Maschine/HW/MH1071/Dexed/dexedp13-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp13] { image: url("Maschine/HW/MH1071/Dexed/dexedp13-right.png"); }
+Label#PanelKnob1[panel=dexedp13] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp13] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp13] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp13] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp13] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp13] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp13] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp13] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp14] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp14] { image: url("Maschine/HW/MH1071/Dexed/dexedp14-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp14] { image: url("Maschine/HW/MH1071/Dexed/dexedp14-right.png"); }
+Label#PanelKnob1[panel=dexedp14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp15] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp15] { image: url("Maschine/HW/MH1071/Dexed/dexedp15-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp15] { image: url("Maschine/HW/MH1071/Dexed/dexedp15-right.png"); }
+Label#PanelKnob1[panel=dexedp15] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp15] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/switch2.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp15] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp15] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp15] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp15] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp15] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp15] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+
+Label.PanelValue[panel=dexedp16] { foreground-color: rgb(25,34,19); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=dexedp16] { image: url("Maschine/HW/MH1071/Dexed/dexedp16-left.png"); }
+Label#PanelBackgroundRight[panel=dexedp16] { image: url("Maschine/HW/MH1071/Dexed/dexedp16-right.png"); }
+Label#PanelKnob1[panel=dexedp16] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=dexedp16] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=dexedp16] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=dexedp16] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=dexedp16] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=dexedp16] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=dexedp16] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=dexedp16] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Dexed/slider.png"); animations: 64; }
+Label.DXPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/Dexed/picker.png"); }
+Label.DXTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.DXRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.DXCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(24,22,25); horizontal-alignment: center; vertical-alignment: center; }
