@@ -78,5 +78,15 @@
     "license": "GPL-3.0",
     "url": "https://github.com/photogeen/maschine-vst-dexed",
     "src": "https://github.com/sd88me/mpc-vst-dx7"
+  },
+  {
+    "name": "OxZygen",
+    "version": "0.1.0",
+    "kind": "Layered sample synth · preview",
+    "desc": "Blend choir vowels with winds, strings or synthesized textures. Add motion with pad pressure and the tempo-synced sequencer.",
+    "spec": "400 presets · 15 banks · 11 pages · Samples included",
+    "license": "MIT · CC0 samples",
+    "url": "https://github.com/photogeen/maschine-vst-oxzygen",
+    "src": "https://github.com/3dthc/OxZygen"
   }
 ]

@@ -5,7 +5,7 @@ from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
 items=json.loads(Path('instruments.json').read_text())
 cards=[]
-rows=['# CreativeCave Plugins','CreativeCave ports MPC and Force instruments by [sd88me](https://github.com/sd88me) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.','[Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)']
+rows=['# CreativeCave Plugins','CreativeCave ports MPC and Force instruments by [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.','[Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)']
 for n,item in enumerate(items,1):
     name=item['name']
     image=f'images/{name}.png'

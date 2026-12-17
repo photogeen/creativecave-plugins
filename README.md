@@ -1,6 +1,6 @@
 # CreativeCave Plugins
 
-CreativeCave ports MPC and Force instruments by [sd88me](https://github.com/sd88me) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
+CreativeCave ports MPC and Force instruments by [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
 
 [Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)
 
@@ -68,6 +68,14 @@ Browse 33 cartridges by name, switch between 32 FM algorithms and shape each ope
 
 **1,056 programs · 16 pages · No ROM required** · GPL-3.0 · [Download SD ZIP](https://github.com/photogeen/maschine-vst-dexed/releases/download/v0.1.1/DEXED-0.1.1-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-dx7)
 
+## [OxZygen](https://github.com/photogeen/maschine-vst-oxzygen)
+
+[![OxZygen panel](images/OxZygen.png)](https://github.com/photogeen/maschine-vst-oxzygen)
+
+Blend choir vowels with winds, strings or synthesized textures. Add motion with pad pressure and the tempo-synced sequencer.
+
+**400 presets · 15 banks · 11 pages · Samples included** · MIT · CC0 samples · [Download SD ZIP](https://github.com/photogeen/maschine-vst-oxzygen/releases/download/v0.1.0/OxZygen-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/3dthc/OxZygen)
+
 ## Installation
 
 **Maschine+ · NativeOS 2.4 · Maschine 3.7.3**
@@ -76,15 +84,17 @@ Browse 33 cartridges by name, switch between 32 FM algorithms and shape each ope
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
+**OxZygen** includes 400 presets and the full CC0 sample library. Copy its complete VST3 bundle and allow a few seconds for samples to load.
+
 **DEXED** includes 33 cartridges and uses no firmware. Add standard DX7 32-voice .syx cartridges in `Native Instruments/VST/DEXED.vst3/Contents/Resources/carts/`. Save and restart after changing files. [Read the DEXED guide](https://github.com/photogeen/maschine-vst-dexed#cartridges).
 
 **NODALRED2X is an experimental build.** Copy one private 512 KiB Nord Lead 2X flash dump into `Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/roms/`. See the [firmware guide](https://github.com/photogeen/maschine-vst-nodalred2x#installation) and [Nord Lead 2 factory bank import instructions](https://github.com/photogeen/maschine-vst-nodalred2x#import-nord-lead-2-programs). Use Setup.html from the DEXED release once for dynamic BANK and PRESET lists on PLAY. [Naming rules and custom labels](https://github.com/photogeen/maschine-vst-nodalred2x#how-names-work) cover embedded names, companion text files, factory matches and generated descriptions. Restart after changing banks.
 
 **MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
-### Interactive PANEL · once for all eight instruments
+### Interactive PANEL · once for all nine instruments
 
-Run **Setup.html from the DEXED ZIP** once even if you have an earlier panel. This setup supports all eight instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Run **Setup.html from the OxZygen ZIP** once even if you have an earlier panel. This setup supports all nine instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
@@ -102,7 +112,7 @@ Setup uses your local copy of five NI host files to add the PANEL button and bro
 
 ### Credits and reuse
 
-Thank you to [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
+Thank you to [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010), [3dthc](https://github.com/3dthc/OxZygen) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
 
 ### Adding instruments
 

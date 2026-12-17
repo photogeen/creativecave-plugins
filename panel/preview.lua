@@ -12,6 +12,9 @@ function ResourceHelper.model72Preview(Name, Kind)
     if Kind == "MST_plugin" or Kind == "MST_artwork" then Kind = Kind.."_v2" end
     if type(Name) == "string" then
         for Part in Name:gmatch("[^|]+") do
+            if Part:lower():gsub("[%s%-_]", "") == "oxzygen" then
+                return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/OxZygen/"..Kind..".png"
+            end
             if Part:lower():gsub("[%s%-_]", "") == "dexed" then
                 return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/Dexed/"..Kind..".png"
             end
