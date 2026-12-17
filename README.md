@@ -58,7 +58,7 @@ Stack oscillators, switch the multimode filter and play a synced arpeggio. Brows
 
 Explore two oscillators, FM, ring modulation and 25 morph amounts. Requires your own Nord Lead 2X ROM. Reduced-rate playback changes modulation speed and filter response.
 
-**Bank and preset lists · 10 pages · MIDI/SysEx import** · GPL-3.0 · [Download SD ZIP](https://github.com/photogeen/maschine-vst-nodalred2x/releases/download/v0.1.4/NODALRED2X-0.1.4-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-nodalred2x)
+**Automatic bank and preset names · 10 pages · MIDI/SysEx import** · GPL-3.0 · [Download SD ZIP](https://github.com/photogeen/maschine-vst-nodalred2x/releases/download/v0.1.5/NODALRED2X-0.1.5-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-nodalred2x)
 
 ## Installation
 
@@ -68,7 +68,7 @@ Explore two oscillators, FM, ring modulation and 25 morph amounts. Requires your
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
-**NODALRED2X is an experimental build.** Copy one private 512 KiB Nord Lead 2X flash dump into `Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/roms/`. See the [firmware guide](https://github.com/photogeen/maschine-vst-nodalred2x#installation) and [Nord Lead 2 factory bank import instructions](https://github.com/photogeen/maschine-vst-nodalred2x#import-nord-lead-2-programs). Use Setup.html from 0.1.4 for the BANK and PRESET lists on PLAY.
+**NODALRED2X is an experimental build.** Copy one private 512 KiB Nord Lead 2X flash dump into `Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/roms/`. See the [firmware guide](https://github.com/photogeen/maschine-vst-nodalred2x#installation) and [Nord Lead 2 factory bank import instructions](https://github.com/photogeen/maschine-vst-nodalred2x#import-nord-lead-2-programs). Use Setup.html from 0.1.5 once for dynamic BANK and PRESET lists on PLAY. [Naming rules and custom labels](https://github.com/photogeen/maschine-vst-nodalred2x#how-names-work) cover embedded names, companion text files, factory matches and generated descriptions. Restart after changing banks.
 
 **MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
