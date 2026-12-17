@@ -42,7 +42,7 @@ Start with 128 factory sounds. Blend two oscillators, shape the multimode filter
 
 Play the Lemus SH-101 voice with glide, a resonant filter and a sub oscillator. Switch from Pure to Bent for overdrive, filter FM and tempo-synced modulation. No ROM required.
 
-**55 presets + Init · 6 pages** · AGPL-3.0-only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soho-101/releases/download/v0.1.0/SOHO-101-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-mono101)
+**55 presets + Init · 6 pages · ECO by default** · AGPL-3.0-only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soho-101/releases/download/v0.1.2/SOHO-101-0.1.2-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-mono101)
 
 ## [JUPE-6](https://github.com/photogeen/maschine-vst-jupe-6)
 

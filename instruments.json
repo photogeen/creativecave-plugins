@@ -41,10 +41,10 @@
   },
   {
     "name": "SOHO-101",
-    "version": "0.1.0",
+    "version": "0.1.2",
     "kind": "Monophonic circuit model",
     "desc": "Play the Lemus SH-101 voice with glide, a resonant filter and a sub oscillator. Switch from Pure to Bent for overdrive, filter FM and tempo-synced modulation. No ROM required.",
-    "spec": "55 presets + Init · 6 pages",
+    "spec": "55 presets + Init · 6 pages · ECO by default",
     "license": "AGPL-3.0-only",
     "url": "https://github.com/photogeen/maschine-vst-soho-101",
     "src": "https://github.com/sd88me/mpc-vst-mono101"
