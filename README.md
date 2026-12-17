@@ -52,6 +52,14 @@ Stack oscillators, switch the multimode filter and play a synced arpeggio. Brows
 
 **40 presets + Init · 9 pages** · AGPL-3.0-only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-jupe-6/releases/download/v0.1.0/JUPE-6-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-jupe6)
 
+## [NODALRED2X](https://github.com/photogeen/maschine-vst-nodalred2x)
+
+[![NODALRED2X panel](images/NODALRED2X.png)](https://github.com/photogeen/maschine-vst-nodalred2x)
+
+Explore two oscillators, FM, ring modulation and 25 morph amounts. Requires your own Nord Lead 2X ROM. Reduced-rate playback changes modulation speed and filter response.
+
+**8 starters · 10 pages** · GPL-3.0 · [Download SD ZIP](https://github.com/photogeen/maschine-vst-nodalred2x/releases/download/v0.1.0/NODALRED2X-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-nodalred2x)
+
 ## Installation
 
 **Maschine+ · NativeOS 2.4 · Maschine 3.7.3**
@@ -60,11 +68,13 @@ Stack oscillators, switch the multimode filter and play a synced arpeggio. Brows
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
+**NODALRED2X is an experimental build.** Copy one private 512 KiB Nord Lead 2X flash dump into `Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/roms/`. See the [firmware guide](https://github.com/photogeen/maschine-vst-nodalred2x#installation).
+
 **MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
-### Interactive PANEL · once for all six instruments
+### Interactive PANEL · once for all seven instruments
 
-For JUPE-6, run the **JUPE-6 ZIP’s Setup.html** once even if you have an earlier panel. This setup supports all six instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+For NODALRED2X, run the **NODALRED2X ZIP’s Setup.html** once even if you have an earlier panel. This setup supports all seven instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.

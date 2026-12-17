@@ -43,8 +43,12 @@ def release(item, html, output):
    Skip ROM setup if your card already has the CreativeCave ROMs and index.
    Non-commercial use only. Never share the generated files.
 ''' if jv else ''}
-PANEL / once per card for all six instruments
-Update older panels once using this setup for JUPE-6 support.
+{'''   Experimental reduced-rate playback. Copy your own 512 KiB Nord Lead 2X .bin to
+   Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/roms/ before use.
+   Keep the ROM private. See Source/README.md for details.
+''' if name=='NODALRED2X' else ''}
+PANEL / once per card for all seven instruments
+Update older panels once using this setup for NODALRED2X support.
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,
 select the exported Built-in/3.7.3 folder and prepare the setup ZIP.
 With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.
@@ -61,6 +65,9 @@ Panel installer: https://github.com/photogeen/creativecave-plugins
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=5,strict_timestamps=False) as z:
         z.writestr('START HERE.txt',instructions)
         z.writestr('Setup.html',html)
+        if name=='NODALRED2X':
+            for folder in ('roms','banks'):
+                z.writestr(f'Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/{folder}/',b'')
         z.write(hub/'panel/LICENSE.txt','Panel-LICENSE.txt')
         for f in (hub/'panel/pictures').glob('*.png'):
             z.write(f,base+'Panel/'+f.name)

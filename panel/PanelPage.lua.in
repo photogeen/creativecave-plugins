@@ -103,6 +103,11 @@ function PanelPage:__init(Controller)
     self.Ticks = 0
 
     self.ParameterHandler.PrevNextPageFunc = function(Inc)
+        if PanelPage.getFocusPanel()=="nodalred2x" then
+            local n=NI.DATA.ParameterCache.getFocusPage(App)+1
+            if n+Inc>=1 and n+Inc<=10 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
+            return
+        end
         if PanelPage.getFocusPanel()=="jupe6" then
             local n=NI.DATA.ParameterCache.getFocusPage(App)+1
             if n+Inc>=1 and n+Inc<=9 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
@@ -742,7 +747,96 @@ function PanelPage:juTurn(i,inc)
     self:juDraw()
 end
 
+local NRGroups={2,3,4,5,6,7,7,8,8,8}
+local NRNames={"00   INIT","01   SAW LEAD","02   PULSE BASS","03   SOFT PAD","04   PLUCK","05   SYNC SWEEP","06   RING BELL","07   ACID"}
+local function nrIndex(params,i)
+    return number(params[i],7)
+end
+function PanelPage:nrHide()
+    self.NRCap=nil
+    self.NRHeld=nil
+    self.NRLast=nil
+    self.NRDelta=0
+    if self.NRWidgets then for _,w in pairs(self.NRWidgets) do w:setVisible(false) end end
+end
+function PanelPage:nrDraw()
+    if not self.NRCap then return end
+    if self.Panel~="nodalred2xp1" or (not self.NRHeld and self.Ticks>=self.NRUntil) then self:nrHide() return end
+    local params=self.ParameterHandler.Parameters
+    local bank=0
+    local idx=nrIndex(params,self.NRCap)
+    local key=self.NRCap.."/"..bank.."/"..idx
+    if key==self.NRLast then return end
+    self.NRLast=key
+    if not self.NRWidgets then
+        self.NRWidgets={}
+        local function label(id,style,x,y)
+            local w=NI.GUI.insertLabel(self.Screen.ScreenLeft,"NRPicker"..id)
+            w:style("",style)
+            w:setNoAlign(true)
+            w:setPos(x,HEAD_HEIGHT+y)
+            self.NRWidgets[id]=w
+        end
+        label("BG","NRPicker",0,0)
+        label("Title","NRTitle",131,6)
+        for j=1,7 do label(j,j==4 and "NRCurrent" or "NRRow",19,45+(j-1)*26) end
+    end
+    local w=self.NRWidgets
+    w.Title:setText("STARTERS".."     /     "..idx.."     OF     7")
+    for j=1,7 do
+        w[j]:setText(NRNames[idx+j-3] or "")
+    end
+    for _,widget in pairs(w) do widget:setVisible(true) end
+end
+function PanelPage:nrOpen(i,down)
+    if i~=self.NRCap then self.NRDelta=0 self.NRHeld=nil end
+    self.NRCap=i
+    self.NRHeld=down or self.NRHeld
+    self.NRUntil=self.Ticks+35
+    self:nrDraw()
+end
+function PanelPage:nrFollow()
+    local f=self.NRTarget
+    if not f then return end
+    if self.Panel~="nodalred2xp1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.NRTarget=nil return end
+    local params=self.ParameterHandler.Parameters
+    local p=params[f.i]
+    local pos=nrIndex(params,f.i)
+    if pos==f.target or f.tries>=24 then self.NRTarget=nil return end
+    local dist=f.target-pos
+    local sign=dist>0 and 1 or -1
+    local ticks=1
+    if f.last and f.last==pos then ticks=math.min(3,f.ticks+1) end
+    f.tries=f.tries+1
+    f.ticks=ticks
+    f.last=pos
+    move(p,sign*ticks,true,true)
+end
+function PanelPage:nrTurn(i,inc)
+    self:nrOpen(i,false)
+    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
+    if self.NRDelta*inc<0 then self.NRDelta=0 end
+    self.NRDelta=self.NRDelta+inc
+    if math.abs(self.NRDelta)+1e-7<step then return end
+    local dir=self.NRDelta>0 and 1 or -1
+    self.NRDelta=dir*(math.abs(self.NRDelta)%step)
+    local pos=nrIndex(self.ParameterHandler.Parameters,i)
+    if self.NRTarget and self.NRTarget.i==i then pos=self.NRTarget.target end
+    local target=math.max(0,math.min(7,pos+dir))
+    self.NRTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    self:nrFollow()
+    self:nrDraw()
+end
+
+local function nrExtras(p)
+    return p and string.sub(NI.GUI.ParameterWidgetHelper.getValueString(p,false) or "",1,1)=="#"
+end
 function PanelPage:onCapTouched(i,down)
+    if self.Panel=="nodalred2xp1" and i==1 and not nrExtras(self.ParameterHandler.Parameters[1]) then
+        if down then self:nrOpen(i,true)
+        elseif self.NRCap==i then self.NRHeld=nil self.NRUntil=self.Ticks+20 end
+        return
+    end
     if self.Panel=="jupe6p1" and i==1 then
         if down then self:juOpen(i,true)
         elseif self.JUCap==i then self.JUHeld=nil self.JUUntil=self.Ticks+20 end
@@ -769,6 +863,7 @@ function PanelPage:onCapTouched(i,down)
     elseif PageMaschine.onCapTouched then PageMaschine.onCapTouched(self,i,down) end
 end
 function PanelPage:onScreenEncoder(i,inc)
+    if self.Panel=="nodalred2xp1" and i==1 and not nrExtras(self.ParameterHandler.Parameters[1]) then self:nrTurn(i,inc) return end
     if self.Panel=="jupe6p1" and i==1 then self:juTurn(i,inc) return end
     if self.Panel=="soho101p1" and i==1 then self:shTurn(i,inc) return end
     if self.Panel=="obxdp1" and i<=2 then self:obTurn(i,inc) return end
@@ -818,6 +913,11 @@ end
 
 function PanelPage:setPanel(Key)
 
+    if Key=="nodalred2x" then
+        local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
+        if pg>10 then focus(1) pg=1 end
+        Key="nodalred2xp"..pg
+    end
     if Key=="jupe6" then
         local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
         if pg>9 then focus(1) pg=1 end
@@ -852,17 +952,17 @@ function PanelPage:setPanel(Key)
 
     self:jvClose()
     self:jnHide()
-    self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil
+    self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil
     self.Panel = Key
-    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or Key=="jupe6p1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
+    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or Key=="jupe6p1" or (Key=="nodalred2xp1" and not nrExtras(NI.DATA.ParameterCache.getParameterByPosition(App,0)))) and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
-    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or string.match(Key,"^jupe6p")
+    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or (string.match(Key,"^jupe6p") or string.match(Key,"^nodalred2xp"))
     local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
     for Index = 1, 8 do
         local X = COLUMN_WIDTH * ((Index - 1) % 4) + COLUMN_WIDTH / 2
         self.Values[Index]:setPos(X - Width / 2, HEAD_HEIGHT + (JN and 206 or JV and 88 or VALUE_Y))
-        if string.match(Key,"^jupe6p") then self.Values[Index]:setPos(X-50,HEAD_HEIGHT+202) end
-        self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + (string.match(Key,"^jupe6p") and 73 or JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
+        if (string.match(Key,"^jupe6p") or string.match(Key,"^nodalred2xp")) then self.Values[Index]:setPos(X-50,HEAD_HEIGHT+202) end
+        self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + ((string.match(Key,"^jupe6p") or string.match(Key,"^nodalred2xp")) and 73 or JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
     end
     self:updateScreenButtons(true)
     self.Frames = {}
@@ -901,7 +1001,7 @@ function PanelPage:onShow(Show)
     else
 
         self:jnHide()
-        self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil
+        self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil
         self.JVFollow=nil
         self:jvClose()
         NHLController:setEncoderMode(NI.HW.ENC_MODE_NONE)
@@ -946,6 +1046,11 @@ function PanelPage:updateScreenButtons(ForceUpdate)
         Page=JUGroups[JU]
         Names={"BACK","PLAY","ARP",JU==3 and "VCO 2" or "VCO 1","FILTER","ENV",JU==7 and "VCA MOD" or "LFO 1","BEND"}
     end
+    local NR=tonumber(string.match(self.Panel or "","^nodalred2xp(%d+)$"))
+    if NR then
+        Page=NRGroups[NR]
+        Names={"BACK","PLAY","CTRL","OSC","FILTER","ENV",NR==6 and "LFO/ARP" or "MOD",NR==8 and "MORPH 2" or NR==9 and "MORPH 3" or "MORPH 1"}
+    end
     local JV = tonumber(string.match(self.Panel or "", "^minijvp(%d+)$"))
     if JV then
         Page = JVGroup(JV)
@@ -953,7 +1058,7 @@ function PanelPage:updateScreenButtons(ForceUpdate)
     end
     for I = 2, 8 do
         local Button = self.Screen.ScreenButton[I]
-        Button:style(Page and (not JU and not SH and not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
+        Button:style(Page and (not NR and not JU and not SH and not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
         Button:setVisible(Page ~= nil)
         Button:setEnabled(Page ~= nil and not (SH and I==8))
         Button:setSelected(Page == I)
@@ -977,7 +1082,7 @@ function PanelPage:updateParameters(ForceUpdate)
     self.ParameterHandler.PageIndex = NI.DATA.ParameterCache.getFocusPage(App) + 1
     self.ParameterHandler:setParameters(Params, true)
     local caps=Params
-    if (PanelPage.getFocusPanel()=="soho101" or PanelPage.getFocusPanel()=="jupe6") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+    if (PanelPage.getFocusPanel()=="soho101" or PanelPage.getFocusPanel()=="jupe6" or (PanelPage.getFocusPanel()=="nodalred2x" and not nrExtras(Params[1]))) and NI.DATA.ParameterCache.getFocusPage(App)==0 then
         caps={}
         for i=2,8 do caps[i]=Params[i] end
     elseif (PanelPage.getFocusPanel()=="minijv" or PanelPage.getFocusPanel()=="jn106" or PanelPage.getFocusPanel()=="obxd") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
@@ -1067,6 +1172,7 @@ function PanelPage:onControllerTimer()
             return
         end
 
+        if Key=="nodalred2x" then self:nrFollow() self:nrDraw() else self.NRTarget=nil end
         if Key=="jupe6" then self:juFollow() self:juDraw() else self.JUTarget=nil end
         if Key=="soho101" then self:shFollow() self:shDraw() else self.SHTarget=nil end
         if Key=="obxd" then self:obFollow() self:obDraw() else self.OBTarget=nil end
@@ -1096,6 +1202,17 @@ function PanelPage:onScreenButton(Index, Pressed)
         return
     end
 
+    if Index>=2 and Index<=8 and PanelPage.getFocusPanel()=="nodalred2x" then
+        if Pressed then
+            local pages={1,1,2,3,4,5,6,8}
+            local goal=pages[Index]
+            local now=NI.DATA.ParameterCache.getFocusPage(App)+1
+            if NRGroups[now]==Index and NRGroups[now+1]==Index then goal=now+1 end
+            focus(goal)
+            self:setPanel("nodalred2x")
+        end
+        return
+    end
     if Index>=2 and Index<=8 and PanelPage.getFocusPanel()=="jupe6" then
         if Pressed then
             local pages={1,1,2,3,5,6,7,9}

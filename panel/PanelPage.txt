@@ -11,6 +11,7 @@ Bar#PanelTable
 {
     width: 0;
     height: 0;
+    panel-nodalred2x: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp1-left.png");
     panel-jupe6: url("Maschine/HW/MH1071/Jupe6/jupe6p1-left.png");
     panel-soho101: url("Maschine/HW/MH1071/Soho101/soho101p1-left.png");
     panel-obxd: url("Maschine/HW/MH1071/OBXd/obxdp1-left.png");
@@ -1180,3 +1181,117 @@ Label.JUPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/Jupe6/p
 Label.JUTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.JURow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
 Label.JUCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.PanelValue[panel=nodalred2xp1] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp1] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp1-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp1] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp1-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/status.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch3.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label.PanelValue[panel=nodalred2xp2] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp2] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp2-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp2] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp2-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch5.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch5.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label.PanelValue[panel=nodalred2xp3] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp3] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp3-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp3] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp3-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch4.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch4.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label.PanelValue[panel=nodalred2xp4] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp4] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp4-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp4] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp4-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch6.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch4.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label.PanelValue[panel=nodalred2xp5] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp5] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp5-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp5] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp5-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label.PanelValue[panel=nodalred2xp6] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp6] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp6-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp6] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp6-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch3.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch2.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch8.png"); animations: 64; }
+Label.PanelValue[panel=nodalred2xp7] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp7] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp7-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp7] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp7-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch5.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch5.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch9.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/switch8.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label.PanelValue[panel=nodalred2xp8] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp8] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp8-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp8] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp8-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label.PanelValue[panel=nodalred2xp9] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp9] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp9-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp9] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp9-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label.PanelValue[panel=nodalred2xp10] { foreground-color: rgb(255,122,107); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=nodalred2xp10] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp10-left.png"); }
+Label#PanelBackgroundRight[panel=nodalred2xp10] { image: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp10-right.png"); }
+Label#PanelKnob1[panel=nodalred2xp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob2[panel=nodalred2xp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob3[panel=nodalred2xp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob4[panel=nodalred2xp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob5[panel=nodalred2xp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob6[panel=nodalred2xp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob7[panel=nodalred2xp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label#PanelKnob8[panel=nodalred2xp10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/NodalRed2x/knob.png"); animations: 64; }
+Label.NRPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/NodalRed2x/picker.png"); }
+Label.NRTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.NRRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.NRCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
