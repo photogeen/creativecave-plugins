@@ -8,10 +8,11 @@ cards=[]
 rows=['# CreativeCave Plugins','CreativeCave ports MPC and Force instruments by [sd88me](https://github.com/sd88me) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.','[Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)']
 for n,item in enumerate(items,1):
     name=item['name']
-    image=f'images/{name}.png'
+    slug=name.replace(' ','-')
+    image=f'images/{slug}.png'
     assert Path(image).is_file()
     url=item['url']
-    download=f"{url}/releases/download/v{item['version']}/{name}-{item['version']}-MaschinePlus.zip"
+    download=f"{url}/releases/download/v{item['version']}/{slug}-{item['version']}-MaschinePlus.zip"
     rows.extend([f'## [{name}]({url})', f'[![{name} panel]({image})]({url})', item['desc'], f"**{item['spec']}** · {item['license']} · [Download SD ZIP]({download}) · [MPC original]({item['src']})"])
     data={k:escape(v) for k,v in item.items()}
     cards.append(('''<article><div class="info"><small>{index:02} / {kind}</small><h2><a href="{url}">{name}</a></h2>

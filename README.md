@@ -44,6 +44,14 @@ Play the Lemus SH-101 voice with glide, a resonant filter and a sub oscillator. 
 
 **55 presets + Init · 6 pages** · AGPL-3.0-only · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soho-101/releases/download/v0.1.0/SOHO-101-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-mono101)
 
+## [CRATE DIGGER](https://github.com/photogeen/maschine-vst-crate-digger)
+
+[![CRATE DIGGER panel](images/CRATE-DIGGER.png)](https://github.com/photogeen/maschine-vst-crate-digger)
+
+Search YouTube, channels and Discogs from the encoders. Audition up to 16 results per search with pitch, gain and host sync. Internet required. Discogs needs your own token.
+
+**3 sources · 5 pages** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-crate-digger/releases/download/v0.1.0/CRATE-DIGGER-0.1.0-MaschinePlus.zip) · [MPC original](https://github.com/sd88me/mpc-vst-cratedigger)
+
 ## Installation
 
 **Maschine+ · NativeOS 2.4 · Maschine 3.7.3**
@@ -54,9 +62,11 @@ Play the Lemus SH-101 voice with glide, a resonant filter and a sub oscillator. 
 
 **MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
-### Interactive PANEL · once for all five instruments
+**CRATE DIGGER** needs the included engine folder and internet access. On first search it downloads about 115 MB of pinned runtime packages from PyPI. Allow 600 MB of free space. Follow the [personal files guide](https://github.com/photogeen/maschine-vst-crate-digger#personal-files) for optional queries, channels or a private Discogs token.
 
-For SOHO-101, run the **SOHO-101 ZIP’s Setup.html** once even if you have an earlier panel. This setup supports all five instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+### Interactive PANEL · once for all six instruments
+
+For CRATE DIGGER, run the **CRATE DIGGER ZIP’s Setup.html** once even if you have an earlier panel. This setup supports all six instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
