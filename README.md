@@ -96,9 +96,9 @@ A port of Michi71’s PicoFaceD5. Load the 64 factory patches from Roland or you
 
 [![soniq-TS12 panel](images/soniq-TS12.png)](https://github.com/photogeen/maschine-vst-soniq-ts12)
 
-A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and shape the sound with pressure, patch switches and stereo controls. ECO saves CPU. Switch on the original effects from the FX page.
+A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and shape the sound with pressure, patch switches and stereo controls. ECO uses about a third less CPU than 0.1.3 in eight-note tests. Switch on the original effects from the FX page.
 
-**180 programs · 3 pages · Own OS 3.10 and wave ROMs required** · AGPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soniq-ts12/releases/download/v0.1.3/soniq-TS12-0.1.3-MaschinePlus.zip) · [Original project](https://github.com/rommix0/ensoniq-ts-reborn)
+**180 programs · 3 pages · Own OS 3.10 and wave ROMs required** · AGPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soniq-ts12/releases/download/v0.1.4/soniq-TS12-0.1.4-MaschinePlus.zip) · [Original project](https://github.com/rommix0/ensoniq-ts-reborn)
 
 ## Installation
 
