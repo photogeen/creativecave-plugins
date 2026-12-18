@@ -121,6 +121,35 @@ export async function prepare(root,name,inputs,t){
       const label=files.get(key.replace(/\.[^.]+$/,'.txt'))
       if(label)out[p.replace(/\.[^.]+$/,'.txt')]=await bytes(label)
     }
+  }else if(name==='soniq-TS12'){
+    const dir=base(name)+'roms/'
+    const chips=[
+      ['os/ts12_310h.bin',262144,0x99823433],
+      ['os/ts12_310l.bin',524288,0x7e64a659],
+      ['waves/901401_u41.bin',2097152,0xf98f2085],
+      ['waves/901301_u43.bin',1048576,0xce864565],
+      ['waves/901402_u45.bin',2097152,0x9dfc4dda],
+      ['waves/901302_u46.bin',1048576,0xba5a9a95]
+    ]
+    const dumps=new Map()
+    for(const f of files.values()){
+      if(!chips.some(([,n])=>f.size===n))continue
+      const data=await bytes(f)
+      dumps.set(crc(data),data)
+    }
+    const missing=[]
+    for(const [name,n,sum] of chips){
+      const path=dir+name
+      const saved=await file(root,path)
+      if(saved){
+        check(saved.size===n&&crc(await bytes(saved))===sum,required+name)
+        continue
+      }
+      const data=dumps.get(sum)
+      if(!data||data.length!==n)missing.push(name.split('/')[1])
+      else out[path]=data
+    }
+    check(!missing.length,required+missing.join(', '))
   }else if(name==='D-FIFTY'){
     const r=base(name)+'ROMs/',disk=await existing(root,r)
     const banks=await existing(root,base(name)+'Banks/')

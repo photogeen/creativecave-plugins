@@ -64,8 +64,12 @@ def release(item, html, output):
    IC30 and IC29 files in D-FIFTY.vst3/Contents/Resources/ROMs.
    See Source/README.md for details.
 ''' if name=='D-FIFTY' else ''}
+{'''   soniq-TS12 requires TS-12 OS 3.10 (two files) and four wave ROMs.
+   See Source/README.md for filenames under Contents/Resources/roms.
+   Wait for firmware startup and use one instance initially. High CPU usage.
+''' if name=='soniq-TS12' else ''}
 PANEL / once per card for all instruments
-Update older panels once using this setup for D-FIFTY support.
+Update older panels once using this setup for soniq-TS12 support.
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,
 select the exported Built-in/3.7.3 folder and prepare the setup ZIP.
 With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.
@@ -82,6 +86,9 @@ Panel installer: https://github.com/photogeen/creativecave-plugins
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=5,strict_timestamps=False) as z:
         z.writestr('START HERE.txt',instructions)
         z.writestr('Setup.html',html)
+        if name=='soniq-TS12':
+            for folder in ('os','waves'):
+                z.writestr(f'Native Instruments/VST/soniq-TS12.vst3/Contents/Resources/roms/{folder}/',b'')
         if name=='D-FIFTY':
             for folder in ('ROMs','Banks'):
                 z.writestr(f'Native Instruments/VST/D-FIFTY.vst3/Contents/Resources/{folder}/',b'')

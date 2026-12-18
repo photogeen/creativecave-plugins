@@ -108,5 +108,15 @@
     "license": "GPL-3.0-or-later",
     "url": "https://github.com/photogeen/maschine-vst-d-fifty",
     "src": "https://github.com/Michi71/PicoVintageSynthCollection/tree/main/instruments/PicoFaceD5"
+  },
+  {
+    "name": "soniq-TS12",
+    "version": "0.1.0",
+    "kind": "TS-12 workstation · preview",
+    "desc": "A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and shape the sound with pressure, patch switches and stereo controls. CPU intensive.",
+    "spec": "180 programs · 2 pages · Own OS 3.10 and wave ROMs required",
+    "license": "AGPL-3.0-or-later",
+    "url": "https://github.com/photogeen/maschine-vst-soniq-ts12",
+    "src": "https://github.com/rommix0/ensoniq-ts-reborn"
   }
 ]

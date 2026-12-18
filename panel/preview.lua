@@ -15,6 +15,9 @@ function ResourceHelper.model72Preview(Name, Kind)
             if Part:lower():gsub("[%s%-_]", "") == "dfifty" then
                 return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/DFifty/"..Kind..".png"
             end
+            if Part:lower():gsub("[%s%-_]", "") == "soniqts12" then
+                return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/SoniqTS12/"..Kind..".png"
+            end
             if Part:lower():gsub("[%s%-_]", "") == "mone" then
                 return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/MOne/"..Kind..".png"
             end

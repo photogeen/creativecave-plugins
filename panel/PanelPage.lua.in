@@ -118,6 +118,11 @@ function PanelPage:__init(Controller)
             if n+Inc>=1 and n+Inc<=7 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
             return
         end
+        if PanelPage.getFocusPanel()=="soniqts12" then
+            local n=NI.DATA.ParameterCache.getFocusPage(App)+1
+            if n+Inc>=1 and n+Inc<=2 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
+            return
+        end
         if PanelPage.getFocusPanel()=="mone" then
             local n=NI.DATA.ParameterCache.getFocusPage(App)+1
             if n+Inc>=1 and n+Inc<=5 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
@@ -1268,6 +1273,173 @@ function PanelPage:dfTurn(i,inc)
     self:dfDraw()
 end
 
+local STGroups={2,3}
+local stRows
+local function stRead()
+    if not io or not io.open then return end
+    local f=io.open("/tmp/creativecave-soniqts12-v1.tsv","r")
+    if not f then return end
+    local rows={}
+    for line in f:lines() do
+        local row={}
+        for value in line:gmatch("[^\t]+") do row[#row+1]=value end
+        if #rows>=8192 or #row<2 or #row>101 then f:close() return end
+        rows[#rows+1]=row
+    end
+    f:close()
+    if rows[1] then return rows end
+end
+local function stRefresh(self)
+    local ok,rows=pcall(stRead)
+    stRows=ok and rows or nil
+    self.STBanks={}
+    self.STPrograms={}
+    self.STLast=nil
+end
+local function stBank(params)
+    local p=params[1]
+    local text=p and NI.GUI.ParameterWidgetHelper.getValueString(p,false) or ""
+    local id,total,name,size=text:match("^(%d+)/(%d+) (.+) %((%d+)%)$")
+    total=tonumber(total) or (stRows and #stRows) or 1
+    local bank=number(p,total-1)
+    if tonumber(id)~=bank+1 then name=nil size=nil end
+    local row=stRows and stRows[bank+1]
+    if stRows and (#stRows~=total or (name and (row[1]~=name or #row-1~=tonumber(size)))) then
+        stRows=nil
+        row=nil
+    end
+    return bank,total,name or (row and row[1]),tonumber(size) or (row and #row-1) or 100
+end
+local function stBankLabel(self,b,total)
+    if b<0 or b>=total then return "" end
+    local row=stRows and stRows[b+1]
+    return (row and row[1]) or (self.STBanks and self.STBanks[b]) or ("Bank "..(b+1))
+end
+local function stLabel(self,b,total,slot)
+    local row=stRows and stRows[b+1]
+    return (row and row[slot+2]) or (self.STPrograms and self.STPrograms[b.."/"..slot]) or string.format("Program %02d",slot+1)
+end
+local function stShort(text)
+    if #text<=13 then return text end
+    local count=0
+    for i=1,#text do
+        local c=string.byte(text,i)
+        if c<128 or c>=192 then count=count+1 end
+        if count>13 then return text:sub(1,i-1).."." end
+    end
+    return text
+end
+local function stIndex(params,i)
+    local b,total,name,size=stBank(params)
+    if i==1 then return b,total end
+    return number(params[2],size-1),size
+end
+function PanelPage:stHide()
+    self.STCap=nil
+    self.STHeld=nil
+    self.STLast=nil
+    self.STDelta=0
+    if self.STWidgets then for _,w in pairs(self.STWidgets) do w:setVisible(false) end end
+end
+function PanelPage:stDraw()
+    if not self.STCap then return end
+    if self.Panel~="soniqts12p1" or (not self.STHeld and self.Ticks>=self.STUntil) then self:stHide() return end
+    local params=self.ParameterHandler.Parameters
+    if not params[1] or not params[2] then return end
+    local bank,total,name,size=stBank(params)
+    self.STBanks=self.STBanks or {}
+    self.STBanks[bank]=name
+    local idx,count=stIndex(params,self.STCap)
+    local key=self.STCap.."/"..bank.."/"..idx.."/"..count
+    if key==self.STLast then return end
+    self.STLast=key
+    if not self.STWidgets then
+        self.STWidgets={}
+        local function label(id,style,x,y)
+            local w=NI.GUI.insertLabel(self.Screen.ScreenLeft,"STPicker"..id)
+            w:style("",style)
+            w:setNoAlign(true)
+            w:setPos(x,HEAD_HEIGHT+y)
+            self.STWidgets[id]=w
+        end
+        label("BG","STPicker",0,0)
+        label("Title","STTitle",131,6)
+        for j=1,7 do label(j,j==4 and "STCurrent" or "STRow",19,45+(j-1)*26) end
+    end
+    local w=self.STWidgets
+    local title=self.STCap==1 and "BANK" or stBankLabel(self,bank,total)
+    w.Title:setText(title.."    /    "..(idx+1).." OF "..count)
+    for j=1,7 do
+        local n=idx+j-4
+        local label=""
+        if n>=0 and n<count then
+            local item=self.STCap==1 and stBankLabel(self,n,total) or stLabel(self,bank,total,n)
+            label=string.format("%02d   %s",(self.STCap==1 and n+1 or n),item)
+        end
+        w[j]:setText(label)
+    end
+    for _,widget in pairs(w) do widget:setVisible(true) end
+end
+function PanelPage:stOpen(i,down)
+    if down or not self.STCap then stRefresh(self) end
+    if self.STTarget and self.STTarget.i~=i then self.STTarget=nil end
+    if i~=self.STCap then self.STDelta=0 self.STHeld=nil end
+    self.STCap=i
+    self.STHeld=down or self.STHeld
+    self.STUntil=self.Ticks+35
+    self:stDraw()
+end
+function PanelPage:stFollow()
+    local f=self.STTarget
+    if not f then return end
+    if self.Panel~="soniqts12p1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.STTarget=nil return end
+    local params=self.ParameterHandler.Parameters
+    local p=params[f.i]
+    if not p or not params[1] then self.STTarget=nil return end
+    local pos,count=stIndex(params,f.i)
+    if count~=f.count or f.tries>=32 or pos==f.target then self.STTarget=nil return end
+    local dir=pos<f.target and 1 or -1
+    -- Fine wheel deltas can round to zero for a stepped VST parameter.
+    -- Watch the raw value: short banks span several VST steps per slot.
+    local raw=MaschineHelper.getModulatedValueNormalized(p) or 0
+    f.stalled=raw==f.raw and f.stalled+1 or 0
+    f.raw=raw
+    f.tries=f.tries+1
+    if f.stalled>=3 or f.coarse then
+        f.coarse=true
+        move(p,dir,false,true)
+    else
+        local ticks=1
+        if f.i==2 and f.last==pos and f.previous and raw~=f.previous then
+            local distance=math.abs(raw-f.target/(count-1))
+            ticks=math.min(8,math.max(1,math.floor(distance*f.ticks/math.abs(raw-f.previous))))
+        elseif f.stalled>0 then ticks=f.stalled+1 end
+        f.last=pos
+        f.previous=raw
+        f.ticks=ticks
+        move(p,dir*ticks,true,true)
+    end
+end
+function PanelPage:stTurn(i,inc)
+    self:stOpen(i,false)
+    local step=(i==1 and .04 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
+    if self.STDelta*inc<0 then self.STDelta=0 end
+    self.STDelta=self.STDelta+inc
+    if math.abs(self.STDelta)+1e-7<step then return end
+    local dir=self.STDelta>0 and 1 or -1
+    self.STDelta=dir*math.max(0,math.abs(self.STDelta)-math.floor((math.abs(self.STDelta)+1e-7)/step)*step)
+    local params=self.ParameterHandler.Parameters
+    if not params[1] or not params[i] then return end
+    local pos,count=stIndex(params,i)
+    if self.STTarget and self.STTarget.i==i and self.STTarget.count==count then pos=self.STTarget.target end
+    local target=math.max(0,math.min(count-1,pos+dir))
+    -- Clear the previous bank's fractional wheel position before switching.
+    if i==1 and target~=pos and params[2] then move(params[2],-128,false,true) end
+    self.STTarget={target=target,i=i,count=count,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    self:stFollow()
+    self:stDraw()
+end
+
 local MOGroups={2,3,4,5,6}
 local moRows
 local function moRead()
@@ -1623,6 +1795,11 @@ function PanelPage:onCapTouched(i,down)
         elseif self.DFCap==i then self.DFHeld=nil self.DFUntil=self.Ticks+20 end
         return
     end
+    if self.Panel=="soniqts12p1" and (i==1 or i==2) then
+        if down then self:stOpen(i,true)
+        elseif self.STCap==i then self.STHeld=nil self.STUntil=self.Ticks+20 end
+        return
+    end
     if self.Panel=="monep1" and (i==1 or i==2) then
         if down then self:moOpen(i,true)
         elseif self.MOCap==i then self.MOHeld=nil self.MOUntil=self.Ticks+20 end
@@ -1662,6 +1839,7 @@ function PanelPage:onScreenEncoder(i,inc)
     if self.Panel=="dexedp1" and (i==1 or i==2) then self:dxTurn(i,inc) return end
     if self.Panel=="oxzygenp1" and (i==1 or i==2) then self:oxTurn(i,inc) return end
     if self.Panel=="dfiftyp1" and (i==1 or i==2) then self:dfTurn(i,inc) return end
+    if self.Panel=="soniqts12p1" and (i==1 or i==2) then self:stTurn(i,inc) return end
     if self.Panel=="monep1" and (i==1 or i==2) then self:moTurn(i,inc) return end
     if self.Panel=="nodalred2xp1" and (i==1 or i==2) then self:nrTurn(i,inc) return end
     if self.Panel=="jupe6p1" and i==1 then self:juTurn(i,inc) return end
@@ -1731,6 +1909,12 @@ function PanelPage:setPanel(Key)
         Key="dfiftyp"..pg
         if pg==1 and Key~=self.Panel then dfRefresh(self) end
     end
+    if Key=="soniqts12" then
+        local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
+        if pg>2 then focus(1) pg=1 end
+        Key="soniqts12p"..pg
+        if pg==1 and Key~=self.Panel then stRefresh(self) end
+    end
     if Key=="mone" then
         local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
         if pg>5 then focus(1) pg=1 end
@@ -1777,17 +1961,17 @@ function PanelPage:setPanel(Key)
 
     self:jvClose()
     self:jnHide()
-    self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
+    self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:stHide() self.STTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
     self.Panel = Key
-    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or Key=="jupe6p1" or Key=="dexedp1" or Key=="oxzygenp1" or Key=="dfiftyp1" or Key=="monep1" or Key=="nodalred2xp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
+    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or Key=="jupe6p1" or Key=="dexedp1" or Key=="oxzygenp1" or Key=="dfiftyp1" or Key=="soniqts12p1" or Key=="monep1" or Key=="nodalred2xp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
-    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or (string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp"))
+    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or (string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp"))
     local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
     for Index = 1, 8 do
         local X = COLUMN_WIDTH * ((Index - 1) % 4) + COLUMN_WIDTH / 2
         self.Values[Index]:setPos(X - Width / 2, HEAD_HEIGHT + (JN and 206 or JV and 88 or VALUE_Y))
-        if (string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) then self.Values[Index]:setPos(X-50,HEAD_HEIGHT+202) end
-        self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + ((string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) and 73 or JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
+        if (string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) then self.Values[Index]:setPos(X-50,HEAD_HEIGHT+202) end
+        self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + ((string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) and 73 or JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
     end
     self:updateScreenButtons(true)
     self.Frames = {}
@@ -1826,7 +2010,7 @@ function PanelPage:onShow(Show)
     else
 
         self:jnHide()
-        self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
+        self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:stHide() self.STTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
         self.JVFollow=nil
         self:jvClose()
         NHLController:setEncoderMode(NI.HW.ENC_MODE_NONE)
@@ -1886,6 +2070,11 @@ function PanelPage:updateScreenButtons(ForceUpdate)
         Page=DFGroups[DF]
         Names={"BACK","PLAY","CTRL","U1","U2","L1","L2","TONE"}
     end
+    local ST=tonumber(string.match(self.Panel or "","^soniqts12p(%d+)$"))
+    if ST then
+        Page=STGroups[ST]
+        Names={"BACK","PLAY","SHAPE","","","","",""}
+    end
     local MO=tonumber(string.match(self.Panel or "","^monep(%d+)$"))
     if MO then
         Page=MOGroups[MO]
@@ -1903,7 +2092,7 @@ function PanelPage:updateScreenButtons(ForceUpdate)
     end
     for I = 2, 8 do
         local Button = self.Screen.ScreenButton[I]
-        Button:style(Page and (not DX and not OX and not DF and not MO and not NR and not JU and not SH and not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
+        Button:style(Page and (not DX and not OX and not DF and not ST and not MO and not NR and not JU and not SH and not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
         Button:setVisible(Page ~= nil)
         Button:setEnabled(Page ~= nil and not (SH and I==8))
         Button:setSelected(Page == I)
@@ -1943,6 +2132,10 @@ function PanelPage:updateParameters(ForceUpdate)
         for i=3,8 do caps[i]=Params[i] end
     end
     if PanelPage.getFocusPanel()=="dfifty" and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+        caps={}
+        for i=3,8 do caps[i]=Params[i] end
+    end
+    if PanelPage.getFocusPanel()=="soniqts12" and NI.DATA.ParameterCache.getFocusPage(App)==0 then
         caps={}
         for i=3,8 do caps[i]=Params[i] end
     end
@@ -2039,6 +2232,23 @@ function PanelPage:updateKnobs()
                 Text=dfShort(dfLabel(self,bank,total,slot))
             end
         end
+        if self.Panel=="soniqts12p1" and Index<=2 and Param and self.ParameterHandler.Parameters[1] then
+            local params=self.ParameterHandler.Parameters
+            local bank,total,name,size=stBank(params)
+            self.STBanks=self.STBanks or {}
+            self.STBanks[bank]=name
+            if Index==1 then
+                Text=stBankLabel(self,bank,total)
+            else
+                local slot=number(Param,size-1)
+                local n,label=Text:match("^(%d+) (.+)$")
+                if tonumber(n)==slot then
+                    self.STPrograms=self.STPrograms or {}
+                    self.STPrograms[bank.."/"..slot]=label
+                end
+                Text=stShort(stLabel(self,bank,total,slot))
+            end
+        end
         if self.Panel=="monep1" and Index<=2 and Param and self.ParameterHandler.Parameters[1] then
             local params=self.ParameterHandler.Parameters
             local bank,total,name,size=moBank(params)
@@ -2125,6 +2335,7 @@ function PanelPage:onControllerTimer()
         if Key=="dexed" then self:dxFollow() self:dxDraw() else self.DXTarget=nil end
         if Key=="oxzygen" then self:oxFollow() self:oxDraw() else self.OXTarget=nil end
         if Key=="dfifty" then self:dfFollow() self:dfDraw() else self.DFTarget=nil end
+        if Key=="soniqts12" then self:stFollow() self:stDraw() else self.STTarget=nil end
         if Key=="mone" then self:moFollow() self:moDraw() else self.MOTarget=nil end
         if Key=="nodalred2x" then self:nrFollow() self:nrDraw() else self.NRTarget=nil end
         if Key=="jupe6" then self:juFollow() self:juDraw() else self.JUTarget=nil end
@@ -2186,6 +2397,17 @@ function PanelPage:onScreenButton(Index, Pressed)
             if DFGroups[now]==Index and DFGroups[now+1]==Index then goal=now+1 end
             focus(goal)
             self:setPanel("dfifty")
+        end
+        return
+    end
+    if Index>=2 and Index<=3 and PanelPage.getFocusPanel()=="soniqts12" then
+        if Pressed then
+            local pages={1,1,2}
+            local goal=pages[Index]
+            local now=NI.DATA.ParameterCache.getFocusPage(App)+1
+            if STGroups[now]==Index and STGroups[now+1]==Index then goal=now+1 end
+            focus(goal)
+            self:setPanel("soniqts12")
         end
         return
     end

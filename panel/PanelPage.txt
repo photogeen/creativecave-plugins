@@ -14,6 +14,7 @@ Bar#PanelTable
     panel-dexed: url("Maschine/HW/MH1071/Dexed/dexedp1-left.png");
     panel-oxzygen: url("Maschine/HW/MH1071/OxZygen/oxzygenp1-left.png");
     panel-dfifty: url("Maschine/HW/MH1071/DFifty/dfiftyp1-left.png");
+    panel-soniqts12: url("Maschine/HW/MH1071/SoniqTS12/soniqts12p1-left.png");
     panel-mone: url("Maschine/HW/MH1071/MOne/monep1-left.png");
     panel-nodalred2x: url("Maschine/HW/MH1071/NodalRed2x/nodalred2xp1-left.png");
     panel-jupe6: url("Maschine/HW/MH1071/Jupe6/jupe6p1-left.png");
@@ -1776,3 +1777,29 @@ Label#PanelKnob5[panel=dfiftyp7] { width: 110; height: 124; image: url("Maschine
 Label#PanelKnob6[panel=dfiftyp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/DFifty/dial.png"); animations: 64; }
 Label#PanelKnob7[panel=dfiftyp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/DFifty/dial.png"); animations: 64; }
 Label#PanelKnob8[panel=dfiftyp7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/DFifty/dial.png"); animations: 64; }
+Label.STPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/SoniqTS12/picker.png"); }
+Label.STTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(245,245,238); horizontal-alignment: center; vertical-alignment: center; }
+Label.STRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(120,255,223); horizontal-alignment: center; vertical-alignment: center; }
+Label.STCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(6,40,39); horizontal-alignment: center; vertical-alignment: center; }
+Label.PanelValue[panel=soniqts12p1] { foreground-color: rgb(120,255,223); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=soniqts12p1] { image: url("Maschine/HW/MH1071/SoniqTS12/soniqts12p1-left.png"); }
+Label#PanelBackgroundRight[panel=soniqts12p1] { image: url("Maschine/HW/MH1071/SoniqTS12/soniqts12p1-right.png"); }
+Label#PanelKnob1[panel=soniqts12p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=soniqts12p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=soniqts12p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=soniqts12p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/toggle.png"); animations: 64; }
+Label#PanelKnob5[panel=soniqts12p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=soniqts12p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=soniqts12p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=soniqts12p1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/toggle.png"); animations: 64; }
+Label.PanelValue[panel=soniqts12p2] { foreground-color: rgb(120,255,223); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=soniqts12p2] { image: url("Maschine/HW/MH1071/SoniqTS12/soniqts12p2-left.png"); }
+Label#PanelBackgroundRight[panel=soniqts12p2] { image: url("Maschine/HW/MH1071/SoniqTS12/soniqts12p2-right.png"); }
+Label#PanelKnob1[panel=soniqts12p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=soniqts12p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=soniqts12p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/toggle.png"); animations: 64; }
+Label#PanelKnob4[panel=soniqts12p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/toggle.png"); animations: 64; }
+Label#PanelKnob5[panel=soniqts12p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=soniqts12p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=soniqts12p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=soniqts12p2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/SoniqTS12/dial.png"); animations: 64; }

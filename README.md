@@ -1,6 +1,6 @@
 # CreativeCave Plugins
 
-CreativeCave ports instruments by [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
+CreativeCave ports instruments by [rommix0](https://github.com/rommix0), [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
 
 [Install with Chrome](https://photogeen.github.io/creativecave-plugins/installer/) · [Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)
 
@@ -92,6 +92,14 @@ A port of Michi71’s PicoFaceD5. Load the 64 factory patches from Roland or you
 
 **Own IC30 + IC29 PCM dumps and D-50 bank required** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-d-fifty/releases/download/v0.1.1/D-FIFTY-0.1.1-MaschinePlus.zip) · [Original project](https://github.com/Michi71/PicoVintageSynthCollection/tree/main/instruments/PicoFaceD5)
 
+## [soniq-TS12](https://github.com/photogeen/maschine-vst-soniq-ts12)
+
+[![soniq-TS12 panel](images/soniq-TS12.png)](https://github.com/photogeen/maschine-vst-soniq-ts12)
+
+A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and shape the sound with pressure, patch switches and stereo controls. CPU intensive.
+
+**180 programs · 2 pages · Own OS 3.10 and wave ROMs required** · AGPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soniq-ts12/releases/download/v0.1.0/soniq-TS12-0.1.0-MaschinePlus.zip) · [Original project](https://github.com/rommix0/ensoniq-ts-reborn)
+
 ## Installation
 
 **Maschine+ · NativeOS 2.4 · Maschine 3.7.3**
@@ -102,7 +110,7 @@ A port of Michi71’s PicoFaceD5. Load the 64 factory patches from Roland or you
 
 1. Save your project and back up your SD card. For interactive panels, choose **Settings → System → Advanced → Custom Resources → EXPORT** once on Maschine+. Skip this step if you only want the standard controls.
 2. Connect the SD card to the computer. Choose **Native Instruments** on the card and allow Chrome to edit this folder. Select instruments. **All without ROMs** selects all instruments that work without extra files.
-3. For MINI-JV, NODALRED2X, M-ONE or D-FIFTY, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
+3. For MINI-JV, NODALRED2X, M-ONE, D-FIFTY or soniq-TS12, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
 
 The installer compares installed binaries with the available builds. Select a different version to install the listed release. Selecting an installed instrument checks and repairs its files. **Uninstall** removes matching files for the current version and keeps shared controls, ROMs and additional presets. Files being replaced or removed are backed up in `Native Instruments/CreativeCave Backups`. Keep backups private. If necessary, unzip the backup and merge its Native Instruments folder onto the card. Check other custom overlays before updating PANEL.
@@ -114,6 +122,8 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 1. Download the **MaschinePlus.zip** asset from Releases and unzip it on your computer. Save your project and back up your SD card.
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
+
+**soniq-TS12** requires two TS-12 OS 3.10 ROMs and the four wave ROMs. Chrome recognizes the six files by checksum. Allow several seconds for startup and try one instance first due to high CPU use. [ROM list and controls](https://github.com/photogeen/maschine-vst-soniq-ts12#installation)
 
 **D-FIFTY** requires your IC30 and IC29 PCM dumps and a D-50 bank. Download the [64 factory patches from Roland](https://www.roland.com/us/support/by_product/all/general_apps_tools/24899a73-2733-4079-b91b-6f1015249f8b/). Add the ZIP directly in Chrome or extract D50_ORIG.MID for manual installation. [D-FIFTY file guide](https://github.com/photogeen/maschine-vst-d-fifty#personal-sound-library)
 
@@ -129,7 +139,7 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 
 ### Interactive PANEL · once for all instruments
 
-Run **Setup.html from the D-FIFTY ZIP** once even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Run **Setup.html from the soniq-TS12 ZIP** once even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
@@ -147,7 +157,7 @@ Setup uses your local copy of five NI host files to add the PANEL button and bro
 
 ### Credits and reuse
 
-Thank you to [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
+Thank you to [rommix0](https://github.com/rommix0), [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
 
 ### Adding instruments
 
