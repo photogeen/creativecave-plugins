@@ -4,17 +4,18 @@
 <meta name="description" content="Browse Model-72, MINI-JV, JN-106, OB-Xd, SOHO-101, JUPE-6, NODALRED2X, DEXED, OxZygen and M-ONE, ten independent VST3 instruments with interactive panels for standalone Maschine+.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101114;color:#f6f5ee;font:16px/1.53 system-ui,sans-serif;--mint:#a9edc9;--gray:#bdc1c6}
-main{width:min(1120px,93%);margin:auto}nav,footer,footer div,.intro{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+main{width:min(1000px,93%);margin:auto}nav,footer,footer div,.intro{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 nav{padding:24px 0;border-bottom:1px solid #393b3e;font-weight:650}nav strong{font-size:21px;letter-spacing:-.7px}svg{vertical-align:middle;margin-right:10px;color:var(--mint)}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 h1,h2,p{margin:0}h1{font-size:clamp(38px,6.1vw,76px);letter-spacing:-.065em;line-height:1.04}h2{font-size:clamp(34px,4vw,47px);letter-spacing:-.05em;line-height:1.2;margin:7px 0 11px}
 .intro{padding:54px 0 36px;align-items:end}.intro p a{color:var(--mint)}.intro p{max-width:62ch;margin-top:14px;color:var(--gray)}.guide,.zip{border-radius:8px;font-size:14px;padding:11px 16px;background:var(--mint);color:#11251e;font-weight:700}
-article{display:grid;grid-template-columns:32% 1fr;gap:24px 32px;padding:28px;background:#1a1c20;border:1px solid #35373b;border-radius:16px;margin-bottom:22px;align-items:center}
+article{display:grid;grid-template-columns:minmax(0,1fr) min(56%,480px);gap:24px 32px;padding:28px;background:#1a1c20;border:1px solid #35373b;border-radius:16px;margin-bottom:22px;align-items:center}
 article:nth-of-type(2){--mint:#dbea82}article:nth-of-type(3){--mint:#9ec9ff}
 small,b{font:600 13px/1.5 ui-monospace,monospace;color:var(--mint)}small{text-transform:uppercase;letter-spacing:.04em}
-.info p{color:#d1d2d3;margin-bottom:14px;max-width:44ch}.screen{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}.screen .instrument{background:#282828;object-fit:contain}img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 6px 16px #0005}
+.info p{color:#d1d2d3;margin-bottom:14px;max-width:44ch}.screen{display:grid;width:100%;max-width:480px;justify-self:center;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}.screen .instrument{background:#282828;object-fit:contain}img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 6px 16px #0005}
 footer{grid-column:1/-1;border-top:1px solid #34383b;padding-top:18px;font-size:14px}footer span,.note{color:var(--gray)}footer div{gap:20px}.note{font-size:14px;padding:8px 0 52px}.note a,nav a{color:var(--mint)}
-@media(max-width:850px){article{grid-template-columns:1fr;padding:20px;gap:16px}.info p{max-width:none}.intro{padding:32px 0 26px}footer div{gap:14px;flex-wrap:wrap}.zip{padding:10px}nav{font-size:14px}}
+@media(min-resolution:3dppx){.screen{max-width:320px}}
+@media(max-width:850px){article{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}.info p{max-width:none}.intro{padding:32px 0 26px}footer div{gap:14px;flex-wrap:wrap}.zip{padding:10px}nav{font-size:14px}}
 </style></head>
 <body><main><nav><strong><svg width="35" height="30" viewBox="0 0 35 30" aria-hidden="true"><path d="M2 25V15A15 13 0 0 1 32 15V25H25V15A8 7 0 0 0 9 15V25ZM15 25V15A2 2 0 0 1 19 15V25Z" fill="currentColor"/></svg>CreativeCave</strong><a href="https://github.com/photogeen/creativecave-plugins">GitHub ↗</a></nav>
 <div class="intro"><div><h1>Plugins for Maschine+</h1><p>Ports of MPC instruments for the two displays and eight encoders of standalone Maschine+.<br>Linux VST3 · NativeOS 2.4 · Maschine 3.7.3</p></div><a class="guide" href="https://github.com/photogeen/creativecave-plugins#installation">SD card setup ↗</a></div>

@@ -4,78 +4,79 @@
 <meta name="description" content="Browse Model-72, MINI-JV, JN-106, OB-Xd, SOHO-101, JUPE-6, NODALRED2X, DEXED, OxZygen and M-ONE, ten independent VST3 instruments with interactive panels for standalone Maschine+.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101114;color:#f6f5ee;font:16px/1.53 system-ui,sans-serif;--mint:#a9edc9;--gray:#bdc1c6}
-main{width:min(1120px,93%);margin:auto}nav,footer,footer div,.intro{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+main{width:min(1000px,93%);margin:auto}nav,footer,footer div,.intro{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
 nav{padding:24px 0;border-bottom:1px solid #393b3e;font-weight:650}nav strong{font-size:21px;letter-spacing:-.7px}svg{vertical-align:middle;margin-right:10px;color:var(--mint)}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
 h1,h2,p{margin:0}h1{font-size:clamp(38px,6.1vw,76px);letter-spacing:-.065em;line-height:1.04}h2{font-size:clamp(34px,4vw,47px);letter-spacing:-.05em;line-height:1.2;margin:7px 0 11px}
 .intro{padding:54px 0 36px;align-items:end}.intro p a{color:var(--mint)}.intro p{max-width:62ch;margin-top:14px;color:var(--gray)}.guide,.zip{border-radius:8px;font-size:14px;padding:11px 16px;background:var(--mint);color:#11251e;font-weight:700}
-article{display:grid;grid-template-columns:32% 1fr;gap:24px 32px;padding:28px;background:#1a1c20;border:1px solid #35373b;border-radius:16px;margin-bottom:22px;align-items:center}
+article{display:grid;grid-template-columns:minmax(0,1fr) min(56%,480px);gap:24px 32px;padding:28px;background:#1a1c20;border:1px solid #35373b;border-radius:16px;margin-bottom:22px;align-items:center}
 article:nth-of-type(2){--mint:#dbea82}article:nth-of-type(3){--mint:#9ec9ff}
 small,b{font:600 13px/1.5 ui-monospace,monospace;color:var(--mint)}small{text-transform:uppercase;letter-spacing:.04em}
-.info p{color:#d1d2d3;margin-bottom:14px;max-width:44ch}.screen{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}.screen .instrument{background:#282828;object-fit:contain}img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 6px 16px #0005}
+.info p{color:#d1d2d3;margin-bottom:14px;max-width:44ch}.screen{display:grid;width:100%;max-width:480px;justify-self:center;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}.screen .instrument{background:#282828;object-fit:contain}img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 6px 16px #0005}
 footer{grid-column:1/-1;border-top:1px solid #34383b;padding-top:18px;font-size:14px}footer span,.note{color:var(--gray)}footer div{gap:20px}.note{font-size:14px;padding:8px 0 52px}.note a,nav a{color:var(--mint)}
-@media(max-width:850px){article{grid-template-columns:1fr;padding:20px;gap:16px}.info p{max-width:none}.intro{padding:32px 0 26px}footer div{gap:14px;flex-wrap:wrap}.zip{padding:10px}nav{font-size:14px}}
+@media(min-resolution:3dppx){.screen{max-width:320px}}
+@media(max-width:850px){article{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px}.info p{max-width:none}.intro{padding:32px 0 26px}footer div{gap:14px;flex-wrap:wrap}.zip{padding:10px}nav{font-size:14px}}
 </style></head>
 <body><main><nav><strong><svg width="35" height="30" viewBox="0 0 35 30" aria-hidden="true"><path d="M2 25V15A15 13 0 0 1 32 15V25H25V15A8 7 0 0 0 9 15V25ZM15 25V15A2 2 0 0 1 19 15V25Z" fill="currentColor"/></svg>CreativeCave</strong><a href="https://github.com/photogeen/creativecave-plugins">GitHub ↗</a></nav>
 <div class="intro"><div><h1>Plugins for Maschine+</h1><p>Ports of MPC instruments for the two displays and eight encoders of standalone Maschine+.<br>Linux VST3 · NativeOS 2.4 · Maschine 3.7.3</p></div><a class="guide" href="https://github.com/photogeen/creativecave-plugins#installation">SD card setup ↗</a></div>
 <article><div class="info"><small>01 / Circuit-modelled synth</small><h2><a href="https://github.com/photogeen/maschine-vst-model-72">Model-72</a></h2>
 <p>Play Idle Foundry’s CA-72 engine across eight panel pages. Sweep the ladder filter from MAIN, patch the output back into the mixer or spread a unison lead across the stereo field.</p><b>19 presets · 8 pages</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-model-72">
-<img class="instrument" width="480" height="172" src="images/instruments/Model-72.png" alt="Model-72 instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/Model-72.png" srcset="images/instruments/Model-72.png 1x, images/instruments/Model-72@2x.png 2x" alt="Model-72 instrument">
 <img width="960" height="237" src="images/Model-72.png" alt="Model-72 dual-display panel"></a>
 <footer><span>v0.1.1 · GPL-3.0-or-later</span><div><a href="https://github.com/sd88me/mpc-vst-model72">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-model-72">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-model-72/releases/download/v0.1.1/Model-72-0.1.1-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <article><div class="info"><small>02 / JV-880 emulator</small><h2><a href="https://github.com/photogeen/maschine-vst-mini-jv">MINI-JV</a></h2>
 <p>Touch an encoder to scroll through JV-880 patches. Isolate a tone, choose a PCM wave and edit its envelopes, velocity range and effects sends across both displays.</p><b>4 tones · Own ROMs required</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-mini-jv">
-<img class="instrument" width="480" height="172" src="images/instruments/MINI-JV.png" alt="MINI-JV instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/MINI-JV.png" srcset="images/instruments/MINI-JV.png 1x, images/instruments/MINI-JV@2x.png 2x" alt="MINI-JV instrument">
 <img width="960" height="237" src="images/MINI-JV.png" alt="MINI-JV dual-display panel"></a>
 <footer><span>v0.3.2 · Original MAME licence • non-commercial only</span><div><a href="https://github.com/sd88me/mpc-vst-jv880">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-mini-jv">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-mini-jv/releases/download/v0.3.2/MINI-JV-0.3.2-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <article><div class="info"><small>03 / Six-voice polysynth</small><h2><a href="https://github.com/photogeen/maschine-vst-jn-106">JN-106</a></h2>
 <p>Browse 128 Juno-60 and 128 Juno-106 sounds, shape the filter and switch between the two chorus modes. The arpeggiator has its own page for range, timing and transpose.</p><b>256 presets · 7 pages</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-jn-106">
-<img class="instrument" width="480" height="172" src="images/instruments/JN-106.png" alt="JN-106 instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/JN-106.png" srcset="images/instruments/JN-106.png 1x, images/instruments/JN-106@2x.png 2x" alt="JN-106 instrument">
 <img width="960" height="237" src="images/JN-106.png" alt="JN-106 dual-display panel"></a>
 <footer><span>v0.1.0 · GPL-3.0-only</span><div><a href="https://github.com/sd88me/mpc-vst-jn106">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-jn-106">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-jn-106/releases/download/v0.1.0/JN-106-0.1.0-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <article><div class="info"><small>04 / Eight-voice polysynth</small><h2><a href="https://github.com/photogeen/maschine-vst-ob-xd">OB-Xd</a></h2>
 <p>Start with 128 factory sounds. Blend two oscillators, shape the multimode filter and spread up to eight voices across the stereo field with individual pan controls.</p><b>128 presets · 10 pages</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-ob-xd">
-<img class="instrument" width="480" height="172" src="images/instruments/OB-Xd.png" alt="OB-Xd instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/OB-Xd.png" srcset="images/instruments/OB-Xd.png 1x, images/instruments/OB-Xd@2x.png 2x" alt="OB-Xd instrument">
 <img width="960" height="237" src="images/OB-Xd.png" alt="OB-Xd dual-display panel"></a>
 <footer><span>v0.1.0 · GPL-3.0-only</span><div><a href="https://github.com/saustin2010/mpc-vst-obxd">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-ob-xd">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-ob-xd/releases/download/v0.1.0/OB-Xd-0.1.0-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <article><div class="info"><small>05 / Monophonic circuit model</small><h2><a href="https://github.com/photogeen/maschine-vst-soho-101">SOHO-101</a></h2>
 <p>Play the Lemus SH-101 voice with glide, a resonant filter and a sub oscillator. Switch from Pure to Bent for overdrive, filter FM and tempo-synced modulation. No ROM required.</p><b>55 presets + Init · 6 pages · ECO by default</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-soho-101">
-<img class="instrument" width="480" height="172" src="images/instruments/SOHO-101.png" alt="SOHO-101 instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/SOHO-101.png" srcset="images/instruments/SOHO-101.png 1x, images/instruments/SOHO-101@2x.png 2x" alt="SOHO-101 instrument">
 <img width="960" height="237" src="images/SOHO-101.png" alt="SOHO-101 dual-display panel"></a>
 <footer><span>v0.1.2 · AGPL-3.0-only</span><div><a href="https://github.com/sd88me/mpc-vst-mono101">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-soho-101">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-soho-101/releases/download/v0.1.2/SOHO-101-0.1.2-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <article><div class="info"><small>06 / Six-voice analog model</small><h2><a href="https://github.com/photogeen/maschine-vst-jupe-6">JUPE-6</a></h2>
 <p>Stack oscillators, switch the multimode filter and play a synced arpeggio. Browse 40 factory sounds in ten categories. AUTO runs in ECO on Maschine+.</p><b>40 presets + Init · 9 pages</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-jupe-6">
-<img class="instrument" width="480" height="172" src="images/instruments/JUPE-6.png" alt="JUPE-6 instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/JUPE-6.png" srcset="images/instruments/JUPE-6.png 1x, images/instruments/JUPE-6@2x.png 2x" alt="JUPE-6 instrument">
 <img width="960" height="237" src="images/JUPE-6.png" alt="JUPE-6 dual-display panel"></a>
 <footer><span>v0.1.0 · AGPL-3.0-only</span><div><a href="https://github.com/sd88me/mpc-vst-jupe6">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-jupe-6">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-jupe-6/releases/download/v0.1.0/JUPE-6-0.1.0-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <article><div class="info"><small>07 / Firmware emulation · preview</small><h2><a href="https://github.com/photogeen/maschine-vst-nodalred2x">NODALRED2X</a></h2>
 <p>Explore two oscillators, FM, ring modulation and 25 morph amounts. Requires your own Nord Lead 2X ROM. Reduced-rate playback changes modulation speed and filter response.</p><b>Automatic bank and preset names · 10 pages · MIDI/SysEx import</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-nodalred2x">
-<img class="instrument" width="480" height="172" src="images/instruments/NODALRED2X.png" alt="NODALRED2X instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/NODALRED2X.png" srcset="images/instruments/NODALRED2X.png 1x, images/instruments/NODALRED2X@2x.png 2x" alt="NODALRED2X instrument">
 <img width="960" height="237" src="images/NODALRED2X.png" alt="NODALRED2X dual-display panel"></a>
 <footer><span>v0.1.5 · GPL-3.0</span><div><a href="https://github.com/sd88me/mpc-vst-nodalred2x">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-nodalred2x">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-nodalred2x/releases/download/v0.1.5/NODALRED2X-0.1.5-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <article><div class="info"><small>08 / Six-operator FM · preview</small><h2><a href="https://github.com/photogeen/maschine-vst-dexed">DEXED</a></h2>
 <p>Browse 33 cartridges by name, switch between 32 FM algorithms and shape each operator with four-stage envelopes. Import your own DX7 SysEx banks.</p><b>1,056 programs · 16 pages · No ROM required</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-dexed">
-<img class="instrument" width="480" height="172" src="images/instruments/DEXED.png" alt="DEXED instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/DEXED.png" srcset="images/instruments/DEXED.png 1x, images/instruments/DEXED@2x.png 2x" alt="DEXED instrument">
 <img width="960" height="237" src="images/DEXED.png" alt="DEXED dual-display panel"></a>
 <footer><span>v0.1.1 · GPL-3.0</span><div><a href="https://github.com/sd88me/mpc-vst-dx7">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-dexed">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-dexed/releases/download/v0.1.1/DEXED-0.1.1-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <article><div class="info"><small>09 / Layered sample synth · preview</small><h2><a href="https://github.com/photogeen/maschine-vst-oxzygen">OxZygen</a></h2>
 <p>Blend choir vowels with winds, strings or synthesized textures. Add motion with pad pressure and the tempo-synced sequencer.</p><b>400 presets · 15 banks · 11 pages · Samples included</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-oxzygen">
-<img class="instrument" width="480" height="172" src="images/instruments/OxZygen.png" alt="OxZygen instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/OxZygen.png" srcset="images/instruments/OxZygen.png 1x, images/instruments/OxZygen@2x.png 2x" alt="OxZygen instrument">
 <img width="960" height="237" src="images/OxZygen.png" alt="OxZygen dual-display panel"></a>
 <footer><span>v0.1.0 · MIT · CC0 samples</span><div><a href="https://github.com/3dthc/OxZygen">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-oxzygen">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-oxzygen/releases/download/v0.1.0/OxZygen-0.1.0-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <article><div class="info"><small>10 / PCM workstation · preview</small><h2><a href="https://github.com/photogeen/maschine-vst-m-one">M-ONE</a></h2>
 <p>Browse M1 programs and layered combinations by name. Adjust the filter, envelopes and both effects from five panel pages. The optional Plus+1 board adds 200 sounds.</p><b>210 sounds · 410 with Plus+1 · Own ROMs required</b></div>
 <a class="screen" href="https://github.com/photogeen/maschine-vst-m-one">
-<img class="instrument" width="480" height="172" src="images/instruments/M-ONE.png" alt="M-ONE instrument">
+<img class="instrument" width="480" height="172" src="images/instruments/M-ONE.png" srcset="images/instruments/M-ONE.png 1x, images/instruments/M-ONE@2x.png 2x" alt="M-ONE instrument">
 <img width="960" height="237" src="images/M-ONE.png" alt="M-ONE dual-display panel"></a>
 <footer><span>v0.1.1 · GPL-3.0-or-later</span><div><a href="https://github.com/fullbann/mpc-vst-m-one">Source ↗</a><a href="https://github.com/photogeen/maschine-vst-m-one">Guide ↗</a><a class="zip" href="https://github.com/photogeen/maschine-vst-m-one/releases/download/v0.1.1/M-ONE-0.1.1-MaschinePlus.zip">SD ZIP ↓</a></div></footer></article>
 <p class="note">Unzip and merge Native Instruments onto your SD card. Use Setup.html from M-ONE to enable all ten panels. MINI-JV, NODALRED2X and M-ONE require your own ROMs.<br>With thanks to <a href="https://github.com/sd88me">sd88me</a>, <a href="https://github.com/saustin2010">saustin2010</a> <a href="https://github.com/fullbann">Fullban</a>, <a href="https://github.com/3dthc">3dthc</a> and the original developers. Independent community ports.</p>

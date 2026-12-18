@@ -10,6 +10,8 @@ for n,item in enumerate(items,1):
     name=item['name']
     image=f'images/{name}.png'
     instrument=f'images/instruments/{name}.png'
+    retina=f'images/instruments/{name}@2x.png'
+    srcset=f' srcset="{instrument} 1x, {retina} 2x"' if Path(retina).is_file() else ''
     assert Path(image).is_file() and Path(instrument).is_file()
     url=item['url']
     download=f"{url}/releases/download/v{item['version']}/{name}-{item['version']}-MaschinePlus.zip"
@@ -18,8 +20,8 @@ for n,item in enumerate(items,1):
     cards.append(('''<article><div class="info"><small>{index:02} / {kind}</small><h2><a href="{url}">{name}</a></h2>
 <p>{desc}</p><b>{spec}</b></div>
 <a class="screen" href="{url}">
-<img class="instrument" width="480" height="172" src="{instrument}" alt="{name} instrument">
+<img class="instrument" width="480" height="172" src="{instrument}"{srcset} alt="{name} instrument">
 <img width="960" height="237" src="{image}" alt="{name} dual-display panel"></a>
-<footer><span>v{version} · {license}</span><div><a href="{src}">Source ↗</a><a href="{url}">Guide ↗</a><a class="zip" href="{download}">SD ZIP ↓</a></div></footer></article>''').format(index=n,image=image,instrument=instrument,download=download,**data))
+<footer><span>v{version} · {license}</span><div><a href="{src}">Source ↗</a><a href="{url}">Guide ↗</a><a class="zip" href="{download}">SD ZIP ↓</a></div></footer></article>''').format(index=n,image=image,srcset=srcset,instrument=instrument,download=download,**data))
 Path('index.html').write_text(Path('template.html').read_text().replace('<!-- instruments -->','\n'.join(cards)))
 Path('README.md').write_text('\n\n'.join(rows)+'\n\n'+Path('INSTALL.md').read_text())
