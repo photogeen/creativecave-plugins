@@ -7,7 +7,7 @@
 [Open the web installer](https://photogeen.github.io/creativecave-plugins/installer/) on your computer. The installer uses German or English and lets you switch languages.
 
 1. Save your project and back up your SD card. For interactive panels, choose **Settings → System → Advanced → Custom Resources → EXPORT** once on Maschine+. Skip this step if you only want the standard controls.
-2. Connect the SD card to the computer. Choose **Native Instruments** on the card and allow Chrome to edit this folder. Select instruments. **All without ROMs** selects seven that work without extra files.
+2. Connect the SD card to the computer. Choose **Native Instruments** on the card and allow Chrome to edit this folder. Select instruments. **All without ROMs** selects all instruments that work without extra files.
 3. For MINI-JV, NODALRED2X or M-ONE, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
 
@@ -21,6 +21,8 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
+**D-FIFTY** includes 16 sounds. Add your own IC30 and IC29 PCM files to unlock 47 attack programs and load D-50 banks from .mid or .syx files. IC22 firmware 1.06 is optional for wave names. [D-FIFTY file guide](https://github.com/photogeen/maschine-vst-d-fifty#personal-sound-library)
+
 **M-ONE** requires your own Rev 19 OS pair, PCM and coefficient ROMs and an M1 ALL DATA dump. The optional Plus+1 files go in a separate folder. [M-ONE setup and filenames](https://github.com/photogeen/maschine-vst-m-one#install).
 
 **OxZygen** includes 400 presets and the full CC0 sample library. Copy its complete VST3 bundle and allow a few seconds for samples to load.
@@ -31,9 +33,9 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 
 **MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
-### Interactive PANEL · once for all ten instruments
+### Interactive PANEL · once for all instruments
 
-Run **Setup.html from the M-ONE ZIP** once even if you have an earlier panel. This setup supports all ten instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Run **Setup.html from the D-FIFTY ZIP** once even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
@@ -51,8 +53,8 @@ Setup uses your local copy of five NI host files to add the PANEL button and bro
 
 ### Credits and reuse
 
-Thank you to [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
+Thank you to [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
 
 ### Adding instruments
 
-Create a separate `maschine-vst-<name>` repository. Include the upstream licence, source revision, credits, build scripts, SD bundle, panel images and a rendered view of the port. Extend the shared panel routing and installer, add a record to `instruments.json`, place the panel in `images/<name>.png` and the right-display artwork in `images/instruments/<name>.png` and run `python3 generate.py`. Test a single installation and a combined one before publishing.
+Create a separate `maschine-vst-<name>` repository. Include the upstream licence, source revision, credits, build scripts, SD bundle, panel images and a rendered view of the port. Extend the shared panel routing and installer, add a record to `instruments.json`, place the panel in `images/<name>.png` and the right-display artwork in `images/instruments/<name>.png` and run `python3 generate.py`. Test a single installation and a combined one before publishing. For each release, update the individual repository, publish the SD ZIP, rebuild the Chrome installer with `release/web.py`, run `release/check_web.py` and publish the gallery and installer together. Verify the live download and install links.

@@ -87,6 +87,36 @@ export async function prepare(root,name,inputs,t){
       const label=files.get(key.replace(/\.[^.]+$/,'.txt'))
       if(label)out[p.replace(/\.[^.]+$/,'.txt')]=await bytes(label)
     }
+  }else if(name==='D-FIFTY'&&inputs.length){
+    const r=base(name)+'ROMs/',disk=await existing(root,r)
+    const chips=new Map()
+    const accept=(id,data,saved)=>{
+      if(!chips.has(id))chips.set(id,data)
+      if(!saved&&!out[r+id+'.bin']&&!disk.some(f=>f.name.toLowerCase()===id.toLowerCase()+'.bin'))out[r+id+'.bin']=data
+    }
+    for(const f of [...disk,...files.values()]){
+      const saved=disk.includes(f)
+      if(!saved&&/\.(syx|mid|midi)$/i.test(f.name)){
+        check(f.size<=4194304,required+f.name)
+        const data=await bytes(f)
+        check(data.some((x,i)=>x===65&&data[i+2]===20&&data[i+3]===18&&data[i+4]===2),required+'D-50 DT1 · '+f.name)
+        const path=base(name)+'Banks/'+f.name.replace(/[^\w. +()-]/g,'_')
+        check(!out[path],required+f.name)
+        out[path]=data
+        continue
+      }
+      if(!/\.bin$/i.test(f.name))continue
+      if(![65536,262144,524288].includes(f.size)){check(saved,required+f.name);continue}
+      let data=await bytes(f)
+      if(data.length===524288&&data.subarray(0,262144).every((v,i)=>v===data[i+262144]))data=data.slice(0,262144)
+      const id=new Map([[0xccba4e46,'IC22'],[0x1461c0fb,'IC30'],[0xe50599bf,'IC29']]).get(crc(data))
+      if(id)accept(id,data,saved)
+      else if(data.length===524288&&crc(data)===0xe2aed2d9){
+        accept('IC30',data.slice(0,262144),saved)
+        accept('IC29',data.slice(262144),saved)
+      }else check(saved,required+f.name)
+    }
+    for(const id of ['IC30','IC29'])check(chips.has(id),required+id+'.bin')
   }else if(name==='M-ONE'){
     const r=base(name)+'ROMs/',disk=await existing(root,r)
     const all=[...disk,...files.values()]

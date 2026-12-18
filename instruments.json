@@ -98,5 +98,15 @@
     "license": "GPL-3.0-or-later",
     "url": "https://github.com/photogeen/maschine-vst-m-one",
     "src": "https://github.com/fullbann/mpc-vst-m-one"
+  },
+  {
+    "name": "D-FIFTY",
+    "version": "0.1.0",
+    "kind": "Linear arithmetic synth · preview",
+    "desc": "A port of Michi71’s PicoFaceD5. Layer two tones, shape four partials or split the keyboard. Add your own D-50 PCM dumps and browse imported patches by name.",
+    "spec": "16 built-in sounds · 7 pages · Optional PCM and SysEx",
+    "license": "GPL-3.0-or-later",
+    "url": "https://github.com/photogeen/maschine-vst-d-fifty",
+    "src": "https://github.com/Michi71/PicoVintageSynthCollection/tree/main/instruments/PicoFaceD5"
   }
 ]

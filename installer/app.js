@@ -10,6 +10,7 @@ const direct=()=>typeof window.showDirectoryPicker==='function'
 let root=null,base=[],items=[],common=[],remove=false,busy=false
 const selected=new Set(),uploads=new Map()
 const personal=new Map([
+ ['D-FIFTY',t('Optional für 47 weitere Klänge und D-50-Bänke (.mid, .syx). IC30 und IC29 hinzufügen. IC22 v1.06 liefert die Wellennamen. Ohne Dateien sind 16 Klänge spielbar.','Optional for 47 extra sounds and D-50 banks (.mid, .syx). Add IC30 and IC29. IC22 v1.06 provides wave names. Play 16 sounds without files.')],
  ['M-ONE',t('Rev 19 (IC23 und IC32), IC30, IC36–43 und M1 ALL DATA (.syx). Plus+1 ist optional.','Rev 19 (IC23 and IC32), IC30, IC36–43 and M1 ALL DATA (.syx). Plus+1 is optional.')],
  ['MINI-JV',t('Fünf JV-880-ROMs v1.0.0. SR-JV80-Karten und das RD-500-Paar sind optional. Nur für nicht kommerzielle Nutzung.','Five JV-880 v1.0.0 ROMs. SR-JV80 cards and the RD-500 pair are optional. Non-commercial use only.')],
  ['NODALRED2X',t('Nord Lead 2X Flash-Dump (512 KiB). MIDI- und SysEx-Bänke sind optional. Experimentelle Version.','Nord Lead 2X flash dump (512 KiB). Optional MIDI and SysEx banks. Experimental version.')]])
@@ -61,7 +62,7 @@ function draw(){
   q('a').href=i.url+'/tree/'+i.commit
   q('a').textContent=t('Quellcode ↗','Source ↗')
   q('a').title=i.license
-  q('span').textContent=[i.version,i.state==='current'?t('Installiert','Installed'):i.state==='other'?t('Andere Version','Different version'):Math.ceil(i.chunks.reduce((a,c)=>a+c.size,0)/1e6)+' MB',personal.has(i.name)?t('Eigene ROMs','Own ROMs'):null,i.name==='MINI-JV'?t('Nur privat','Non-commercial'):null].filter(Boolean).join(' · ')
+  q('span').textContent=[i.version,i.state==='current'?t('Installiert','Installed'):i.state==='other'?t('Andere Version','Different version'):Math.ceil(i.chunks.reduce((a,c)=>a+c.size,0)/1e6)+' MB',i.name==='D-FIFTY'?t('ROMs optional','Optional ROMs'):personal.has(i.name)?t('Eigene ROMs','Own ROMs'):null,i.name==='MINI-JV'?t('Nur privat','Non-commercial'):null].filter(Boolean).join(' · ')
   const box=q('input')
   box.checked=selected.has(i.name)
   box.disabled=remove&&i.state!=='current'
@@ -184,7 +185,7 @@ $('offline').onclick=()=>connect(null)
 $('export').onchange=()=>{base=[...$('export').files];panelInfo();summary()}
 $('panel').onchange=summary
 $('remove').onclick=()=>mode(!remove)
-$('easy').onclick=()=>{for(const i of items)if(!personal.has(i.name))selected.add(i.name);draw()}
+$('easy').onclick=()=>{for(const i of items)if(i.name==="D-FIFTY"||!personal.has(i.name))selected.add(i.name);draw()}
 $('clear').onclick=()=>mode(remove)
 function progress(label,n){$('progress').value=n;report('status',label+' · '+Math.round(n)+' %')}
 async function collect(){

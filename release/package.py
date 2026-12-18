@@ -58,8 +58,12 @@ def release(item, html, output):
    Optional Plus+1 board files go in the separate Resources/Plus1 folder.
    See Source/README.md for the seven filenames. Restart after adding files.
 ''' if name=='M-ONE' else ''}
-PANEL / once per card for all ten instruments
-Update older panels once using this setup for M-ONE support.
+{'''   D-FIFTY includes 16 sounds. For optional PCM and patch banks, place your
+   IC30 and IC29 files in D-FIFTY.vst3/Contents/Resources/ROMs and your .mid
+   or .syx banks in Resources/Banks. See Source/README.md for details.
+''' if name=='D-FIFTY' else ''}
+PANEL / once per card for all instruments
+Update older panels once using this setup for D-FIFTY support.
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,
 select the exported Built-in/3.7.3 folder and prepare the setup ZIP.
 With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.
@@ -69,13 +73,16 @@ Enable Custom Resources and press RELOAD. Button 4 opens PANEL.
 
 Source, documentation and original licences are included in Source.
 {item['url']}/tree/{version}
-Original MPC port: {item['src']}
+Original project: {item['src']}
 Panel installer: https://github.com/photogeen/creativecave-plugins
 """
     base = 'Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/'
     with zipfile.ZipFile(path,'w',zipfile.ZIP_DEFLATED,compresslevel=5,strict_timestamps=False) as z:
         z.writestr('START HERE.txt',instructions)
         z.writestr('Setup.html',html)
+        if name=='D-FIFTY':
+            for folder in ('ROMs','Banks'):
+                z.writestr(f'Native Instruments/VST/D-FIFTY.vst3/Contents/Resources/{folder}/',b'')
         if name=='M-ONE':
             for folder in ('ROMs','Plus1'):
                 z.writestr(f'Native Instruments/VST/M-ONE.vst3/Contents/Resources/{folder}/',b'')
