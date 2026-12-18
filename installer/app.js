@@ -10,7 +10,7 @@ const direct=()=>typeof window.showDirectoryPicker==='function'
 let root=null,base=[],items=[],common=[],remove=false,busy=false
 const selected=new Set(),uploads=new Map()
 const personal=new Map([
- ['soniq-TS12',t('TS-12 OS 3.10 (High und Low) und die vier Wave-ROMs U41, U43, U45 und U46 hinzufügen. PANEL mitinstallieren. Neue Instanzen starten in ECO. In älteren Projekten unter FX auf ECO wechseln.','Add TS-12 OS 3.10 (high and low) and wave ROMs U41, U43, U45 and U46. Include PANEL. New instances use ECO. In older projects select ECO on the FX page.')],
+ ['soniq-TS12',t('TS-12 OS 3.10 (High und Low) und die vier Wave-ROMs U41, U43, U45 und U46 hinzufügen. PANEL mitinstallieren. Neue Instanzen starten in ECO. Bleibt FX auf Seite 2, soniq in einen leeren Sound-Slot neu laden.','Add TS-12 OS 3.10 (high and low) and wave ROMs U41, U43, U45 and U46. Include PANEL. New instances use ECO. If FX stays on page 2, load a fresh instance in an empty Sound slot.')],
  ['D-FIFTY',t('IC30 und IC29 sowie eine D-50-Bank hinzufügen. Für die 64 Werksklänge die ZIP direkt bei Roland herunterladen und hier auswählen.','Add IC30 and IC29 plus a D-50 bank. For the 64 factory patches, download the ZIP from Roland and select it here.')],
  ['M-ONE',t('Rev 19 (IC23 und IC32), IC30, IC36–43 und M1 ALL DATA (.syx). Plus+1 ist optional.','Rev 19 (IC23 and IC32), IC30, IC36–43 and M1 ALL DATA (.syx). Plus+1 is optional.')],
  ['MINI-JV',t('Fünf JV-880-ROMs v1.0.0. SR-JV80-Karten und das RD-500-Paar sind optional. Nur für nicht kommerzielle Nutzung.','Five JV-880 v1.0.0 ROMs. SR-JV80 cards and the RD-500 pair are optional. Non-commercial use only.')],

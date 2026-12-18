@@ -125,7 +125,7 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
-**soniq-TS12** requires two TS-12 OS 3.10 ROMs and the four wave ROMs. Chrome recognizes the six files by checksum. Update PANEL for the FX page. New instances start in ECO. Older projects retain the original effects until you switch to ECO and save. [ROM list and controls](https://github.com/photogeen/maschine-vst-soniq-ts12#installation)
+**soniq-TS12** requires two TS-12 OS 3.10 ROMs and the four wave ROMs. Chrome recognizes the six files by checksum. Update PANEL for the FX page. New instances start in ECO. Saved instances may retain two pages and the original effects. If FX is missing or does not open, load soniq-TS12 from the instrument list in a new empty Sound slot. [ROM list and controls](https://github.com/photogeen/maschine-vst-soniq-ts12#installation)
 
 **D-FIFTY** requires your IC30 and IC29 PCM dumps and a D-50 bank. Download the [64 factory patches from Roland](https://www.roland.com/us/support/by_product/all/general_apps_tools/24899a73-2733-4079-b91b-6f1015249f8b/). Add the ZIP directly in Chrome or extract D50_ORIG.MID for manual installation. [D-FIFTY file guide](https://github.com/photogeen/maschine-vst-d-fifty#personal-sound-library)
 
