@@ -118,5 +118,55 @@
     "license": "AGPL-3.0-or-later",
     "url": "https://github.com/photogeen/maschine-vst-soniq-ts12",
     "src": "https://github.com/rommix0/ensoniq-ts-reborn"
+  },
+  {
+    "name": "Profit-5",
+    "version": "0.1.0",
+    "kind": "Five-voice analog model",
+    "desc": "Play a Prophet-5-style voice with two oscillators, hard sync and Poly-Mod. Switch between Rev 2 and Rev 4 voicings or add vintage drift.",
+    "spec": "38 programs · 8 pages · ECO default",
+    "license": "GPL-3.0-or-later",
+    "url": "https://github.com/photogeen/maschine-vst-profit-5",
+    "src": "https://github.com/sd88me/mpc-vst-profit5"
+  },
+  {
+    "name": "Ju-08",
+    "version": "0.1.0",
+    "kind": "Eight-voice polysynth",
+    "desc": "A Jupiter-8-style synth with two oscillators, cross modulation, sync and an arpeggiator. Shape the filter and both envelopes with the on-screen faders.",
+    "spec": "64 patches · 8 groups · 8 pages",
+    "license": "MIT",
+    "url": "https://github.com/photogeen/maschine-vst-ju-08",
+    "src": "https://github.com/eldontyrellcorp/mpc-plugin-ju08"
+  },
+  {
+    "name": "MS-20XXL",
+    "version": "0.1.0",
+    "kind": "Semi-modular monosynth",
+    "desc": "Sweep the two resonant filters together or route a modulation source to a new destination. Includes both filter revisions and an SQ-10-style sequencer.",
+    "spec": "63 patches · 13 pages · 28 patch outputs",
+    "license": "GPL-3.0-or-later",
+    "url": "https://github.com/photogeen/maschine-vst-ms-20xxl",
+    "src": "https://github.com/sunskiefer/MS20XXL"
+  },
+  {
+    "name": "SQ80",
+    "version": "0.1.0",
+    "kind": "Cross-wave synthesizer",
+    "desc": "Blend three digital oscillators with a resonant low-pass filter, four envelopes and three LFOs. Add your own SQ-80 waves and two program banks independently.",
+    "spec": "6 starters or 80 programs · 13 pages",
+    "license": "MIT",
+    "url": "https://github.com/photogeen/maschine-vst-sq80",
+    "src": "https://github.com/lichthaus/mpc-vst-esque80"
+  },
+  {
+    "name": "Profit-08",
+    "version": "0.1.0",
+    "kind": "Eight-voice analog model",
+    "desc": "Play Prophet ’08 programs with two oscillator sections, four LFOs and a gated sequencer. Load both banks from the Sequential factory download in Chrome.",
+    "spec": "16 starters or 256 programs · 14 pages",
+    "license": "GPL-3.0-or-later",
+    "url": "https://github.com/photogeen/maschine-vst-profit-08",
+    "src": "https://github.com/sd88me/mpc-vst-profit8"
   }
 ]

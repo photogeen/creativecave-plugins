@@ -9,7 +9,10 @@ const language=new URL(location.href);language.searchParams.set('lang',t('en','d
 const direct=()=>typeof window.showDirectoryPicker==='function'
 let root=null,base=[],items=[],common=[],remove=false,busy=false
 const selected=new Set(),uploads=new Map()
+const optional=new Set(['SQ80','Profit-08'])
 const personal=new Map([
+ ['SQ80',t('Optional · SQ80-Archiv mit sq80rom.low und 2202–2205.bin für die Wellenformen. Für 80 Programme VSD-2.gz oder beide .bnk-Dateien hinzufügen. Ohne Dateien sind 6 Startklänge verfügbar.','Optional · Add the SQ80 ZIP with sq80rom.low and 2202–2205.bin for waveforms. Add VSD-2.gz or both .bnk files for 80 programs. Includes 6 starter sounds without files.')],
+ ['Profit-08',t('Optional · Für 256 Programme die Prophet-08-Werks-ZIP von Sequential oder die vollständige .syx-Datei hinzufügen. Ohne Dateien sind 16 Startklänge verfügbar.','Optional · Add the Prophet-08 factory ZIP from Sequential or its full .syx for 256 programs. Includes 16 starter sounds without files.')],
  ['soniq-TS12',t('TS-12 OS 3.10 (High und Low) und die vier Wave-ROMs U41, U43, U45 und U46 hinzufügen. PANEL mitinstallieren. Neue Instanzen starten in ECO. Bleibt FX auf Seite 2, soniq in einen leeren Sound-Slot neu laden.','Add TS-12 OS 3.10 (high and low) and wave ROMs U41, U43, U45 and U46. Include PANEL. New instances use ECO. If FX stays on page 2, load a fresh instance in an empty Sound slot.')],
  ['D-FIFTY',t('IC30 und IC29 sowie eine D-50-Bank hinzufügen. Für die 64 Werksklänge die ZIP direkt bei Roland herunterladen und hier auswählen.','Add IC30 and IC29 plus a D-50 bank. For the 64 factory patches, download the ZIP from Roland and select it here.')],
  ['M-ONE',t('Rev 19 (IC23 und IC32), IC30, IC36–43 und M1 ALL DATA (.syx). Plus+1 ist optional.','Rev 19 (IC23 and IC32), IC30, IC36–43 and M1 ALL DATA (.syx). Plus+1 is optional.')],
@@ -82,6 +85,12 @@ function details(){
    guide.href=items.find(i=>i.name===name).url
    guide.target='_blank';guide.rel='noopener';guide.textContent=t('Dateiliste ↗','File guide ↗')
    box.append(' ',guide)
+   if(name==='Profit-08'){
+     const link=guide.cloneNode(false)
+     link.href='https://sequential.com/support/download/prophet-08-sounds/'
+     link.textContent=t('Werksbänke bei Sequential ↗','Factory banks at Sequential ↗')
+     box.append(' · ',link)
+   }
    if(name==='D-FIFTY'){
      const link=guide.cloneNode(false)
      link.href='https://www.roland.com/us/support/by_product/all/general_apps_tools/24899a73-2733-4079-b91b-6f1015249f8b/'
@@ -192,7 +201,7 @@ $('offline').onclick=()=>connect(null)
 $('export').onchange=()=>{base=[...$('export').files];panelInfo();summary()}
 $('panel').onchange=summary
 $('remove').onclick=()=>mode(!remove)
-$('easy').onclick=()=>{for(const i of items)if(!personal.has(i.name))selected.add(i.name);draw()}
+$('easy').onclick=()=>{for(const i of items)if(!personal.has(i.name)||optional.has(i.name))selected.add(i.name);draw()}
 $('clear').onclick=()=>mode(remove)
 function progress(label,n){$('progress').value=n;report('status',label+' · '+Math.round(n)+' %')}
 async function collect(){

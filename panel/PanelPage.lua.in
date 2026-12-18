@@ -50,6 +50,40 @@ local Known = {}                -- key -> whether the stylesheet lists it
 ------------------------------------------------------------------------------------------------------------------------
 
 -- The key of the panel of the focus slot's plug-in, or nil: no slot, an internal module, a plug-in without a panel.
+local Five={}
+Five.profit5={id="profit5",skin="CC0",pages={2,3,3,4,5,6,7,8},start={1,1,2,4,5,6,7,8},tabs={"BACK","PLAY","OSC","POLY","ENV","LFO","WHEEL","LIVE"},banks={"1978"},size=38,cap=1,labels={"1-1 Brass","1-2 Low Strings","1-3 Muted Clav","1-4 Percussive Electric Piano","1-5 Flutes","1-6 Harpsichord","1-7 Sync I","1-8 Percussive Organ","2-1 Unison Glide With Resonance","2-2 Harmonium","2-3 Organ With Resonance","2-4 Toy Piano","2-5 Trumpet/Flute","2-6 Filter Mod","2-7 Reed Organ","2-8 Brass In Fifths","3-1 Pipe Organ Flutes","3-2 Sync II","3-3 Electric Piano","3-4 High Strings","3-5 Octave Sawteeth","3-6 Release-Repeat","3-7 Delayed Harmonic","3-8 Echo-Repeat","4-1 Pulse-Width Mod","4-2 Slow Sync Sweep","4-3 Fourths With Resonance","4-4 Sweeping Harmonics","4-5 Slow Sync","4-6 Random Arpeggiator","4-7 Sawtooth Arpeggiator","4-8 Clangorous Bells","5-1 Alien","5-2 Noise Sweep","5-3 Descending Bells","5-4 Descending Pulse Wave Mod","5-5 Helicopter","5-6 Resonance Bells"}}
+Five.ju08={id="ju08",skin="CC1",pages={2,3,4,5,6,7,8,8},start={1,1,2,3,4,5,6,7},tabs={"BACK","PLAY","OSC","VCF","ENV","MOD","ARP","LIVE"},banks={"GROUP A","GROUP B","GROUP C","GROUP D","GROUP E","GROUP F","GROUP G","GROUP H"},size=8,cap=2,labels={"DEEP SUB","FAT SAW","SOFT SQUARE","RESO ACID","UNISON BASS","SYNC BASS","PLUCK BASS","XMOD BASS","JUPITER PAD","PWM PAD","WARM PAD","SLOW SWEEP","GLASS PAD","DARK PAD","AIR PAD","SHIMMER PAD","STRINGS","ENSEMBLE","SLOW STRING","BRIGHT STR","CELLO","PIZZICATO","80S STRINGS","HIGH STRING","BRASS SECT","SOFT BRASS","POLY BRASS","STAB BRASS","SWELL BRASS","FAT HORN","MUTED HORN","SYNC BRASS","E-PIANO","CLAV","ORGAN","SOFT KEYS","HARPSI","STAB KEYS","VIBES","POLY PLUCK","SYNC LEAD","SAW LEAD","SQUARE LEAD","SOFT LEAD","UNISON LEAD","DRIVE LEAD","RESO LEAD","XMOD LEAD","XMOD BELL","GLASS BELL","TUBE BELL","MARIMBA","KALIMBA","MUSIC BOX","ICE PLUCK","ECHO PLUCK","RESO SWEEP","NOISE WIND","OCEAN","LOW XMOD","SIREN","LASER","ROBOT","RISER"}}
+Five.ms20xxl={id="ms20xxl",skin="CC2",pages={2,3,4,4,5,6,7,7,8,8,8,8,8},start={1,1,2,3,5,6,7,9},tabs={"BACK","PLAY","OSC","MOD","EG","LIVE","SEQ","PATCH"},banks={"PATCH BOOK"},size=63,cap=1,labels={"Init (normalled)","Trumpet","Clarinet","Oboe","Saxophone","Flute 1","Flute 2","Growling Bass","Delayed Watery Tinkle","Breathy Wet Bass","80s Ring Mod","Arpeggiate Up","Arpeggiate Down","Arpeggiate Self-Trig","Steel Drum","Comic Death Tuba","Ludicrous Harmonica","Delayed S&H","Bathysphere","Monstrous Tuned Static","Screaming Lead","Acid Squelch","Kick","Snare","Hi-Hat","Laser Zap","Wheel Vibrato Lead","SQ-10 Bassline","SQ-10 Filter Steps","SQ-10 Twenty-Four","SQ-10 S&H Clocked","SQ-10 Self-Running","Fat Sub Bass","Punch Bass","Rubber Bass","Wobble Bass","Ring Bass","Trig Bass (EG1 pluck)","Tom","Clap Noise","Cowbell","Zap Kick","Metal Hit","Harpsi Pulse","Soft Keys","Clavi Bite","Organ Tone","Brassy Keys","Sync-Style Lead","Flute Lead (wheel vibrato)","Square Lead","Peak Scream Lead","Delayed Vibrato Lead","Siren","Helicopter","Wind","Random Bleeps","Chopper Trem","ESP Noise Drums","SQ-10 Acid Line","SQ-10 Arpeggio","SQ-10 Drone Mod","SQ-10 Random Clock"}}
+Five.sq80={id="sq80",skin="CC3",pages={2,3,3,3,4,4,4,4,5,6,6,7,8},start={1,1,2,5,9,10,12,13},tabs={"BACK","PLAY","OSC","ENV","LFO1","LFO2","MODE","FILTER"},banks={"START A","START B"},size=3,cap=2,labels={},dynamic=true}
+Five.profit08={id="profit08",skin="CC4",pages={2,3,3,4,5,5,6,6,6,6,7,7,8,8},start={1,1,2,4,5,7,11,13},tabs={"BACK","PLAY","OSC","FILTER","AMP","LFO","MATRIX","ARP"},banks={"START A","START B"},size=8,cap=2,labels={},dynamic=true}
+
+local function fiveRead(c)
+    if not io or not io.open then return end
+    local f=io.open("/tmp/creativecave-"..c.id.."-v1.tsv","r")
+    if not f then return end
+    local banks,labels={},{}
+    local size
+    for line in f:lines() do
+        local n=0
+        for word in line:gmatch("[^\t]+") do
+            if n==0 then banks[#banks+1]=word else labels[#labels+1]=word end
+            n=n+1
+        end
+        if n<3 or n>129 or #banks>2 or (size and n~=size+1) then f:close() return end
+        size=n-1
+    end
+    f:close()
+    if #banks==2 then c.banks=banks c.labels=labels c.size=size end
+end
+local function fivePanel(key)
+    local k,n=string.match(key or "","^(%w+)p(%d+)$")
+    return Five[k],tonumber(n)
+end
+local function fivePick(key,i)
+    local c,pg=fivePanel(key)
+    if c and pg==1 and i<=c.cap then return c end
+end
+
 function PanelPage.getFocusPanel()
 
     if not Table or not PanelPage.PageID then
@@ -131,6 +165,12 @@ function PanelPage:__init(Controller)
         if PanelPage.getFocusPanel()=="nodalred2x" then
             local n=NI.DATA.ParameterCache.getFocusPage(App)+1
             if n+Inc>=1 and n+Inc<=10 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
+            return
+        end
+        local c=Five[PanelPage.getFocusPanel()]
+        if c then
+            local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
+            if pg+Inc>=1 and pg+Inc<=#c.pages then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
             return
         end
         if PanelPage.getFocusPanel()=="jupe6" then
@@ -747,6 +787,88 @@ function PanelPage:shTurn(i,inc)
     self.SHTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
     self:shFollow()
     self:shDraw()
+end
+
+local function ccIndex(params,i,c)
+    local count=i==c.cap and c.size or #c.banks
+    return number(params[i],count-1),count
+end
+local function ccLabel(params,i,c,n)
+    if i~=c.cap then return c.banks[n+1] end
+    local bank=c.cap==2 and number(params[1],#c.banks-1) or 0
+    return c.labels[bank*c.size+n+1]
+end
+function PanelPage:ccHide()
+    self.CCCap=nil self.CCHeld=nil self.CCDelta=0 self.CCTarget=nil
+    if self.CCWidgets then for _,w in pairs(self.CCWidgets) do w:setVisible(false) end end
+end
+function PanelPage:ccDraw()
+    if not self.CCCap then return end
+    local c=fivePick(self.Panel,self.CCCap)
+    if not c or (not self.CCHeld and self.Ticks>=self.CCUntil) then self:ccHide() return end
+    local params=self.ParameterHandler.Parameters
+    if not params[self.CCCap] or not params[1] then return end
+    local pos,count=ccIndex(params,self.CCCap,c)
+    if not self.CCWidgets then
+        self.CCWidgets={}
+        local function add(id,x,y)
+            local w=NI.GUI.insertLabel(self.Screen.ScreenLeft,"CCPick"..id)
+            w:setNoAlign(true) w:setPos(x,HEAD_HEIGHT+y) self.CCWidgets[id]=w
+        end
+        add("BG",0,0) add("Title",131,6)
+        for j=1,7 do add(j,19,45+(j-1)*26) end
+    end
+    local w=self.CCWidgets
+    if self.CCSkin~=c.skin then
+        self.CCSkin=c.skin
+        w.BG:style("",c.skin.."Picker") w.Title:style("",c.skin.."Title")
+        for j=1,7 do w[j]:style("",c.skin..(j==4 and "Current" or "Row")) end
+    end
+    local title=self.CCCap<c.cap and "BANK" or c.banks[c.cap==1 and 1 or number(params[1],#c.banks-1)+1]
+    w.Title:setText(title.."    /    "..(pos+1).." OF "..count)
+    for j=1,7 do
+        local n=pos+j-4
+        w[j]:setText(n>=0 and n<count and string.format("%02d    %s",n+1,ccLabel(params,self.CCCap,c,n) or "") or "")
+    end
+    for _,widget in pairs(w) do widget:setVisible(true) end
+end
+function PanelPage:ccOpen(i,down)
+    local c=fivePick(self.Panel,i)
+    if c and c.dynamic and (down or not self.CCCap) then pcall(fiveRead,c) end
+    if self.CCCap~=i then self:ccHide() end
+    self.CCCap=i self.CCHeld=down or self.CCHeld self.CCUntil=self.Ticks+35 self:ccDraw()
+end
+function PanelPage:ccFollow()
+    local f=self.CCTarget
+    if not f then return end
+    local c=fivePick(self.Panel,f.i)
+    local params=self.ParameterHandler.Parameters
+    if not c or not params[f.i] or f.param~=params[f.i] or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.CCTarget=nil return end
+    local pos,count=ccIndex(params,f.i,c)
+    if pos==f.target or count~=f.count or f.tries>=24 then self.CCTarget=nil return end
+    local dir=pos<f.target and 1 or -1
+    f.tries=f.tries+1
+    f.stall=f.last==pos and f.stall+1 or 0
+    f.last=pos
+    move(params[f.i],dir*(1+math.min(2,f.stall)),f.stall<3,true)
+end
+function PanelPage:ccTurn(i,inc,c)
+    self:ccOpen(i,false)
+    local params=self.ParameterHandler.Parameters
+    if not params[i] then return end
+    local pos,count=ccIndex(params,i,c)
+    if i<c.cap then bankTurn(self,"CC",inc,pos,count)
+    else
+        local step=self.Controller:getShiftPressed() and .20 or .10
+        if self.CCDelta*inc<0 then self.CCDelta=0 end
+        self.CCDelta=self.CCDelta+inc
+        if math.abs(self.CCDelta)+1e-7<step then return end
+        local dir=self.CCDelta>0 and 1 or -1
+        self.CCDelta=dir*math.max(0,math.abs(self.CCDelta)-math.floor((math.abs(self.CCDelta)+1e-7)/step)*step)
+        if self.CCTarget and self.CCTarget.i==i then pos=self.CCTarget.target end
+        self.CCTarget={target=math.max(0,math.min(count-1,pos+dir)),param=params[i],slot=NI.DATA.StateHelper.getFocusSlot(App),i=i,count=count,tries=0}
+    end
+    self:ccFollow() self:ccDraw()
 end
 
 local JUGroups={2,3,4,4,5,6,7,7,8}
@@ -1911,6 +2033,11 @@ function PanelPage:onCapTouched(i,down)
         elseif self.NRCap==i then self.NRHeld=nil self.NRUntil=self.Ticks+20 end
         return
     end
+    if fivePick(self.Panel,i) then
+        if down then self:ccOpen(i,true)
+        elseif self.CCCap==i then self.CCHeld=nil self.CCUntil=self.Ticks+20 end
+        return
+    end
     if self.Panel=="jupe6p1" and i==1 then
         if down then self:juOpen(i,true)
         elseif self.JUCap==i then self.JUHeld=nil self.JUUntil=self.Ticks+20 end
@@ -1943,6 +2070,7 @@ function PanelPage:onScreenEncoder(i,inc)
     if self.Panel=="soniqts12p1" and (i==1 or i==2) then self:stTurn(i,inc) return end
     if self.Panel=="monep1" and (i==1 or i==2) then self:moTurn(i,inc) return end
     if self.Panel=="nodalred2xp1" and (i==1 or i==2) then self:nrTurn(i,inc) return end
+    local cc=fivePick(self.Panel,i) if cc then self:ccTurn(i,inc,cc) return end
     if self.Panel=="jupe6p1" and i==1 then self:juTurn(i,inc) return end
     if self.Panel=="soho101p1" and i==1 then self:shTurn(i,inc) return end
     if self.Panel=="obxdp1" and i<=2 then self:obTurn(i,inc) return end
@@ -2029,6 +2157,13 @@ function PanelPage:setPanel(Key)
         Key="nodalred2xp"..pg
         if pg==1 and Key~=self.Panel then nrRefresh(self) end
     end
+    if Five[Key] then
+        local c=Five[Key]
+        if c.dynamic and not string.match(self.Panel or "","^"..Key.."p") then pcall(fiveRead,c) end
+        local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
+        if pg>#Five[Key].pages then focus(1) pg=1 end
+        Key=Key.."p"..pg
+    end
     if Key=="jupe6" then
         local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
         if pg>9 then focus(1) pg=1 end
@@ -2063,17 +2198,17 @@ function PanelPage:setPanel(Key)
 
     self:jvClose()
     self:jnHide()
-    self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:stHide() self.STTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
+    self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:ccHide() self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:stHide() self.STTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
     self.Panel = Key
-    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or Key=="jupe6p1" or Key=="dexedp1" or Key=="oxzygenp1" or Key=="dfiftyp1" or Key=="soniqts12p1" or Key=="monep1" or Key=="nodalred2xp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
+    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or fivePick(Key,1) or Key=="jupe6p1" or Key=="dexedp1" or Key=="oxzygenp1" or Key=="dfiftyp1" or Key=="soniqts12p1" or Key=="monep1" or Key=="nodalred2xp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
-    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or (string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp"))
+    local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or (fivePanel(Key) or string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp"))
     local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
     for Index = 1, 8 do
         local X = COLUMN_WIDTH * ((Index - 1) % 4) + COLUMN_WIDTH / 2
         self.Values[Index]:setPos(X - Width / 2, HEAD_HEIGHT + (JN and 206 or JV and 88 or VALUE_Y))
-        if (string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) then self.Values[Index]:setPos(X-50,HEAD_HEIGHT+202) end
-        self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + ((string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) and 73 or JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
+        if (fivePanel(Key) or string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) then self.Values[Index]:setPos(X-50,HEAD_HEIGHT+202) end
+        self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + ((fivePanel(Key) or string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) and 73 or JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
     end
     self:updateScreenButtons(true)
     self.Frames = {}
@@ -2112,7 +2247,7 @@ function PanelPage:onShow(Show)
     else
 
         self:jnHide()
-        self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:stHide() self.STTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
+        self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:ccHide() self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:stHide() self.STTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
         self.JVFollow=nil
         self:jvClose()
         NHLController:setEncoderMode(NI.HW.ENC_MODE_NONE)
@@ -2152,6 +2287,7 @@ function PanelPage:updateScreenButtons(ForceUpdate)
         Page=SH+1
         Names={"BACK","PLAY","OSC","FILTER","ENV / LFO","BENT","CTRL",""}
     end
+    local CC,num=fivePanel(self.Panel) if CC then Page=CC.pages[num] Names=CC.tabs end
     local JU=tonumber(string.match(self.Panel or "","^jupe6p(%d+)$"))
     if JU then
         Page=JUGroups[JU]
@@ -2194,7 +2330,7 @@ function PanelPage:updateScreenButtons(ForceUpdate)
     end
     for I = 2, 8 do
         local Button = self.Screen.ScreenButton[I]
-        Button:style(Page and (not DX and not OX and not DF and not ST and not MO and not NR and not JU and not SH and not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
+        Button:style(Page and (not CC and not DX and not OX and not DF and not ST and not MO and not NR and not JU and not SH and not OB and not JN and not JV and Page == I and "MAIN" or Names[I]) or "", "HeadButton")
         Button:setVisible(Page ~= nil)
         Button:setEnabled(Page ~= nil and not (SH and I==8))
         Button:setSelected(Page == I)
@@ -2248,6 +2384,10 @@ function PanelPage:updateParameters(ForceUpdate)
     if PanelPage.getFocusPanel()=="nodalred2x" and NI.DATA.ParameterCache.getFocusPage(App)==0 then
         caps={}
         for i=3,8 do caps[i]=Params[i] end
+    end
+    local cc=Five[PanelPage.getFocusPanel()]
+    if cc and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+        caps={} for i=cc.cap+1,8 do caps[i]=Params[i] end
     end
     self.Controller.CapacitiveList:assignParametersToCaps(caps)
 
@@ -2385,6 +2525,13 @@ function PanelPage:updateKnobs()
                 Text=nrShort(nrLabel(self,bank,total,slot))
             end
         end
+        local cc=fivePick(self.Panel,Index)
+        if cc and Param then
+            local params=self.ParameterHandler.Parameters
+            local pos=ccIndex(params,Index,cc)
+            Text=ccLabel(params,Index,cc,pos) or Text
+            if #Text>13 then Text=string.sub(Text,1,13) end
+        end
         if self.Panel=="jupe6p1" and Index==1 and Param then
             Text=JUNames[number(Param,40)+1]:sub(6)
         end
@@ -2439,6 +2586,7 @@ function PanelPage:onControllerTimer()
         if Key=="soniqts12" then self:stFollow() self:stDraw() else self.STTarget=nil end
         if Key=="mone" then self:moFollow() self:moDraw() else self.MOTarget=nil end
         if Key=="nodalred2x" then self:nrFollow() self:nrDraw() else self.NRTarget=nil end
+        if Five[Key] then self:ccFollow() self:ccDraw() elseif self.CCCap then self:ccHide() end
         if Key=="jupe6" then self:juFollow() self:juDraw() else self.JUTarget=nil end
         if Key=="soho101" then self:shFollow() self:shDraw() else self.SHTarget=nil end
         if Key=="obxd" then self:obFollow() self:obDraw() else self.OBTarget=nil end
@@ -2531,6 +2679,16 @@ function PanelPage:onScreenButton(Index, Pressed)
             if NRGroups[now]==Index and NRGroups[now+1]==Index then goal=now+1 end
             focus(goal)
             self:setPanel("nodalred2x")
+        end
+        return
+    end
+    local cc=Five[PanelPage.getFocusPanel()]
+    if Index>=2 and Index<=8 and cc then
+        if Pressed then
+            local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
+            local goal=cc.start[Index]
+            if cc.pages[pg]==Index and cc.pages[pg+1]==Index then goal=pg+1 end
+            focus(goal) self:setPanel(cc.id)
         end
         return
     end

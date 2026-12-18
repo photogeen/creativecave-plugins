@@ -23,6 +23,10 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
+**SQ80** starts with six programs and synthesized waves. For the original waves, add your own SQ80 archive with the OS low ROM and chips 2202–2205 in Chrome. For 80 programs add the VSD-2 disk dump or both banks. [SQ80 file guide](https://github.com/photogeen/maschine-vst-sq80#optional-sq-80-files)
+
+**Profit-08** starts with 16 sounds. Add the [Sequential Prophet ’08 factory ZIP](https://sequential.com/support/download/prophet-08-sounds/) in Chrome to load 256 programs. Restart after changing banks. [Profit-08 file guide](https://github.com/photogeen/maschine-vst-profit-08#optional-prophet-08-factory-sounds)
+
 **soniq-TS12** requires two TS-12 OS 3.10 ROMs and the four wave ROMs. Chrome recognizes the six files by checksum. Update PANEL for the FX page. New instances start in ECO. Saved instances may retain two pages and the original effects. If FX is missing or does not open, load soniq-TS12 from the instrument list in a new empty Sound slot. [ROM list and controls](https://github.com/photogeen/maschine-vst-soniq-ts12#installation)
 
 **D-FIFTY** requires your IC30 and IC29 PCM dumps and a D-50 bank. Download the [64 factory patches from Roland](https://www.roland.com/us/support/by_product/all/general_apps_tools/24899a73-2733-4079-b91b-6f1015249f8b/). Add the ZIP directly in Chrome or extract D50_ORIG.MID for manual installation. [D-FIFTY file guide](https://github.com/photogeen/maschine-vst-d-fifty#personal-sound-library)
@@ -39,7 +43,7 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 
 ### Interactive PANEL · once for all instruments
 
-Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.2/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.3/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open `Setup.html` from the shared PANEL ZIP on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.

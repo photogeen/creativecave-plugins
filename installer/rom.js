@@ -6,7 +6,7 @@ export async function unpack(inputs){
   const files=new Map()
   let total=0
   function add(f){
-    if(!/\.(bin|syx|mid|midi|txt)$/i.test(f.name)||f.name.startsWith('.'))return
+    if(!/\.(bin|syx|mid|midi|txt|bnk|pcb|gz|low)$/i.test(f.name)||f.name.startsWith('.'))return
     check((total+=f.size)<=limit,'Max. 260 MiB')
     const key=f.name.toLowerCase()
     if(['readme.txt','nl2soundcards.txt'].includes(key))return
@@ -28,7 +28,7 @@ export async function unpack(inputs){
       const path=text.decode(buf.subarray(p+46,p+46+u(p+28)))
       const name=path.split('/').pop()
       p+=46+u(q+28)+u(q+30)+u(q+32)
-      if(!/\.(bin|syx|mid|midi|txt)$/i.test(name)||name.startsWith('.')||path.includes('__MACOSX'))continue
+      if(!/\.(bin|syx|mid|midi|txt|bnk|pcb|gz|low)$/i.test(name)||name.startsWith('.')||path.includes('__MACOSX'))continue
       const h=n(q+42),start=h+30+u(h+26)+u(h+28),size=n(q+24)
       check(n(h)===0x04034b50&&!(u(q+8)&1)&&[0,8].includes(u(q+10))&&size<=16*1024*1024&&total+size<=limit,'Unsupported ZIP · '+name)
       let data=buf.subarray(start,start+n(q+20))
@@ -89,6 +89,78 @@ function d50Bank(b){
 export async function prepare(root,name,inputs,t){
   const files=await unpack(inputs),out={}
   const required=t('Fehlt oder ungültig','Missing or invalid')+' · '
+  if(name==='Profit-08'&&inputs.length){
+    const src=[...files.values()].filter(f=>/\.syx$/i.test(f.name)&&f.size===256*446)
+    check(src.length===1,required+"Prophet '08 · 256 programs (.syx)")
+    const data=await bytes(src[0]),dest=new Uint8Array(256*384),seen=new Set()
+    for(let i=0;i<data.length;i+=446){
+      const id=data[i+4]*128+data[i+5]
+      check(data[i]===240&&data[i+1]===1&&data[i+2]===35&&data[i+3]===2&&data[i+4]<2&&data[i+5]<128&&data[i+445]===247&&!seen.has(id)&&data.subarray(i+6,i+445).every(v=>v<128),required+"Prophet '08 SysEx")
+      seen.add(id)
+      let k=id*384
+      for(let j=i+6;j<i+445;j+=8){
+        for(let l=0;l<7&&j+l+1<i+445;l++)dest[k++]=data[j+l+1]|(((data[j]>>l)&1)<<7)
+      }
+    }
+    out[base(name)+'factory.dat']=dest
+  }
+  if(name==='SQ80'&&inputs.length){
+    const dir=base(name)+'sq80/'
+    const dumps=new Map()
+    for(const f of files.values())if(f.size===65536||f.size===32768){
+      const b=await bytes(f)
+      dumps.set(crc(b),b)
+    }
+    if(dumps.size){
+      const os=dumps.get(0x97ecd9a0)
+      check(os,required+'sq80rom.low')
+      const sums=[0xdffd538c,0x9be8cceb,0x4937c6f7,0x0f917d40]
+      sums.forEach((sum,i)=>{
+        const wave=dumps.get(sum)
+        check(wave&&wave.length===65536,required+(2202+i)+'.bin')
+        out[dir+'wave'+i+'.bin']=wave
+      })
+      // Convert the owner's OS table to the DOC register layout used by ESQUE80.
+      let map=''
+      for(let w=0;w<75;w++){
+        map+='W '+w+'\n'
+        for(let k=0;k<16;k++){
+          const p=0x14b0+4*os[0x1000+w*16+k],r=os[p+1]
+          const reg=(r&63)|((r&64)<<1)|((r&128)>>1)
+          map+=['K',k,os[p],reg,(os[p+2]<<24)>>24,os[p+3]].join(' ')+'\n'
+        }
+      }
+      out[dir+'waves.txt']=new TextEncoder().encode(map)
+    }
+    const disk=[...files.values()].find(f=>/\.gz$/i.test(f.name))
+    if(disk){
+      const b=new Uint8Array(901130)
+      let i=0
+      for await(const chunk of disk.stream().pipeThrough(new DecompressionStream('gzip'))){
+        check(i+chunk.length<=b.length,required+'VSD-2')
+        b.set(chunk,i);i+=chunk.length
+      }
+      check(i===b.length&&crc(b)===0xdbd51927,required+'VSD-2')
+      const patches=new Uint8Array(8160),start=10+64*11264
+      patches.set(b.subarray(start+4096,start+5120))
+      patches.set(b.subarray(start+11264,start+11264+3056),1024)
+      patches.set(b.subarray(start,start+4080),4080)
+      out[dir+'presets.pcb']=patches
+    }else if(files.has('presets.pcb')){
+      const data=await bytes(files.get('presets.pcb'))
+      check(data.length===8160,required+'presets.pcb')
+      out[dir+'presets.pcb']=data
+    }else if(files.has('internals.bnk')||files.has('essntial_1.bnk')){
+      const patches=new Uint8Array(8160)
+      for(const [j,key] of ['internals.bnk','essntial_1.bnk'].entries()){
+        const f=files.get(key)
+        check(f?.size===4080,required+key)
+        patches.set(await bytes(f),4080*j)
+      }
+      out[dir+'presets.pcb']=patches
+    }
+    check(Object.keys(out).length,required+'SQ80')
+  }
   if(name==='MINI-JV'){
     const saved=await file(root,romRoot+'catalog.tsv')
     if(saved&&!inputs.length){

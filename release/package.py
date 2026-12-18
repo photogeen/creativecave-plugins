@@ -69,6 +69,9 @@ def release(item, html, output):
    Update PANEL for the FX page. ECO bypasses the TS-12 effects. Older projects
    load with Original effects. Select ECO and save to reduce CPU use.
 ''' if name=='soniq-TS12' else ''}
+{'''   Optional SQ80 waves and banks or Prophet 08 programs can be added in the
+   Chrome installer. See Source/README.md. Starter sounds need no extra files.
+''' if name in ('SQ80','Profit-08') else ''}
 PANEL / once per card for all instruments
 For shared PANEL updates see https://photogeen.github.io/creativecave-plugins/
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,

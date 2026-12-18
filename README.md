@@ -1,6 +1,6 @@
 # CreativeCave Plugins
 
-CreativeCave ports instruments by [rommix0](https://github.com/rommix0), [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
+CreativeCave ports instruments by [Lichthaus](https://github.com/lichthaus), [eldontyrellcorp](https://github.com/eldontyrellcorp), [sunskiefer](https://github.com/sunskiefer), [rommix0](https://github.com/rommix0), [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
 
 [Install with Chrome](https://photogeen.github.io/creativecave-plugins/installer/) · [Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)
 
@@ -100,6 +100,46 @@ A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and 
 
 **180 programs · 3 pages · Own OS 3.10 and wave ROMs required** · AGPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soniq-ts12/releases/download/v0.1.4/soniq-TS12-0.1.4-MaschinePlus.zip) · [Original project](https://github.com/rommix0/ensoniq-ts-reborn)
 
+## [Profit-5](https://github.com/photogeen/maschine-vst-profit-5)
+
+[![Profit-5 panel](images/Profit-5.png)](https://github.com/photogeen/maschine-vst-profit-5)
+
+Play a Prophet-5-style voice with two oscillators, hard sync and Poly-Mod. Switch between Rev 2 and Rev 4 voicings or add vintage drift.
+
+**38 programs · 8 pages · ECO default** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-profit-5/releases/download/v0.1.0/Profit-5-0.1.0-MaschinePlus.zip) · [Original project](https://github.com/sd88me/mpc-vst-profit5)
+
+## [Ju-08](https://github.com/photogeen/maschine-vst-ju-08)
+
+[![Ju-08 panel](images/Ju-08.png)](https://github.com/photogeen/maschine-vst-ju-08)
+
+A Jupiter-8-style synth with two oscillators, cross modulation, sync and an arpeggiator. Shape the filter and both envelopes with the on-screen faders.
+
+**64 patches · 8 groups · 8 pages** · MIT · [Download SD ZIP](https://github.com/photogeen/maschine-vst-ju-08/releases/download/v0.1.0/Ju-08-0.1.0-MaschinePlus.zip) · [Original project](https://github.com/eldontyrellcorp/mpc-plugin-ju08)
+
+## [MS-20XXL](https://github.com/photogeen/maschine-vst-ms-20xxl)
+
+[![MS-20XXL panel](images/MS-20XXL.png)](https://github.com/photogeen/maschine-vst-ms-20xxl)
+
+Sweep the two resonant filters together or route a modulation source to a new destination. Includes both filter revisions and an SQ-10-style sequencer.
+
+**63 patches · 13 pages · 28 patch outputs** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-ms-20xxl/releases/download/v0.1.0/MS-20XXL-0.1.0-MaschinePlus.zip) · [Original project](https://github.com/sunskiefer/MS20XXL)
+
+## [SQ80](https://github.com/photogeen/maschine-vst-sq80)
+
+[![SQ80 panel](images/SQ80.png)](https://github.com/photogeen/maschine-vst-sq80)
+
+Blend three digital oscillators with a resonant low-pass filter, four envelopes and three LFOs. Add your own SQ-80 waves and two program banks independently.
+
+**6 starters or 80 programs · 13 pages** · MIT · [Download SD ZIP](https://github.com/photogeen/maschine-vst-sq80/releases/download/v0.1.0/SQ80-0.1.0-MaschinePlus.zip) · [Original project](https://github.com/lichthaus/mpc-vst-esque80)
+
+## [Profit-08](https://github.com/photogeen/maschine-vst-profit-08)
+
+[![Profit-08 panel](images/Profit-08.png)](https://github.com/photogeen/maschine-vst-profit-08)
+
+Play Prophet ’08 programs with two oscillator sections, four LFOs and a gated sequencer. Load both banks from the Sequential factory download in Chrome.
+
+**16 starters or 256 programs · 14 pages** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-profit-08/releases/download/v0.1.0/Profit-08-0.1.0-MaschinePlus.zip) · [Original project](https://github.com/sd88me/mpc-vst-profit8)
+
 ## Installation
 
 **Maschine+ · NativeOS 2.4 · Maschine 3.7.3**
@@ -125,6 +165,10 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
+**SQ80** starts with six programs and synthesized waves. For the original waves, add your own SQ80 archive with the OS low ROM and chips 2202–2205 in Chrome. For 80 programs add the VSD-2 disk dump or both banks. [SQ80 file guide](https://github.com/photogeen/maschine-vst-sq80#optional-sq-80-files)
+
+**Profit-08** starts with 16 sounds. Add the [Sequential Prophet ’08 factory ZIP](https://sequential.com/support/download/prophet-08-sounds/) in Chrome to load 256 programs. Restart after changing banks. [Profit-08 file guide](https://github.com/photogeen/maschine-vst-profit-08#optional-prophet-08-factory-sounds)
+
 **soniq-TS12** requires two TS-12 OS 3.10 ROMs and the four wave ROMs. Chrome recognizes the six files by checksum. Update PANEL for the FX page. New instances start in ECO. Saved instances may retain two pages and the original effects. If FX is missing or does not open, load soniq-TS12 from the instrument list in a new empty Sound slot. [ROM list and controls](https://github.com/photogeen/maschine-vst-soniq-ts12#installation)
 
 **D-FIFTY** requires your IC30 and IC29 PCM dumps and a D-50 bank. Download the [64 factory patches from Roland](https://www.roland.com/us/support/by_product/all/general_apps_tools/24899a73-2733-4079-b91b-6f1015249f8b/). Add the ZIP directly in Chrome or extract D50_ORIG.MID for manual installation. [D-FIFTY file guide](https://github.com/photogeen/maschine-vst-d-fifty#personal-sound-library)
@@ -141,7 +185,7 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 
 ### Interactive PANEL · once for all instruments
 
-Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.2/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.3/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open `Setup.html` from the shared PANEL ZIP on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
