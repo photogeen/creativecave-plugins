@@ -58,9 +58,11 @@ def release(item, html, output):
    Optional Plus+1 board files go in the separate Resources/Plus1 folder.
    See Source/README.md for the seven filenames. Restart after adding files.
 ''' if name=='M-ONE' else ''}
-{'''   D-FIFTY includes 16 sounds. For optional PCM and patch banks, place your
-   IC30 and IC29 files in D-FIFTY.vst3/Contents/Resources/ROMs and your .mid
-   or .syx banks in Resources/Banks. See Source/README.md for details.
+{'''   D-FIFTY requires PCM and a D-50 bank. Get the factory bank from Roland.
+   https://www.roland.com/us/support/by_product/all/general_apps_tools/24899a73-2733-4079-b91b-6f1015249f8b/
+   Extract D50_ORIG.MID into Resources/Banks. Place your
+   IC30 and IC29 files in D-FIFTY.vst3/Contents/Resources/ROMs.
+   See Source/README.md for details.
 ''' if name=='D-FIFTY' else ''}
 PANEL / once per card for all instruments
 Update older panels once using this setup for D-FIFTY support.

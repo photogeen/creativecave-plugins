@@ -101,10 +101,10 @@
   },
   {
     "name": "D-FIFTY",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "kind": "Linear arithmetic synth · preview",
-    "desc": "A port of Michi71’s PicoFaceD5. Layer two tones, shape four partials or split the keyboard. Add your own D-50 PCM dumps and browse imported patches by name.",
-    "spec": "16 built-in sounds · 7 pages · Optional PCM and SysEx",
+    "desc": "A port of Michi71’s PicoFaceD5. Load the 64 factory patches from Roland or your own D-50 banks. Layer two tones and edit four partials across seven pages.",
+    "spec": "Own IC30 + IC29 PCM dumps and D-50 bank required",
     "license": "GPL-3.0-or-later",
     "url": "https://github.com/photogeen/maschine-vst-d-fifty",
     "src": "https://github.com/Michi71/PicoVintageSynthCollection/tree/main/instruments/PicoFaceD5"

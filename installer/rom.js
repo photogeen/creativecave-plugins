@@ -52,6 +52,40 @@ async function existing(root,path){
   if(d)for await(const h of d.values())if(h.kind==='file'&&!h.name.startsWith('.'))arr.push(await h.getFile())
   return arr
 }
+// Mirror D-FIFTY's DT1 memory writes. Require a complete 448-byte patch.
+function d50Bank(b){
+  const memory=new Uint8Array(64*448).fill(255)
+  const midi=b.length>14&&text.decode(b.subarray(0,4))==='MThd'
+  for(let i=0;i<b.length;i++){
+    if(b[i]!==240)continue
+    let j=i+1,end=j
+    if(midi){
+      let len=0
+      while(j<b.length&&j-i<=4){
+        const c=b[j++];len=len*128+(c&127)
+        if(c<128)break
+      }
+      end=j+len
+    }else{
+      while(end<b.length&&b[end]<128)end++
+      end++
+    }
+    if(end>b.length||end<j+10||b[end-1]!==247||b[j]!==65||b[j+2]!==20||b[j+3]!==18)continue
+    let sum=0
+    for(let k=j+4;k<end-1;k++){
+      if(b[k]>127){sum=1;break}
+      sum+=b[k]
+    }
+    if(sum&127)continue
+    const offset=(b[j+4]-2)*16384+b[j+5]*128+b[j+6]
+    if(offset>=0&&offset<memory.length)memory.set(b.subarray(j+7,Math.min(end-2,j+7+memory.length-offset)),offset)
+    i=end-1
+  }
+  for(let i=0;i<memory.length;i+=448){
+    if(memory[i+138]<=6&&memory[i+330]<=6&&memory[i+402]<=8&&memory[i+414]<=31&&!memory.subarray(i,i+448).includes(255))return true
+  }
+  return false
+}
 export async function prepare(root,name,inputs,t){
   const files=await unpack(inputs),out={}
   const required=t('Fehlt oder ungültig','Missing or invalid')+' · '
@@ -87,8 +121,13 @@ export async function prepare(root,name,inputs,t){
       const label=files.get(key.replace(/\.[^.]+$/,'.txt'))
       if(label)out[p.replace(/\.[^.]+$/,'.txt')]=await bytes(label)
     }
-  }else if(name==='D-FIFTY'&&inputs.length){
+  }else if(name==='D-FIFTY'){
     const r=base(name)+'ROMs/',disk=await existing(root,r)
+    const banks=await existing(root,base(name)+'Banks/')
+    let hasBank=false
+    for(const f of banks){
+      if(/\.(syx|mid|midi)$/i.test(f.name)&&f.size<=4194304&&d50Bank(await bytes(f))){hasBank=true;break}
+    }
     const chips=new Map()
     const accept=(id,data,saved)=>{
       if(!chips.has(id))chips.set(id,data)
@@ -99,9 +138,10 @@ export async function prepare(root,name,inputs,t){
       if(!saved&&/\.(syx|mid|midi)$/i.test(f.name)){
         check(f.size<=4194304,required+f.name)
         const data=await bytes(f)
-        check(data.some((x,i)=>x===65&&data[i+2]===20&&data[i+3]===18&&data[i+4]===2),required+'D-50 DT1 · '+f.name)
+        check(d50Bank(data),required+'D-50 DT1 · '+f.name)
         const path=base(name)+'Banks/'+f.name.replace(/[^\w. +()-]/g,'_')
         check(!out[path],required+f.name)
+        hasBank=true
         out[path]=data
         continue
       }
@@ -110,6 +150,7 @@ export async function prepare(root,name,inputs,t){
       let data=await bytes(f)
       if(data.length===524288&&data.subarray(0,262144).every((v,i)=>v===data[i+262144]))data=data.slice(0,262144)
       const id=new Map([[0xccba4e46,'IC22'],[0x1461c0fb,'IC30'],[0xe50599bf,'IC29']]).get(crc(data))
+      if(id==='IC22')continue
       if(id)accept(id,data,saved)
       else if(data.length===524288&&crc(data)===0xe2aed2d9){
         accept('IC30',data.slice(0,262144),saved)
@@ -117,6 +158,7 @@ export async function prepare(root,name,inputs,t){
       }else check(saved,required+f.name)
     }
     for(const id of ['IC30','IC29'])check(chips.has(id),required+id+'.bin')
+    check(hasBank,required+'D-50 Factory Patches (.zip, .mid, .syx)')
   }else if(name==='M-ONE'){
     const r=base(name)+'ROMs/',disk=await existing(root,r)
     const all=[...disk,...files.values()]

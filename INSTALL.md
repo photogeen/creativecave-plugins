@@ -8,7 +8,7 @@
 
 1. Save your project and back up your SD card. For interactive panels, choose **Settings → System → Advanced → Custom Resources → EXPORT** once on Maschine+. Skip this step if you only want the standard controls.
 2. Connect the SD card to the computer. Choose **Native Instruments** on the card and allow Chrome to edit this folder. Select instruments. **All without ROMs** selects all instruments that work without extra files.
-3. For MINI-JV, NODALRED2X or M-ONE, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
+3. For MINI-JV, NODALRED2X, M-ONE or D-FIFTY, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
 
 The installer compares installed binaries with the available builds. Select a different version to install the listed release. Selecting an installed instrument checks and repairs its files. **Uninstall** removes matching files for the current version and keeps shared controls, ROMs and additional presets. Files being replaced or removed are backed up in `Native Instruments/CreativeCave Backups`. Keep backups private. If necessary, unzip the backup and merge its Native Instruments folder onto the card. Check other custom overlays before updating PANEL.
@@ -21,7 +21,7 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
-**D-FIFTY** includes 16 sounds. Add your own IC30 and IC29 PCM files to unlock 47 attack programs and load D-50 banks from .mid or .syx files. IC22 firmware 1.06 is optional for wave names. [D-FIFTY file guide](https://github.com/photogeen/maschine-vst-d-fifty#personal-sound-library)
+**D-FIFTY** requires your IC30 and IC29 PCM dumps and a D-50 bank. Download the [64 factory patches from Roland](https://www.roland.com/us/support/by_product/all/general_apps_tools/24899a73-2733-4079-b91b-6f1015249f8b/). Add the ZIP directly in Chrome or extract D50_ORIG.MID for manual installation. [D-FIFTY file guide](https://github.com/photogeen/maschine-vst-d-fifty#personal-sound-library)
 
 **M-ONE** requires your own Rev 19 OS pair, PCM and coefficient ROMs and an M1 ALL DATA dump. The optional Plus+1 files go in a separate folder. [M-ONE setup and filenames](https://github.com/photogeen/maschine-vst-m-one#install).
 
