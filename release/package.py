@@ -69,7 +69,7 @@ def release(item, html, output):
    Wait for firmware startup and use one instance initially. High CPU usage.
 ''' if name=='soniq-TS12' else ''}
 PANEL / once per card for all instruments
-Run this setup after copying the artwork to enable the updated controls.
+Update older panels once using this setup for soniq-TS12 support.
 Choose Custom Resources > EXPORT. Open Setup.html locally in a desktop browser,
 select the exported Built-in/3.7.3 folder and prepare the setup ZIP.
 With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.

@@ -45,17 +45,10 @@ function panelInfo(){
  $('export').hidden=!!root
  report('hint',base.length?t('Export 3.7.3 gefunden. Die grafische Bedienung wird automatisch eingerichtet.','3.7.3 export found. Graphical controls will be configured automatically.'):t('Optional für die grafische Bedienung. Ohne Export funktionieren die Standardregler. Für PANEL den Ordner Native Instruments/Maschine Resources/Built-in/3.7.3 '+(root?'exportieren und die Karte erneut wählen.':'unten auswählen.'),'Optional for graphical controls. Standard controls work without an export. For PANEL, '+(root?'export on Maschine+ and reconnect the card.':'choose Native Instruments/Maschine Resources/Built-in/3.7.3 below.')))
 }
-const newPanels=['M-ONE','D-FIFTY','soniq-TS12']
 async function scan(dir=root,list=items){
  for(const i of list){
    const f=await file(dir,i.binary)
    i.state=!f?'new':f.size<16000000&&await sha(await bytes(f))===i.sha?'current':'other'
-   i.panelUpdate=false
-   if(i.state==='current'&&newPanels.includes(i.name)){
-     const [path,size,digest]=i.chunks.flatMap(c=>c.files).find(([p])=>p.endsWith('/MST_plugin_v2.png'))
-     const thumb=await file(dir,path)
-     i.panelUpdate=!thumb||thumb.size!==size||await sha(await bytes(thumb))!==digest
-   }
  }
 }
 function draw(){
@@ -70,7 +63,7 @@ function draw(){
   q('a').href=i.url+'/tree/'+i.commit
   q('a').textContent=t('Quellcode ↗','Source ↗')
   q('a').title=i.license
-  q('span').textContent=[i.version,i.panelUpdate?t('PANEL-Update','PANEL update'):i.state==='current'?t('Installiert','Installed'):i.state==='other'?t('Andere Version','Different version'):Math.ceil(i.chunks.reduce((a,c)=>a+c.size,0)/1e6)+' MB',personal.has(i.name)?t('Eigene ROMs','Own ROMs'):null,i.name==='MINI-JV'?t('Nur privat','Non-commercial'):null].filter(Boolean).join(' · ')
+  q('span').textContent=[i.version,i.state==='current'?t('Installiert','Installed'):i.state==='other'?t('Andere Version','Different version'):Math.ceil(i.chunks.reduce((a,c)=>a+c.size,0)/1e6)+' MB',personal.has(i.name)?t('Eigene ROMs','Own ROMs'):null,i.name==='MINI-JV'?t('Nur privat','Non-commercial'):null].filter(Boolean).join(' · ')
   const box=q('input')
   box.checked=selected.has(i.name)
   box.disabled=remove&&i.state!=='current'
@@ -128,7 +121,6 @@ function summary(){
  $('explain').textContent=remove?t('Nur unveränderte Dateien der aktuellen Version werden entfernt. Eigene ROMs, zusätzliche Presets und das gemeinsame PANEL bleiben.','Only unmodified files of the current version will be removed. Personal ROMs, additional presets and shared PANEL files stay.'):root?t('Geänderte Dateien werden vor dem Ersetzen unter Native Instruments/CreativeCave Backups gesichert.','Files to be replaced are backed up in Native Instruments/CreativeCave Backups.')+(selected.size&&$('panel').checked?t(' Das gemeinsame PANEL wird aktualisiert. Andere eigene Anpassungen der gleichen Systemdateien können dabei ersetzt werden.',' The shared PANEL will be updated. Other customizations of the same host files may be replaced.'):''):t('ZIP entpacken und „Native Instruments“ mit dem Ordner auf der SD-Karte zusammenführen. Niemals den gesamten Ordner ersetzen.','Unzip and merge Native Instruments with the folder on your SD card. Never replace the entire folder.')
  $('go').textContent=remove?t('Sichern und deinstallieren','Back up and uninstall'):root?t('Auf SD-Karte installieren','Install on SD card'):t('ZIP erstellen','Build ZIP')
  $('go').disabled=!selected.size
- if(!remove&&!$('panel').checked&&chosen.some(i=>newPanels.includes(i.name)))$('explain').textContent+=t(' Für die neuen Grafiken auch PANEL aktualisieren.',' Update PANEL too for the new artwork.')
  if(!root&&$('panel').checked&&!selected.has('MINI-JV'))$('explain').textContent+=t(' Bestehende MINI-JV-Namensliste? Nutze den direkten SD-Zugriff, damit sie erhalten bleibt.',' Already use MINI-JV? Use direct SD access to keep its patch names.')
 }
 function mode(del,keep=false){

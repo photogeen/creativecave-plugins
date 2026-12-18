@@ -11,8 +11,6 @@
 3. For MINI-JV, NODALRED2X, M-ONE, D-FIFTY or soniq-TS12, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
 
-For the updated M-ONE, D-FIFTY and soniq-TS12 artwork, select the instruments you own and enable PANEL. Use the latest Setup.html and the corresponding instrument ZIPs for manual updates. The VST3 binaries are unchanged.
-
 The installer compares installed binaries with the available builds. Select a different version to install the listed release. Selecting an installed instrument checks and repairs its files. **Uninstall** removes matching files for the current version and keeps shared controls, ROMs and additional presets. Files being replaced or removed are backed up in `Native Instruments/CreativeCave Backups`. Keep backups private. If necessary, unzip the backup and merge its Native Instruments folder onto the card. Check other custom overlays before updating PANEL.
 
 If Chrome cannot write to your card, choose **Create ZIP instead**. Select the exported Built-in/3.7.3 folder for PANEL, then merge the generated ZIP as below. Keep generated ZIPs private. The installer retrieves public packages from this site and processes personal files locally. Source and licence links are provided for each instrument.

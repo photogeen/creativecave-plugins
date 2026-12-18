@@ -1966,25 +1966,12 @@ function PanelPage:setPanel(Key)
     NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or Key=="jupe6p1" or Key=="dexedp1" or Key=="oxzygenp1" or Key=="dfiftyp1" or Key=="soniqts12p1" or Key=="monep1" or Key=="nodalred2xp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
     local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or (string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp"))
-    -- A shared PANEL update can precede the matching instrument artwork.
-    -- Keep older installations on their original strips and value coordinates.
-    local valueY,controlY,widgetKey=202,73,Key
-    local folder,marker
-    if Key:match("^monep") then folder,marker="MOne","select" valueY,controlY=40,76
-    elseif Key:match("^dfiftyp") then folder,marker="DFifty","stick" valueY=201
-    elseif Key:match("^soniqts12p") then folder,marker="SoniqTS12","wheel" valueY,controlY=64,102 end
-    if folder and io and io.open then
-        local path="/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/"
-        local ok,file=pcall(io.open,path..folder.."/"..marker..".png","rb")
-        if ok and file then file:close()
-        elseif ok then widgetKey="legacy"..Key valueY,controlY=202,73 end
-    end
     local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
     for Index = 1, 8 do
         local X = COLUMN_WIDTH * ((Index - 1) % 4) + COLUMN_WIDTH / 2
         self.Values[Index]:setPos(X - Width / 2, HEAD_HEIGHT + (JN and 206 or JV and 88 or VALUE_Y))
-        if (string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) then self.Values[Index]:setPos(X-50,HEAD_HEIGHT+valueY) end
-        self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + ((string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) and controlY or JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
+        if (string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) then self.Values[Index]:setPos(X-50,HEAD_HEIGHT+202) end
+        self.Knobs[Index]:setPos(X - ((JV or JN) and 55 or KNOB_SIZE / 2), HEAD_HEIGHT + ((string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp")) and 73 or JN and 66 or JV and 120 or KNOB_Y - KNOB_SIZE / 2))
     end
     self:updateScreenButtons(true)
     self.Frames = {}
@@ -1994,8 +1981,8 @@ function PanelPage:setPanel(Key)
         self.Backgrounds[Side]:setAttribute(ATTR_PANEL, Key)
     end
     for Index = 1, 8 do
-        self.Knobs[Index]:setAttribute(ATTR_PANEL, widgetKey)
-        self.Values[Index]:setAttribute(ATTR_PANEL, widgetKey)
+        self.Knobs[Index]:setAttribute(ATTR_PANEL, Key)
+        self.Values[Index]:setAttribute(ATTR_PANEL, Key)
     end
 
 end
@@ -2254,7 +2241,6 @@ function PanelPage:updateKnobs()
                 Text=stBankLabel(self,bank,total)
             else
                 local slot=number(Param,size-1)
-                if size==60 then Frame=math.floor(slot*63/59+.5) end
                 local n,label=Text:match("^(%d+) (.+)$")
                 if tonumber(n)==slot then
                     self.STPrograms=self.STPrograms or {}

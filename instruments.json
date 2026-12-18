@@ -91,7 +91,7 @@
   },
   {
     "name": "M-ONE",
-    "version": "0.1.2",
+    "version": "0.1.1",
     "kind": "PCM workstation · preview",
     "desc": "Browse M1 programs and layered combinations by name. Adjust the filter, envelopes and both effects from five panel pages. The optional Plus+1 board adds 200 sounds.",
     "spec": "210 sounds · 410 with Plus+1 · Own ROMs required",
@@ -101,7 +101,7 @@
   },
   {
     "name": "D-FIFTY",
-    "version": "0.1.2",
+    "version": "0.1.1",
     "kind": "Linear arithmetic synth · preview",
     "desc": "A port of Michi71’s PicoFaceD5. Load the 64 factory patches from Roland or your own D-50 banks. Layer two tones and edit four partials across seven pages.",
     "spec": "Own IC30 + IC29 PCM dumps and D-50 bank required",
@@ -111,7 +111,7 @@
   },
   {
     "name": "soniq-TS12",
-    "version": "0.1.1",
+    "version": "0.1.0",
     "kind": "TS-12 workstation · preview",
     "desc": "A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and shape the sound with pressure, patch switches and stereo controls. CPU intensive.",
     "spec": "180 programs · 2 pages · Own OS 3.10 and wave ROMs required",
