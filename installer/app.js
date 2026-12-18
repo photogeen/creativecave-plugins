@@ -6,7 +6,7 @@ const de=(new URLSearchParams(location.search).get('lang')||navigator.language).
 const t=(a,b)=>de?a:b
 document.documentElement.lang=t('de','en')
 const language=new URL(location.href);language.searchParams.set('lang',t('en','de'));$('language').href=language.href
-const direct=!!window.showDirectoryPicker
+const direct=()=>typeof window.showDirectoryPicker==='function'
 let root=null,base=[],items=[],common=[],remove=false,busy=false
 const selected=new Set(),uploads=new Map()
 const personal=new Map([
@@ -18,7 +18,8 @@ const copy={
  lead:t('Instrumente für deine Maschine+ direkt auf die Karte kopieren. Eigene ROMs und Projekte bleiben auf deinem Rechner oder deiner Karte.','Install instruments directly on your Maschine+ card. Your ROMs and projects stay on your computer or card.'),
  one:t('SD-Karte verbinden','Connect your SD card'),two:t('Instrumente auswählen','Choose instruments'),three:t('Auswahl prüfen','Review selection'),
  how:t('Speichere dein Projekt und sichere die Karte. Für die grafischen Panels wähle einmal auf Maschine+ Settings → System → Advanced → Custom Resources → EXPORT. Verbinde die SD-Karte mit dem Computer und wähle darauf den Ordner „Native Instruments“.','Save your project and back up your card. For graphical panels, first use Settings → System → Advanced → Custom Resources → EXPORT on Maschine+. Connect the SD card to your computer and select its “Native Instruments” folder.'),
- pick:t('Ordner auswählen','Choose folder'),offline:t('Stattdessen ZIP erstellen','Create ZIP instead'),
+ pick:t('SD-Karte auswählen','Choose SD card'),offline:t('ZIP erstellen','Create ZIP'),
+ switch:t('Zur SD-Karte wechseln','Switch to SD card'),copyURL:t('Link für Chrome kopieren','Copy link for Chrome'),
  easy:t('Alle ohne ROMs','All without ROMs'),clear:t('Auswahl leeren','Clear selection'),remove:t('Deinstallieren','Uninstall'),
  back:t('← Zur Galerie','← Gallery'),help:t('Anleitung & Lizenzen ↗','Guide & licenses ↗'),
  protect:t('Eigene Dateien kannst du als ZIP oder einzeln hinzufügen. Bereits installierte ROMs und Presets bleiben erhalten.','Add personal files as ZIPs or individual files. Installed ROMs and presets are preserved.'),
@@ -27,7 +28,7 @@ for(const [id,value] of Object.entries(copy))$(id).textContent=value
 function report(id,msg,error=false){$(id).textContent=msg;$(id).classList.toggle('error',error)}
 function lock(on){
  busy=on
- for(const el of ['step2','options','pick','offline','language','go'])$(el).inert=on
+ for(const el of ['step2','options','pick','offline','language','go','switch'])$(el).inert=on
  document.body.classList.toggle('busy',on)
  window.onbeforeunload=on?e=>{e.preventDefault();e.returnValue=''}:null
 }
@@ -42,9 +43,9 @@ function panelInfo(){
  $('export').hidden=!!root
  report('hint',base.length?t('Export 3.7.3 gefunden. Die grafische Bedienung wird automatisch eingerichtet.','3.7.3 export found. Graphical controls will be configured automatically.'):t('Optional für die grafische Bedienung. Ohne Export funktionieren die Standardregler. Für PANEL den Ordner Native Instruments/Maschine Resources/Built-in/3.7.3 '+(root?'exportieren und die Karte erneut wählen.':'unten auswählen.'),'Optional for graphical controls. Standard controls work without an export. For PANEL, '+(root?'export on Maschine+ and reconnect the card.':'choose Native Instruments/Maschine Resources/Built-in/3.7.3 below.')))
 }
-async function scan(){
- for(const i of items){
-   const f=await file(root,i.binary)
+async function scan(dir=root,list=items){
+ for(const i of list){
+   const f=await file(dir,i.binary)
    i.state=!f?'new':f.size<16000000&&await sha(await bytes(f))===i.sha?'current':'other'
  }
 }
@@ -114,8 +115,8 @@ function summary(){
  $('go').disabled=!selected.size
  if(!root&&$('panel').checked&&!selected.has('MINI-JV'))$('explain').textContent+=t(' Bestehende MINI-JV-Namensliste? Nutze den direkten SD-Zugriff, damit sie erhalten bleibt.',' Already use MINI-JV? Use direct SD access to keep its patch names.')
 }
-function mode(del){
- remove=del;selected.clear()
+function mode(del,keep=false){
+ remove=del;if(!keep)selected.clear()
  $('remove').textContent=remove?t('Zurück zur Installation','Back to installation'):copy.remove
  $('remove').classList.toggle('active',remove)
  $('easy').hidden=remove
@@ -126,30 +127,58 @@ function mode(del){
 async function connect(handle){
  lock(true)
  try{
-   $('step2').hidden=$('step3').hidden=$('options').hidden=true
-   root=null;base=[];uploads.clear();reset()
+   const first=$('step2').hidden
+   const nextBase=[],nextItems=items.map(i=>({...i}))
+   let nextRoot=null
    if(handle){
-     root=handle.name===NI.slice(0,-1)?handle:await handle.getDirectoryHandle(NI.slice(0,-1)).catch(()=>null)
-     check(root,t('Wähle den Ordner „Native Instruments“ auf der SD-Karte.','Choose the Native Instruments folder on the SD card.'))
+     nextRoot=handle.name===NI.slice(0,-1)?handle:await handle.getDirectoryHandle(NI.slice(0,-1)).catch(()=>null)
+     check(nextRoot,t('Wähle den Ordner „Native Instruments“ auf der SD-Karte.','Choose the Native Instruments folder on the SD card.'))
      for(const path of Object.keys(assets.patches)){
-       const f=await file(root,builtin+path)
-       if(!f){base=[];break}
-       base.push({webkitRelativePath:builtin+path,size:f.size,text:()=>f.text()})
+       const f=await file(nextRoot,builtin+path)
+       if(!f){nextBase.length=0;break}
+       nextBase.push({webkitRelativePath:builtin+path,size:f.size,text:()=>f.text()})
      }
    }
-   await scan()
+   await scan(nextRoot,nextItems)
+   // Commit the mode switch only after the new folder has been validated.
+   if(root&&nextRoot&&!await root.isSameEntry(nextRoot))uploads.clear()
+   root=nextRoot;base=nextBase;items=nextItems
+   $('pick').textContent=root?t('SD-Karte wechseln','Change SD card'):copy.pick
+   $('switch').hidden=!!root
+   $('offline').disabled=!root
+   $('offline').textContent=root?copy.offline:t('ZIP-Modus aktiv','ZIP mode active')
+   $('offline').classList.toggle('link',!!root)
+   $('pick').classList.remove('link')
+   $('support').hidden=direct()
+   $('copyURL').hidden=direct()
    report('card',root?t('Verbunden · ','Connected · ')+handle.name+' · '+items.filter(i=>i.state!=='new').length+t(' installiert',' installed'):t('ZIP-Modus · Kein Direktzugriff auf die SD-Karte','ZIP mode · No direct card access'))
    $('remove').hidden=!root||!items.some(i=>i.state==='current')
    $('step2').hidden=$('step3').hidden=false
    $('export').value=''
-   panelInfo();mode(false)
    const target=new URLSearchParams(location.search).get('instrument')
-   if(items.some(i=>i.name===target)){selected.add(target);draw()}
- }catch(e){report('card',e.message,true)}finally{lock(false)}
+   if(first&&items.some(i=>i.name===target))selected.add(target)
+   panelInfo();mode(false,!remove)
+ }catch(e){report('card',e.message,true);$('card').scrollIntoView({block:'center'})}finally{lock(false)}
 }
-$('pick').onclick=async()=>{
- try{await connect(await window.showDirectoryPicker({id:'creativecave',mode:'readwrite'}))}
- catch(e){if(e.name!=='AbortError')report('card',e.message,true)}
+function helpSD(){
+ report('support',t('Dieser Browser erlaubt hier keinen direkten Ordnerzugriff. Öffne den Link direkt in Google Chrome auf deinem Mac oder PC. Du kannst auch hier eine ZIP erstellen.','Direct folder access is unavailable here. Open this link directly in Google Chrome on your Mac or PC, or create a ZIP here.'))
+ $('support').hidden=$('copyURL').hidden=false
+}
+$('copyURL').onclick=async()=>{
+ try{await navigator.clipboard.writeText(location.href);$('copyURL').textContent=t('Link kopiert','Link copied')}
+ catch{report('support',location.href)}
+}
+$('switch').onclick=$('pick').onclick=async()=>{
+ if(!direct()){helpSD();$('support').scrollIntoView({block:'center'});return}
+ try{
+   const handle=await window.showDirectoryPicker({id:'creativecave',mode:'readwrite'})
+   await connect(handle)
+   if(root)$('card').scrollIntoView({block:'center'})
+ }catch(e){
+   if(e.name==='AbortError')return
+   if(e.name==='SecurityError'||e.name==='NotAllowedError')helpSD()
+   report('card',e.message,true);$('card').scrollIntoView({block:'center'})
+ }
 }
 $('offline').onclick=()=>connect(null)
 $('export').onchange=()=>{base=[...$('export').files];panelInfo();summary()}
@@ -241,10 +270,6 @@ try{
  const r=await fetch('catalog.json',{cache:'no-cache'})
  check(r.ok,'Catalog · HTTP '+r.status)
  ;({items,common}=await r.json())
- $('pick').disabled=false
- if(!direct){
-   $('pick').hidden=$('offline').hidden=true
-   $('how').textContent=t('Für direkten SD-Zugriff nutze Chrome auf deinem Computer. Hier kannst du ein ZIP erstellen.','For direct SD access use desktop Chrome. Here you can create a ZIP.')
-   await connect(null)
- }
+ $('pick').disabled=$('offline').disabled=false
+ if(!direct())helpSD()
 }catch(e){report('card',e.message,true);$('offline').disabled=true}
