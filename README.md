@@ -96,9 +96,9 @@ A port of Michi71’s PicoFaceD5. Load the 64 factory patches from Roland or you
 
 [![soniq-TS12 panel](images/soniq-TS12.png)](https://github.com/photogeen/maschine-vst-soniq-ts12)
 
-A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and shape the sound with pressure, patch switches and stereo controls. CPU intensive.
+A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and shape the sound with pressure, patch switches and stereo controls. ECO saves CPU. Switch on the original effects from the FX page.
 
-**180 programs · 2 pages · Own OS 3.10 and wave ROMs required** · AGPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soniq-ts12/releases/download/v0.1.2/soniq-TS12-0.1.2-MaschinePlus.zip) · [Original project](https://github.com/rommix0/ensoniq-ts-reborn)
+**180 programs · 3 pages · Own OS 3.10 and wave ROMs required** · AGPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soniq-ts12/releases/download/v0.1.3/soniq-TS12-0.1.3-MaschinePlus.zip) · [Original project](https://github.com/rommix0/ensoniq-ts-reborn)
 
 ## Installation
 
@@ -125,7 +125,7 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.
 
-**soniq-TS12** requires two TS-12 OS 3.10 ROMs and the four wave ROMs. Chrome recognizes the six files by checksum. Allow several seconds for startup and try one instance first due to high CPU use. [ROM list and controls](https://github.com/photogeen/maschine-vst-soniq-ts12#installation)
+**soniq-TS12** requires two TS-12 OS 3.10 ROMs and the four wave ROMs. Chrome recognizes the six files by checksum. Update PANEL for the FX page. New instances start in ECO. Older projects retain the original effects until you switch to ECO and save. [ROM list and controls](https://github.com/photogeen/maschine-vst-soniq-ts12#installation)
 
 **D-FIFTY** requires your IC30 and IC29 PCM dumps and a D-50 bank. Download the [64 factory patches from Roland](https://www.roland.com/us/support/by_product/all/general_apps_tools/24899a73-2733-4079-b91b-6f1015249f8b/). Add the ZIP directly in Chrome or extract D50_ORIG.MID for manual installation. [D-FIFTY file guide](https://github.com/photogeen/maschine-vst-d-fifty#personal-sound-library)
 
@@ -141,7 +141,7 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 
 ### Interactive PANEL · once for all instruments
 
-Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.1/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.2/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open `Setup.html` from the shared PANEL ZIP on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.

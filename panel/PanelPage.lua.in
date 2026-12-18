@@ -120,7 +120,7 @@ function PanelPage:__init(Controller)
         end
         if PanelPage.getFocusPanel()=="soniqts12" then
             local n=NI.DATA.ParameterCache.getFocusPage(App)+1
-            if n+Inc>=1 and n+Inc<=2 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
+            if n+Inc>=1 and n+Inc<=3 then NI.DATA.ParameterCache.advanceFocusPage(App,Inc>0) end
             return
         end
         if PanelPage.getFocusPanel()=="mone" then
@@ -1353,7 +1353,7 @@ function PanelPage:dfTurn(i,inc)
     self:dfDraw()
 end
 
-local STGroups={2,3}
+local STGroups={2,3,4}
 local stRows
 local function stRead()
     if not io or not io.open then return end
@@ -2013,7 +2013,7 @@ function PanelPage:setPanel(Key)
     end
     if Key=="soniqts12" then
         local pg=NI.DATA.ParameterCache.getFocusPage(App)+1
-        if pg>2 then focus(1) pg=1 end
+        if pg>3 then focus(1) pg=1 end
         Key="soniqts12p"..pg
         if pg==1 and Key~=self.Panel then stRefresh(self) end
     end
@@ -2175,7 +2175,7 @@ function PanelPage:updateScreenButtons(ForceUpdate)
     local ST=tonumber(string.match(self.Panel or "","^soniqts12p(%d+)$"))
     if ST then
         Page=STGroups[ST]
-        Names={"BACK","PLAY","SHAPE","","","","",""}
+        Names={"BACK","PLAY","SHAPE","FX","","","",""}
     end
     local MO=tonumber(string.match(self.Panel or "","^monep(%d+)$"))
     if MO then
@@ -2501,9 +2501,9 @@ function PanelPage:onScreenButton(Index, Pressed)
         end
         return
     end
-    if Index>=2 and Index<=3 and PanelPage.getFocusPanel()=="soniqts12" then
+    if Index>=2 and Index<=4 and PanelPage.getFocusPanel()=="soniqts12" then
         if Pressed then
-            local pages={1,1,2}
+            local pages={1,1,2,3}
             local goal=pages[Index]
             local now=NI.DATA.ParameterCache.getFocusPage(App)+1
             if STGroups[now]==Index and STGroups[now+1]==Index then goal=now+1 end

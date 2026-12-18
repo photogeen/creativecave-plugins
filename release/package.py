@@ -66,7 +66,8 @@ def release(item, html, output):
 ''' if name=='D-FIFTY' else ''}
 {'''   soniq-TS12 requires TS-12 OS 3.10 (two files) and four wave ROMs.
    See Source/README.md for filenames under Contents/Resources/roms.
-   Wait for firmware startup and use one instance initially. High CPU usage.
+   Update PANEL for the FX page. ECO bypasses the TS-12 effects. Older projects
+   load with Original effects. Select ECO and save to reduce CPU use.
 ''' if name=='soniq-TS12' else ''}
 PANEL / once per card for all instruments
 For shared PANEL updates see https://photogeen.github.io/creativecave-plugins/
