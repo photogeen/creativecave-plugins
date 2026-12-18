@@ -1,0 +1,118 @@
+import {NI,romRoot,crc,check,text,assemble} from './setup.js'
+import {file,folder,bytes} from './card.js'
+const limit=260*1024*1024
+// Process only recognized data in memory. Never use ZIP paths as SD paths.
+export async function unpack(inputs){
+  const files=new Map()
+  let total=0
+  function add(f){
+    if(!/\.(bin|syx|mid|midi|txt)$/i.test(f.name)||f.name.startsWith('.'))return
+    check((total+=f.size)<=limit,'Max. 260 MiB')
+    const key=f.name.toLowerCase()
+    if(['readme.txt','nl2soundcards.txt'].includes(key))return
+    check(!files.has(key),'Duplicate · '+f.name)
+    files.set(key,f)
+  }
+  for(const input of inputs){
+    if(!/\.zip$/i.test(input.name)){add(input);continue}
+    check(input.size<=limit,'Max. 260 MiB')
+    const buf=await bytes(input),v=new DataView(buf.buffer)
+    const u=i=>v.getUint16(i,true),n=i=>v.getUint32(i,true)
+    let e=buf.length-22
+    while(e>=0&&e>buf.length-65558&&n(e)!==0x06054b50)e--
+    check(e>=0&&n(e)===0x06054b50&&u(e+10)<4096,'Invalid ZIP')
+    let p=n(e+16)
+    for(let j=0;j<u(e+10);j++){
+      check(n(p)===0x02014b50,'Invalid ZIP entry')
+      const q=p
+      const path=text.decode(buf.subarray(p+46,p+46+u(p+28)))
+      const name=path.split('/').pop()
+      p+=46+u(q+28)+u(q+30)+u(q+32)
+      if(!/\.(bin|syx|mid|midi|txt)$/i.test(name)||name.startsWith('.')||path.includes('__MACOSX'))continue
+      const h=n(q+42),start=h+30+u(h+26)+u(h+28),size=n(q+24)
+      check(n(h)===0x04034b50&&!(u(q+8)&1)&&[0,8].includes(u(q+10))&&size<=16*1024*1024&&total+size<=limit,'Unsupported ZIP · '+name)
+      let data=buf.subarray(start,start+n(q+20))
+      if(u(q+10)===8){
+        const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
+        data=new Uint8Array(size);let offset=0
+        for await(const part of stream){check(offset+part.length<=size,'ZIP size');data.set(part,offset);offset+=part.length}
+        check(offset===size,'ZIP size')
+      }
+      check(data.length===size&&crc(data)===n(q+16),'ZIP checksum · '+name)
+      add(new File([data],name))
+    }
+  }
+  return files
+}
+const base=name=>NI+'VST/'+name+'.vst3/Contents/Resources/'
+const board={'u201.bin':0x19fc1c37,'u202.bin':0xbb272f7e,'u203.bin':0x65eb825d,'u204.bin':0xff8d6307,'plus+1_lsb.bin':0x13a2add2,'plus+1_msb.bin':0xce6d8473,'plus+1_prog_card.bin':0xc31b3bce}
+async function existing(root,path){
+  const arr=[]
+  const d=root&&await folder(root,path)
+  if(d)for await(const h of d.values())if(h.kind==='file'&&!h.name.startsWith('.'))arr.push(await h.getFile())
+  return arr
+}
+export async function prepare(root,name,inputs,t){
+  const files=await unpack(inputs),out={}
+  const required=t('Fehlt oder ungültig','Missing or invalid')+' · '
+  if(name==='MINI-JV'){
+    const saved=await file(root,romRoot+'catalog.tsv')
+    if(saved&&!inputs.length){
+      for(const k of ['rom1','rom2','waverom1','waverom2','nvram'])check(await file(root,romRoot+'jv880_'+k+'.bin'),required+k)
+      return out
+    }
+    check(!saved,t('Bestehende JV-Bänke geschützt. Für ein Update die Dateiauswahl leeren.','Existing JV banks protected. Clear the file selection to update.'))
+    const list=[...files.values()].filter(f=>/^(jv880_|SR-JV80-|rd500_).*\.bin$/i.test(f.name))
+    check(list.length,required+'JV-880')
+    const built=await assemble([],list)
+    for(const [p,b] of Object.entries(built))if(p.startsWith(romRoot))out[p]=b
+  }else if(name==='NODALRED2X'){
+    const dest=base(name)+'roms/'
+    const installed=(await existing(root,dest)).filter(f=>/\.bin$/i.test(f.name)&&f.size===524288)
+    const valid=async f=>text.decode(await bytes(f)).includes('nr2\x00nL2\x00')
+    if(installed.length)check(await valid(installed[0]),required+'Nord Lead 2X')
+    const matches=[...files.values()].filter(f=>/\.bin$/i.test(f.name)&&f.size===524288&&!/lead[-_ ]?[12][-_ ]|^ic\d+/i.test(f.name))
+    if(!installed.length){
+      const genuine=[]
+      for(const f of matches)if(await valid(f))genuine.push(f)
+      check(genuine.length===1,required+'Nord Lead 2X · 512 KiB')
+      out[dest+'nord_lead_2x.bin']=await bytes(genuine[0])
+    }
+    for(const [key,f] of files){
+      if(!/\.(syx|mid|midi)$/i.test(key)||/pf\.mid$/i.test(key))continue
+      const data=await bytes(f)
+      if(!data.some((x,i)=>x===240&&data[i+1]===51)&&text.decode(data.slice(0,4))!=='MThd')continue
+      const p=base(name)+'banks/'+f.name.replace(/[^\w. +()-]/g,'_')
+      out[p]=data
+      const label=files.get(key.replace(/\.[^.]+$/,'.txt'))
+      if(label)out[p.replace(/\.[^.]+$/,'.txt')]=await bytes(label)
+    }
+  }else if(name==='M-ONE'){
+    const r=base(name)+'ROMs/',disk=await existing(root,r)
+    const all=[...disk,...files.values()]
+    const ic=(n,size)=>all.find(f=>new RegExp('(?:^|[^a-z0-9])ic'+n+'(?:[^0-9]|$)','i').test(f.name)&&f.size===size)
+    for(const n of [23,32,30,36,37,38,39,40,41,42,43]){
+      const size=n>=36?524288:65536
+      const f=ic(n,size)||(n===30&&(ic(20,size)||ic(26,size)))
+      check(f,required+'IC'+n+'.bin')
+      if(!disk.includes(f))out[r+'IC'+n+'.bin']=await bytes(f)
+    }
+    const os=await Promise.all([32,23].map(n=>bytes(ic(n,65536))))
+    const piano='Piano     '
+    check([...piano].every((x,i)=>os[i%2][(0x1df3c+i)>>1]===x.charCodeAt(0)),required+'M1 Rev 19')
+    const syx=all.find(f=>/\.syx$/i.test(f.name)&&f.size>=31512)
+    check(syx,required+'M1 ALL DATA .syx')
+    const a=await bytes(syx)
+    check(a[0]===240&&a[1]===66&&(a[2]&240)===48&&a[3]===25&&a[4]===80&&a.indexOf(247,8)>=31512,required+'M1 ALL DATA .syx')
+    if(!disk.includes(syx))out[r+'M1preld.syx']=a
+    if(Object.keys(board).some(k=>files.has(k))){
+      check(Object.keys(board).every(k=>files.has(k)),required+Object.keys(board).filter(k=>!files.has(k)).join(', '))
+      for(const [key,sum] of Object.entries(board)){
+        const b=await bytes(files.get(key))
+        check(crc(b)===sum,required+key)
+        out[base(name)+'Plus1/'+key.replace(/^u/,'U')]=b
+      }
+    }
+  }
+  return out
+}

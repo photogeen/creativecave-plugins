@@ -5,7 +5,7 @@ from pathlib import Path
 os.chdir(Path(__file__).resolve().parent)
 items=json.loads(Path('instruments.json').read_text())
 cards=[]
-rows=['# CreativeCave Plugins','CreativeCave ports MPC and Force instruments by [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.','[Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)']
+rows=['# CreativeCave Plugins','CreativeCave ports MPC and Force instruments by [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.','[Install with Chrome](https://photogeen.github.io/creativecave-plugins/installer/) · [Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)']
 for n,item in enumerate(items,1):
     name=item['name']
     image=f'images/{name}.png'
@@ -22,6 +22,6 @@ for n,item in enumerate(items,1):
 <a class="screen" href="{url}">
 <img class="instrument" width="480" height="172" src="{instrument}"{srcset} alt="{name} instrument">
 <img width="960" height="237" src="{image}" alt="{name} dual-display panel"></a>
-<footer><span>v{version} · {license}</span><div><a href="{src}">Source ↗</a><a href="{url}">Guide ↗</a><a class="zip" href="{download}">SD ZIP ↓</a></div></footer></article>''').format(index=n,image=image,srcset=srcset,instrument=instrument,download=download,**data))
+<footer><span>v{version} · {license}</span><div><a href="{src}">Source ↗</a><a href="{url}">Guide ↗</a><a href="{download}">SD ZIP ↓</a><a class="zip" href="installer/?instrument={name}">Install →</a></div></footer></article>''').format(index=n,image=image,srcset=srcset,instrument=instrument,download=download,**data))
 Path('index.html').write_text(Path('template.html').read_text().replace('<!-- instruments -->','\n'.join(cards)))
 Path('README.md').write_text('\n\n'.join(rows)+'\n\n'+Path('INSTALL.md').read_text())

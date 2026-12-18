@@ -2,6 +2,21 @@
 
 **Maschine+ · NativeOS 2.4 · Maschine 3.7.3**
 
+### Install with Chrome
+
+[Open the web installer](https://photogeen.github.io/creativecave-plugins/installer/) on your computer. The installer uses German or English and lets you switch languages.
+
+1. Save your project and back up your SD card. For interactive panels, choose **Settings → System → Advanced → Custom Resources → EXPORT** once on Maschine+. Skip this step if you only want the standard controls.
+2. Connect the SD card to the computer. Choose **Native Instruments** on the card and allow Chrome to edit this folder. Select instruments. **All without ROMs** selects seven that work without extra files.
+3. For MINI-JV, NODALRED2X or M-ONE, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
+4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
+
+The installer compares installed binaries with the available builds. Select a different version to install the listed release. Selecting an installed instrument checks and repairs its files. **Uninstall** removes matching files for the current version and keeps shared controls, ROMs and additional presets. Files being replaced or removed are backed up in `Native Instruments/CreativeCave Backups`. Keep backups private. If necessary, unzip the backup and merge its Native Instruments folder onto the card. Check other custom overlays before updating PANEL.
+
+If Chrome cannot write to your card, choose **Create ZIP instead**. Select the exported Built-in/3.7.3 folder for PANEL, then merge the generated ZIP as below. Keep generated ZIPs private. The installer retrieves public packages from this site and processes personal files locally. Source and licence links are provided for each instrument.
+
+### Manual installation
+
 1. Download the **MaschinePlus.zip** asset from Releases and unzip it on your computer. Save your project and back up your SD card.
 2. Merge the included **Native Instruments** folder into the SD card root. On macOS, use **Merge** or copy the contents into the matching folders. Never replace the entire existing folder.
 3. On Maschine+, enable **Settings → System → Advanced → Custom VSTs → RESCAN**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**.

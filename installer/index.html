@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>CreativeCave · Maschine+ Installer</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script></head>
+<body><main>
+<nav><a href="../" class="brand"><svg width="35" height="30" viewBox="0 0 35 30" aria-hidden="true"><path d="M2 25V15A15 13 0 0 1 32 15V25H25V15A8 7 0 0 0 9 15V25ZM15 25V15A2 2 0 0 1 19 15V25Z" fill="currentColor"/></svg>CreativeCave</a><a id="language" href="?lang=de">Deutsch</a></nav>
+<header><small>MASCHINE+ &nbsp; / &nbsp; NativeOS 2.4 &nbsp; / &nbsp; Maschine 3.7.3</small>
+<h1 id="title">SD card installer</h1><p id="lead"></p></header>
+<noscript>Enable JavaScript or <a href="../">download the SD ZIPs</a>.</noscript>
+<section><h2><i>1</i><span id="one"></span></h2>
+<p id="how"></p><div class="actions"><button id="pick" disabled>Choose folder</button><button id="offline" class="link"></button></div>
+<p id="card" role="status"></p><div id="options" hidden><label class="line"><input type="checkbox" id="panel"> Interactive PANEL</label>
+<p id="hint"></p><input id="export" type="file" webkitdirectory multiple hidden>
+</div></section>
+<section id="step2" hidden><h2><i>2</i><span id="two"></span></h2>
+<div class="actions"><button class="link" id="easy"></button><button class="link" id="clear"></button><button class="link" id="remove"></button></div>
+<div id="items"></div><div id="private"></div>
+<p id="protect"></p></section>
+<section id="step3" hidden><h2><i>3</i><span id="three"></span></h2>
+<strong id="summary"></strong><p id="explain"></p>
+<button id="go" disabled></button> <a id="save" class="button" hidden></a>
+<progress id="progress" max="100" value="0" hidden></progress>
+<p id="status" role="status"></p><p id="backup"></p>
+<div id="done" hidden><h3 id="finish"></h3><ol id="after"></ol></div>
+</section>
+<footer><a href="../" id="back"></a><a href="https://github.com/photogeen/creativecave-plugins#installation" id="help"></a></footer>
+</main></body></html>
