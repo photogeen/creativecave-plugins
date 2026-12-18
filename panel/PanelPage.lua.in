@@ -1255,7 +1255,7 @@ function PanelPage:dfFollow()
 end
 function PanelPage:dfTurn(i,inc)
     self:dfOpen(i,false)
-    local step=(i==1 and .04 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
+    local step=(i==1 and .02 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
     if self.DFDelta*inc<0 then self.DFDelta=0 end
     self.DFDelta=self.DFDelta+inc
     if math.abs(self.DFDelta)+1e-7<step then return end
@@ -1422,7 +1422,7 @@ function PanelPage:stFollow()
 end
 function PanelPage:stTurn(i,inc)
     self:stOpen(i,false)
-    local step=(i==1 and .04 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
+    local step=(i==1 and .02 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
     if self.STDelta*inc<0 then self.STDelta=0 end
     self.STDelta=self.STDelta+inc
     if math.abs(self.STDelta)+1e-7<step then return end
@@ -1589,7 +1589,7 @@ function PanelPage:moFollow()
 end
 function PanelPage:moTurn(i,inc)
     self:moOpen(i,false)
-    local step=(i==1 and .04 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
+    local step=(i==1 and .02 or .10)*(self.Controller:getShiftPressed() and 2 or 1)
     if self.MODelta*inc<0 then self.MODelta=0 end
     self.MODelta=self.MODelta+inc
     if math.abs(self.MODelta)+1e-7<step then return end

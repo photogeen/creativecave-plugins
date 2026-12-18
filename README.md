@@ -82,7 +82,7 @@ Blend choir vowels with winds, strings or synthesized textures. Add motion with 
 
 Browse M1 programs and layered combinations by name. Adjust the filter, envelopes and both effects from five panel pages. The optional Plus+1 board adds 200 sounds.
 
-**210 sounds · 410 with Plus+1 · Own ROMs required** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-m-one/releases/download/v0.1.1/M-ONE-0.1.1-MaschinePlus.zip) · [Original project](https://github.com/fullbann/mpc-vst-m-one)
+**210 sounds · 410 with Plus+1 · Own ROMs required** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-m-one/releases/download/v0.1.3/M-ONE-0.1.3-MaschinePlus.zip) · [Original project](https://github.com/fullbann/mpc-vst-m-one)
 
 ## [D-FIFTY](https://github.com/photogeen/maschine-vst-d-fifty)
 
@@ -90,7 +90,7 @@ Browse M1 programs and layered combinations by name. Adjust the filter, envelope
 
 A port of Michi71’s PicoFaceD5. Load the 64 factory patches from Roland or your own D-50 banks. Layer two tones and edit four partials across seven pages.
 
-**Own IC30 + IC29 PCM dumps and D-50 bank required** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-d-fifty/releases/download/v0.1.1/D-FIFTY-0.1.1-MaschinePlus.zip) · [Original project](https://github.com/Michi71/PicoVintageSynthCollection/tree/main/instruments/PicoFaceD5)
+**Own IC30 + IC29 PCM dumps and D-50 bank required** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-d-fifty/releases/download/v0.1.3/D-FIFTY-0.1.3-MaschinePlus.zip) · [Original project](https://github.com/Michi71/PicoVintageSynthCollection/tree/main/instruments/PicoFaceD5)
 
 ## [soniq-TS12](https://github.com/photogeen/maschine-vst-soniq-ts12)
 
@@ -98,7 +98,7 @@ A port of Michi71’s PicoFaceD5. Load the 64 factory patches from Roland or you
 
 A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and shape the sound with pressure, patch switches and stereo controls. CPU intensive.
 
-**180 programs · 2 pages · Own OS 3.10 and wave ROMs required** · AGPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soniq-ts12/releases/download/v0.1.0/soniq-TS12-0.1.0-MaschinePlus.zip) · [Original project](https://github.com/rommix0/ensoniq-ts-reborn)
+**180 programs · 2 pages · Own OS 3.10 and wave ROMs required** · AGPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-soniq-ts12/releases/download/v0.1.2/soniq-TS12-0.1.2-MaschinePlus.zip) · [Original project](https://github.com/rommix0/ensoniq-ts-reborn)
 
 ## Installation
 
@@ -112,6 +112,8 @@ A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and 
 2. Connect the SD card to the computer. Choose **Native Instruments** on the card and allow Chrome to edit this folder. Select instruments. **All without ROMs** selects all instruments that work without extra files.
 3. For MINI-JV, NODALRED2X, M-ONE, D-FIFTY or soniq-TS12, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
+
+**BANK sensitivity** · M-ONE, D-FIFTY and soniq-TS12 need half as much encoder travel to change banks. Hold SHIFT for the previous travel. To update the shared controls, select one of these instruments and enable PANEL, even if its audio binary already shows as installed.
 
 The installer compares installed binaries with the available builds. Select a different version to install the listed release. Selecting an installed instrument checks and repairs its files. **Uninstall** removes matching files for the current version and keeps shared controls, ROMs and additional presets. Files being replaced or removed are backed up in `Native Instruments/CreativeCave Backups`. Keep backups private. If necessary, unzip the backup and merge its Native Instruments folder onto the card. Check other custom overlays before updating PANEL.
 
