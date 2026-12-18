@@ -301,7 +301,7 @@ local function move(p,delta,fine,undo)
 end
 -- One nonzero encoder event selects the adjacent bank. SHIFT pairs events.
 -- Use the same normalized positions as the list, including sparse MINI-JV IDs.
-local function bankTurn(self,key,inc,pos,count,map)
+local function bankTurn(self,key,inc,pos,count)
     local params=self.ParameterHandler.Parameters
     local p=params[1]
     if not p or inc==0 or count<2 then return end
@@ -320,23 +320,12 @@ local function bankTurn(self,key,inc,pos,count,map)
     end
     local target=math.max(0,math.min(count-1,pos+dir))
     if target==pos then return end
-    if not map and key~="JN" and key~="OB" and params[2] then
+    if key~="JV" and key~="JN" and key~="OB" and params[2] then
         move(params[2],-128,false,true)
     end
-    local steps=map and 22 or count-1
-    local id=map and map[target+1] or target
-    local setter=NI.DATA.ParameterAccess.setFloatParameter
-    local ok=setter and pcall(setter,App,p,id/steps)
-    self[field]=nil
-    if number(p,steps)==id then return end
-    -- Allow asynchronous writes to settle before using the wheel fallback.
-    self[field]={i=1,param=p,slot=slot,count=count,target=target,tries=0,
-                 wait=ok and 2 or 0}
-end
-local function waiting(f)
-    if not f.wait or f.wait==0 then return false end
-    f.wait=f.wait-1
-    return true
+    -- VST parameters must use the host wheel path. A typed float write
+    -- can crash the native host before Lua can handle the error.
+    self[field]={i=1,param=p,slot=slot,count=count,target=target,tries=0}
 end
 function PanelPage:jvBankFollow()
     local f=self.JVTarget
@@ -348,7 +337,6 @@ function PanelPage:jvBankFollow()
     end
     local diff=hostBank[f.target+1]-number(p,22)
     if diff==0 or f.tries>=24 then self.JVTarget=nil return end
-    if waiting(f) then return end
     f.tries=f.tries+1
     move(p,diff,true,true)
 end
@@ -549,7 +537,6 @@ function PanelPage:jnFollow()
     local params=self.ParameterHandler.Parameters
     local p=params[f.i]
     if f.i==1 and p~=f.param then self.JNTarget=nil return end
-    if waiting(f) then return end
     local pos=jnIndex(params,f.i)
     if pos==f.target or f.tries>=24 then self.JNTarget=nil return end
     local dist=f.target-pos
@@ -647,7 +634,6 @@ function PanelPage:obFollow()
     local params=self.ParameterHandler.Parameters
     local p=params[f.i]
     if f.i==1 and p~=f.param then self.OBTarget=nil return end
-    if waiting(f) then return end
     local pos=obIndex(params,f.i)
     if pos==f.target or f.tries>=24 then self.OBTarget=nil return end
     local dist=f.target-pos
@@ -968,7 +954,6 @@ function PanelPage:dxFollow()
     local params=self.ParameterHandler.Parameters
     local p=params[f.i]
     if f.i==1 and p~=f.param then self.DXTarget=nil return end
-    if waiting(f) then return end
     if not p or not params[1] then self.DXTarget=nil return end
     local pos,count=dxIndex(params,f.i)
     if count~=f.count or f.tries>=32 or pos==f.target then self.DXTarget=nil return end
@@ -1143,7 +1128,6 @@ function PanelPage:oxFollow()
     local params=self.ParameterHandler.Parameters
     local p=params[f.i]
     if f.i==1 and p~=f.param then self.OXTarget=nil return end
-    if waiting(f) then return end
     if not p or not params[1] then self.OXTarget=nil return end
     local pos,count=oxIndex(params,f.i)
     if count~=f.count or f.tries>=32 or pos==f.target then self.OXTarget=nil return end
@@ -1318,7 +1302,6 @@ function PanelPage:dfFollow()
     local params=self.ParameterHandler.Parameters
     local p=params[f.i]
     if f.i==1 and p~=f.param then self.DFTarget=nil return end
-    if waiting(f) then return end
     if not p or not params[1] then self.DFTarget=nil return end
     local pos,count=dfIndex(params,f.i)
     if count~=f.count or f.tries>=32 or pos==f.target then self.DFTarget=nil return end
@@ -1493,7 +1476,6 @@ function PanelPage:stFollow()
     local params=self.ParameterHandler.Parameters
     local p=params[f.i]
     if f.i==1 and p~=f.param then self.STTarget=nil return end
-    if waiting(f) then return end
     if not p or not params[1] then self.STTarget=nil return end
     local pos,count=stIndex(params,f.i)
     if count~=f.count or f.tries>=32 or pos==f.target then self.STTarget=nil return end
@@ -1668,7 +1650,6 @@ function PanelPage:moFollow()
     local params=self.ParameterHandler.Parameters
     local p=params[f.i]
     if f.i==1 and p~=f.param then self.MOTarget=nil return end
-    if waiting(f) then return end
     if not p or not params[1] then self.MOTarget=nil return end
     local pos,count=moIndex(params,f.i)
     if count~=f.count or f.tries>=32 or pos==f.target then self.MOTarget=nil return end
@@ -1848,7 +1829,6 @@ function PanelPage:nrFollow()
     local params=self.ParameterHandler.Parameters
     local p=params[f.i]
     if f.i==1 and p~=f.param then self.NRTarget=nil return end
-    if waiting(f) then return end
     if not p or not params[1] then self.NRTarget=nil return end
     local pos,count=nrIndex(params,f.i)
     if count~=f.count or f.tries>=32 or pos==f.target then self.NRTarget=nil return end
@@ -1972,7 +1952,7 @@ function PanelPage:onScreenEncoder(i,inc)
     if i==1 then
         local p=self.ParameterHandler.Parameters[1]
         if not p then return end
-        bankTurn(self,"JV",inc,listIndex[number(p,22)+1]-1,#installed,hostBank)
+        bankTurn(self,"JV",inc,listIndex[number(p,22)+1]-1,#installed)
         self:jvBankFollow()
         self:jvDraw()
         return
