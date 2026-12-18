@@ -11,7 +11,7 @@
 3. For MINI-JV, NODALRED2X, M-ONE, D-FIFTY or soniq-TS12, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
 
-**BANK sensitivity** · M-ONE, D-FIFTY and soniq-TS12 need half as much encoder travel to change banks. Hold SHIFT for the previous travel. To update the shared controls, select one of these instruments and enable PANEL, even if its audio binary already shows as installed.
+**BANK** · Each nonzero encoder event moves one bank, regardless of how many banks are installed. Hold SHIFT for one bank every two events. PRESET travel stays the same. To update all nine bank selectors, select one installed instrument and enable PANEL.
 
 The installer compares installed binaries with the available builds. Select a different version to install the listed release. Selecting an installed instrument checks and repairs its files. **Uninstall** removes matching files for the current version and keeps shared controls, ROMs and additional presets. Files being replaced or removed are backed up in `Native Instruments/CreativeCave Backups`. Keep backups private. If necessary, unzip the backup and merge its Native Instruments folder onto the card. Check other custom overlays before updating PANEL.
 
@@ -39,9 +39,9 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 
 ### Interactive PANEL · once for all instruments
 
-Run **Setup.html from the soniq-TS12 ZIP** once even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.0/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
-1. Choose **Custom Resources → EXPORT** and open the included `Setup.html` on your computer. It works offline in a current desktop browser. No terminal or Python is required.
+1. Choose **Custom Resources → EXPORT** and open `Setup.html` from the shared PANEL ZIP on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
 3. Click **Prepare SD files → Save ZIP**. Unpack the private ZIP, merge its **Native Instruments** folder onto the card and enable **Custom Resources → RELOAD**. Button 4 opens **PANEL**. Button 1 returns.
 
