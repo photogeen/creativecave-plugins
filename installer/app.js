@@ -1,7 +1,7 @@
-import {inspectPlugin,inspectPanel} from './versions.js?v=banks-1'
-import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js?v=versions-1'
-import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js?v=versions-1'
-import {prepare,requirements,destination} from './rom.js?v=jv-legacy-1'
+import {inspectPlugin,inspectPanel} from './versions.js?v=panel-107'
+import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js?v=panel-107'
+import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js?v=panel-107'
+import {prepare,requirements,destination} from './rom.js?v=panel-107'
 const $=id=>document.getElementById(id)
 const de=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('de')
 const t=(a,b)=>de?a:b
@@ -451,7 +451,7 @@ $('go').onclick=async()=>{
 }
 try{
  check(window.isSecureContext&&window.DecompressionStream,t('Bitte in aktuellem Chrome über HTTPS öffnen.','Open in current Chrome over HTTPS.'))
- const r=await fetch('catalog.json?v=versions-1',{cache:'no-cache'})
+ const r=await fetch('catalog.json?v=panel-107',{cache:'no-cache'})
  check(r.ok,'Catalog · HTTP '+r.status)
  ;({items,common,panel}=await r.json())
  for(const item of items)check(panel?.releases?.[panel.version]&&item.releases?.[item.version]?.binary===item.sha&&item.needsROM===(requirements(item.name).length>0),t('Katalog geändert. Bitte neu laden.','Catalog changed. Please reload.'))

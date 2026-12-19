@@ -153,11 +153,13 @@ Play Prophet ’08 programs with two oscillator sections, four LFOs and a gated 
 3. For MINI-JV, NODALRED2X, M-ONE, D-FIFTY or soniq-TS12, follow **Add required files** under each selected instrument. The checklist shows the destination, file names, sizes and which files are already on your card. Add your own files or ZIPs in the matching box. Files are checked locally. Missing or invalid requirements block the entire selection until corrected or deselected. ZIP mode requires all files because the installer cannot read your card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
 
-### PANEL 1.0.4 · 4D encoder
+### PANEL 1.0.7 · 4D encoder
 
-Open **PANEL** with button 4 and go to the first parameter page. Press the 4D encoder **left for BANK** or **right for PATCH/PRESET**. A green bar under the selected control shows what turning the wheel will change. Each click moves one entry, even with SHIFT held. Instruments with a single selector start on PRESET. The eight touch encoders still work as before.
+PATCH and PRESET respond immediately across all 17 instruments. All twelve instruments with BANK use the same adaptive control. MINI-JV skips cards that are not installed. The BANK knob and 4D encoder use the same bank positions.
 
-**Already installed?** Save your project and back up your card. If the installer detects an older shared PANEL, leave **Interactive PANEL** enabled with no instruments selected and choose **Update PANEL only**. This requires the 3.7.3 export. Alternatively, use the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.4/CreativeCave-PANEL.zip) below. Run **Custom Resources → RELOAD** on Maschine+. One update covers every instrument. Use the latest shared Setup.html if an older instrument ZIP includes a previous version.
+Open **PANEL** with button 4 and go to the first parameter page. Press the 4D encoder **left for BANK** or **right for PATCH/PRESET**. A green bar under the selected control shows what turning the wheel will change. Each click moves one entry, even with SHIFT held. Instruments with a single selector start on PRESET. Turn the corresponding touch encoder to browse directly. Hold SHIFT for finer control on the touch encoders.
+
+**Already installed?** Save your project and back up your card. If the installer detects an older shared PANEL, leave **Interactive PANEL** enabled with no instruments selected and choose **Update PANEL only**. This requires the 3.7.3 export. Alternatively, use the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.7/CreativeCave-PANEL.zip) below. Run **Custom Resources → RELOAD** on Maschine+. One update covers every instrument. Use the latest shared Setup.html if an older instrument ZIP includes a previous version.
 
 ### Check the SD card for updates
 
@@ -197,7 +199,7 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 
 ### Interactive PANEL · once for all instruments
 
-Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.4/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.7/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open `Setup.html` from the shared PANEL ZIP on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.

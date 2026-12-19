@@ -1,5 +1,5 @@
-import {file,bytes,sha} from './card.js?v=versions-1'
-import {custom,enc} from './setup.js?v=versions-1'
+import {file,bytes,sha} from './card.js?v=panel-107'
+import {custom,enc} from './setup.js?v=panel-107'
 
 // Compare numeric version components, so 0.1.10 follows 0.1.9.
 export function compare(a,b){

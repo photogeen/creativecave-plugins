@@ -339,11 +339,12 @@ end
 local function move(p,delta,fine,undo)
     NI.DATA.ParameterAccess.addParameterWheelDelta(App,p,delta,fine,undo)
 end
--- One nonzero encoder event selects the adjacent bank. SHIFT pairs events.
+-- One nonzero encoder event selects the adjacent entry. SHIFT pairs events.
 -- Use the same normalized positions as the list, including sparse MINI-JV IDs.
-local function bankTurn(self,key,inc,pos,count)
+local function selectorTurn(self,key,inc,pos,count,patchIndex,scale)
+    local i=patchIndex or 1
     local params=self.ParameterHandler.Parameters
-    local p=params[1]
+    local p=params[i]
     if not p or inc==0 or count<2 then return end
     local dir=inc>0 and 1 or -1
     local delta=key.."Delta"
@@ -355,30 +356,131 @@ local function bankTurn(self,key,inc,pos,count)
     local slot=NI.DATA.StateHelper.getFocusSlot(App)
     local field=key.."Target"
     local f=self[field]
-    if f and f.slot==slot and f.i==1 and f.count==count and f.param==p then
-        pos=f.target
-    end
-    local target=math.max(0,math.min(count-1,pos+dir))
+    local bank=i==2 and MaschineHelper.getModulatedValueNormalized(params[1]) or nil
+    local pending=f and f.bank==bank and f.slot==slot and f.i==i and f.count==count and f.param==p
+    if pending then pos=f.target end
+    local turns=self.JogSteps or 1
+    local target=math.max(0,math.min(count-1,pos+dir*turns))
     if target==pos then return end
-    if key~="JV" and key~="JN" and key~="OB" and params[2] then
+    if pending then
+        f.target=target
+        f.tries=0
+        return
+    end
+    if not patchIndex and key~="JV" and key~="JN" and key~="OB" and params[2]
+        and (MaschineHelper.getModulatedValueNormalized(params[2]) or 0)>0 then
         move(params[2],-128,false,true)
     end
-    -- VST parameters must use the host wheel path. A typed float write
-    -- can crash the native host before Lua can handle the error.
-    self[field]={i=1,param=p,slot=slot,count=count,target=target,tries=0}
+    local cache=key..(patchIndex and "PatchWheel" or "Wheel")
+    local w=self[cache]
+    if w and (w.param~=p or w.slot~=slot or w.count~=count) then w=nil end
+    -- MINI-JV's fine wheel steps address the fixed 23 original slots.
+    local jvBank=key=="JV" and not patchIndex
+    self[field]={i=i,param=p,slot=slot,count=count,target=target,tries=0,
+                 bank=bank,patch=patchIndex~=nil,scale=scale,cache=cache,encoder=w and w.encoder,unit=w and w.unit,
+                 gain=w and w.gain or (jvBank and 1/22 or nil),
+                 fine=jvBank or (w and w.fine) or (not w and patchIndex~=nil)}
 end
+local function bankTurn(self,key,inc,pos,count)
+    selectorTurn(self,key,inc,pos,count)
+end
+local function patchTurn(self,key,i,inc,pos,count,scale)
+    selectorTurn(self,key,inc,pos,count,i,scale)
+end
+local function patchPreview(self,key,actual)
+    local f=self[key.."Target"]
+    if f and f.patch and f.param==self.ParameterHandler.Parameters[f.i]
+        and f.slot==NI.DATA.StateHelper.getFocusSlot(App) then return f.target end
+    return actual
+end
+local function bankPreview(self,key,actual)
+    local f=self[key.."Target"]
+    if f and not f.patch and f.i==1 and f.param==self.ParameterHandler.Parameters[1]
+        and f.slot==NI.DATA.StateHelper.getFocusSlot(App) then return f.target end
+    return actual
+end
+-- Start fine for patches and normal for banks. Learn
+-- how far a tick actually moves this slot. A delayed readback must not
+-- trigger more writes for the same in-flight turn.
+local function followSelector(self,key,p,f)
+    if f.bank then
+        local bank=self.ParameterHandler.Parameters[1]
+        if not bank or MaschineHelper.getModulatedValueNormalized(bank)~=f.bank then
+            self[key.."Target"]=nil
+            return
+        end
+    end
+    local jvBank=key=="JV" and not f.patch
+    local scale=f.scale or (jvBank and 22 or f.count-1)
+    local goal=jvBank and hostBank[f.target+1] or f.target
+    local x=MaschineHelper.getModulatedValueNormalized(p) or 0
+    local pos=math.floor(x*scale+.5)
+    local distance=goal/scale-x
+    local field=key.."Target"
+    if f.last then
+        local dx=x-f.last
+        if dx==0 then
+            if self.Ticks-f.sentAt<2*POLL_TICKS then return end
+            f.stalls=(f.stalls or 0)+1
+            if f.patch and f.stalls==2 and f.fine and not f.encoder then
+                f.fine=false
+                f.gain=nil
+                f.last=nil
+                f.stalls=0
+            end
+        else
+            if dx*f.sent>0 and (x>0 and x<1 or math.abs(f.sent)==1) then
+                f.gain=dx/f.sent
+                self[f.cache]={param=p,slot=f.slot,count=f.count,gain=f.gain,fine=f.fine,encoder=f.encoder,unit=f.unit}
+            end
+            f.stalls=0
+            if f.goal==f.target and distance*f.sent<0 and pos~=goal and (not f.fine or f.patch) then
+                -- Some hosts skip a patch even with a fine wheel tick.
+                if f.patch and math.abs(f.sent)==1 then
+                    f.encoder=true
+                    f.unit=(f.unit or .002)*.5
+                end
+                f.fine=true
+                f.gain=nil
+                self[f.cache]=nil
+            end
+        end
+    end
+    if pos==goal or f.tries>=12 then self[field]=nil return end
+    local ticks=1
+    if f.gain then
+        ticks=math.max(1,math.floor(math.abs(distance)/f.gain+.5))
+    elseif f.last then
+        ticks=math.abs(f.sent)*2
+    end
+    if (f.stalls or 0)>1 then ticks=math.max(ticks,math.abs(f.sent)*2) end
+    f.sent=(distance>0 and 1 or -1)*math.min(64,ticks)
+    f.last=x
+    f.goal=f.target
+    f.sentAt=self.Ticks
+    f.tries=f.tries+1
+    if f.encoder then
+        NI.DATA.ParameterAccess.addParameterEncoderDelta(App,p,f.sent*(f.unit or .001),true,true)
+    else
+        move(p,f.sent,f.fine,true)
+    end
+    -- If the host exposes a fractional increment synchronously, correct
+    -- it once now instead of waiting for another 40 ms controller tick.
+    if f.tries==1 then
+        local y=MaschineHelper.getModulatedValueNormalized(p)
+        if y and y~=x then followSelector(self,key,p,f) end
+    end
+end
+
 function PanelPage:jvBankFollow()
     local f=self.JVTarget
     if not f then return end
-    local p=self.ParameterHandler.Parameters[1]
+    local p=self.ParameterHandler.Parameters[f.i]
     if self.Panel~="minijvp1" or f.param~=p or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then
         self.JVTarget=nil
         return
     end
-    local diff=hostBank[f.target+1]-number(p,22)
-    if diff==0 or f.tries>=24 then self.JVTarget=nil return end
-    f.tries=f.tries+1
-    move(p,diff,true,true)
+    followSelector(self,"JV",p,f)
 end
 -- Wheel deltas can be fractions of a parameter step. Measure the actual
 -- response on controller ticks instead of assuming one tick per tone.
@@ -494,7 +596,7 @@ function PanelPage:jvDraw()
     local bank=number(params[1],22)+1
     local isBank=self.JVCap==1
     local items=isBank and installed or catalog[bank]
-    local pos=isBank and listIndex[bank] or math.min(#items,number(params[2],254)+1)
+    local pos=isBank and bankPreview(self,"JV",listIndex[bank]-1)+1 or math.min(#items,patchPreview(self,"JV",number(params[2],254))+1)
     local key=self.JVCap.."/"..bank.."/"..pos
     if key==self.JVLast then return end
     self.JVLast=key
@@ -514,7 +616,7 @@ function PanelPage:jvOpen(i,held)
     self.JVCap=i
     self.JVHold=held or self.JVHold
     self.JVUntil=self.Ticks+35
-    self:jvDraw()
+    if held then self:jvDraw() end
 end
 local JNBanks={"60 A","60 B","106 A","106 B"}
 local JNNames={"A11 Strings 1","A12 Strings 2","A13 Strings 3","A14 Organ 1","A15 Organ 2","A16 Organ 3","A17 Brass","A18 Phase Brass","A21 Piano 1","A22 Piano 2","A23 Celesta","A24 Mellow Piano","A25 Harpsichord 1","A26 Harpsichord 2","A27 Guitar","A28 Synth Harp","A31 Bass 1","A32 Bass 2","A33 Clavichord 1","A34 Clavichord 2","A35 Pizzicato 1","A36 Pizzicato 2","A37 Xylophone","A38 Glockenspiel","A41 Violine","A42 Trumpet","A43 Horn","A44 Tuba","A45 Flute","A46 Clarinet","A47 Oboe","A48 English Horn","A51 Funny Cat","A52 Wah Brass","A53 Phase Combo","A54 Reed 1","A55 Popcorn","A56 Reed 2","A57 Reed 3","A58 PWM Chorus","A61 Synth Organ","A62 Effect Sound 1","A63 Effect Sound 2","A64 Space Harp","A65 Funk","A66 Space Sound 1","A67 Mysterious Inventi.","A68 Space Sound 2","A71 Perc Sound 1","A72 Perc Sound 2","A73 Whistle","A74 Effect Sound 3","A75 UFO","A76 Space Sound 3","A77 Surf","A78 Synth Drum","A81 Init","A82 Init","A83 Init","A84 Init","A85 Init","A86 Init","A87 Init","A88 Init","B11 Low Strings","B12 Mid Strings","B13 High Strings","B14 Staccato Strings","B15 Fanfare Brass","B16 Synth Brass","B17 Mellow Legato Brass","B18 High Brass","B21 Clav I","B22 Clav II","B23 Harpsichord","B24 Honky Tonk","B25 Chime Piano","B26 Space Piano","B27 Pluck I","B28 Pluck II","B31 B-3","B32 C-3","B33 B-3 #2","B34 Drawbar Organ","B35 Combo Organ I","B36 Combo Organ II","B37 Combo Organ III","B38 Pipe Organ","B41 Flute","B42 Clarinet","B43 Solo Trumpet","B44 Oboe","B45 Harmonica","B46 Strum","B47 Flamenco Guitar","B48 Harp","B51 Space Harp","B52 Ethereal","B53 Sweet Sweep","B54 Mellow Sweep","B55 Slow Sweep","B56 Space Sweep","B57 Chunky Chorus","B58 Squonk","B61 Synth Bass","B62 Pedal Bass","B63 String Bass","B64 Funk Bass","B65 Hammer Lead","B66 Duke Lead","B67 Neg Lead","B68 Blip Lead","B71 Wind","B72 Space Chime","B73 Space Swell","B74 Chopper Chord","B75 Lunar Landers","B76 Martian Chord","B77 Vulcan Turbos","B78 The Surge","B81 Init","B82 Init","B83 Init","B84 Init","B85 Init","B86 Init","B87 Init","B88 Init","A11 Brass","A12 Brass Swell","A13 Trumpet","A14 Flutes","A15 Moving Strings","A16 Brass & Strings","A17 Choir","A18 Piano I","A21 Organ I","A22 Organ II","A23 Combo Organ","A24 Calliope","A25 Donald Pluck","A26 Celeste","A27 E Piano I","A28 E Piano II","A31 Clock Chimes","A32 Steel Drums","A33 Xylophone","A34 Brass III","A35 Fanfare","A36 Strings III","A37 Pizzicato","A38 High Strings","A41 Bass Clarinet","A42 English Horn","A43 Brass Ensemble","A44 Guitar","A45 Koto","A46 Dark Pluck","A47 Funky I","A48 Synth Bass I","A51 Lead I","A52 Lead II","A53 Lead III","A54 Funky II","A55 Synth Bass II","A56 Funky III","A57 Thud Wah","A58 Going Up","A61 Piano II","A62 Clav.","A63 Frontier Organ","A64 Snare Drum","A65 Tom Toms","A66 Timpani","A67 Shaker","A68 Synth Pad","A71 Sweep I","A72 Pluck Sweep","A73 Repeater","A74 Sweep II","A75 Pluck Bell","A76 Dark Synth Piano","A77 Sustainer","A78 Wah Release","A81 Gong","A82 Resonance Funk","A83 Drum Booms","A84 Dust Storm","A85 Rocket Men","A86 Hand Claps","A87 FX Sweep","A88 Caverns","B11 Strings","B12 Violin","B13 Chorus Vibes","B14 Organ I","B15 Harpsichord I","B16 Recorder","B17 Perc Pluck","B18 Noise Sweep","B21 Space Chimes","B22 Nylon Guitar","B23 Orchestral Pad","B24 Bright Pluck","B25 Organ Bell","B26 Accordion","B27 FX Rise 1","B28 FX Rise 2","B31 Brass","B32 Helicopter","B33 Lute","B34 Chorus Funk","B35 Tomita","B36 FX Sweep 1","B37 Sharp Reed","B38 Bass Pluck","B41 Resonant Rise","B42 Harpsichord 2","B43 Dark Ensemble","B44 Contact Wah","B45 Noise Sweep 2","B46 Glassy Wah","B47 Phase Ensemble","B48 Chorused Bell","B51 Clav","B52 Organ 2","B53 Bassoon","B54 Auto Noise Sweep","B55 Brass Ensemble","B56 Ethereal","B57 Chorus Bell 2","B58 Blizzard","B61 E Piano Trem","B62 Clarinet","B63 Thunder","B64 Reedy Organ","B65 Flute / Horn","B66 Toy Rhodes","B67 Surf's Up","B68 OW Bass","B71 Piccolo","B72 Melodic Taps","B73 Meow Bass","B74 Violin (high)","B75 High Bells","B76 Rolling Wah","B77 Ping Bell","B78 Brassy Organ","B81 Low Dark Strings","B82 Piccolo Trumpet","B83 Cello","B84 High Strings","B85 Rocket Men","B86 Forbidden Planet","B87 Froggy","B88 Owgan"}
@@ -533,7 +635,7 @@ function PanelPage:jnDraw()
     if self.Panel~="jn106p1" or (not self.JNHeld and self.Ticks>=self.JNUntil) then self:jnHide() return end
     local params=self.ParameterHandler.Parameters
     local bank=jnIndex(params,1)
-    local idx=jnIndex(params,self.JNCap)
+    local idx=self.JNCap==1 and bankPreview(self,"JN",bank) or patchPreview(self,"JN",jnIndex(params,self.JNCap))
     local key=self.JNCap.."/"..bank.."/"..idx
     if key==self.JNLast then return end
     self.JNLast=key
@@ -568,25 +670,15 @@ function PanelPage:jnOpen(i,down)
     self.JNCap=i
     self.JNHeld=down or self.JNHeld
     self.JNUntil=self.Ticks+35
-    self:jnDraw()
+    if down then self:jnDraw() end
 end
 function PanelPage:jnFollow()
     local f=self.JNTarget
     if not f then return end
     if self.Panel~="jn106p1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.JNTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    if f.i==1 and p~=f.param then self.JNTarget=nil return end
-    local pos=jnIndex(params,f.i)
-    if pos==f.target or f.tries>=24 then self.JNTarget=nil return end
-    local dist=f.target-pos
-    local sign=dist>0 and 1 or -1
-    local ticks=f.i==1 and 5 or 1
-    if f.last and f.last==pos then ticks=math.min(f.i==1 and 6 or 2,f.ticks+1) end
-    f.tries=f.tries+1
-    f.ticks=ticks
-    f.last=pos
-    move(p,sign*ticks,f.i==2,true)
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.JNTarget=nil return end
+    followSelector(self,"JN",p,f)
 end
 function PanelPage:jnTurn(i,inc)
     self:jnOpen(i,false)
@@ -598,16 +690,9 @@ function PanelPage:jnTurn(i,inc)
         self:jnDraw()
         return
     end
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.JNDelta*inc<0 then self.JNDelta=0 end
-    self.JNDelta=self.JNDelta+inc
-    if math.abs(self.JNDelta)+1e-7<step then return end
-    local dir=self.JNDelta>0 and 1 or -1
-    self.JNDelta=dir*(math.abs(self.JNDelta)%step)
-    local pos=jnIndex(self.ParameterHandler.Parameters,i)
-    if self.JNTarget and self.JNTarget.i==i then pos=self.JNTarget.target end
-    local target=math.max(0,math.min(63,pos+dir))
-    self.JNTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    local params=self.ParameterHandler.Parameters
+    if not params[1] or not params[i] then return end
+    patchTurn(self,"JN",i,inc,jnIndex(params,i),64)
     self:jnFollow()
     self:jnDraw()
 end
@@ -630,7 +715,7 @@ function PanelPage:obDraw()
     if self.Panel~="obxdp1" or (not self.OBHeld and self.Ticks>=self.OBUntil) then self:obHide() return end
     local params=self.ParameterHandler.Parameters
     local bank=obIndex(params,1)
-    local idx=obIndex(params,self.OBCap)
+    local idx=self.OBCap==1 and bankPreview(self,"OB",bank) or patchPreview(self,"OB",obIndex(params,self.OBCap))
     local key=self.OBCap.."/"..bank.."/"..idx
     if key==self.OBLast then return end
     self.OBLast=key
@@ -665,25 +750,15 @@ function PanelPage:obOpen(i,down)
     self.OBCap=i
     self.OBHeld=down or self.OBHeld
     self.OBUntil=self.Ticks+35
-    self:obDraw()
+    if down then self:obDraw() end
 end
 function PanelPage:obFollow()
     local f=self.OBTarget
     if not f then return end
     if self.Panel~="obxdp1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.OBTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    if f.i==1 and p~=f.param then self.OBTarget=nil return end
-    local pos=obIndex(params,f.i)
-    if pos==f.target or f.tries>=24 then self.OBTarget=nil return end
-    local dist=f.target-pos
-    local sign=dist>0 and 1 or -1
-    local ticks=f.i==1 and 12 or 1
-    if f.last and f.last==pos then ticks=math.min(f.i==1 and 18 or 2,f.ticks+1) end
-    f.tries=f.tries+1
-    f.ticks=ticks
-    f.last=pos
-    move(p,sign*ticks,f.i==2,true)
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.OBTarget=nil return end
+    followSelector(self,"OB",p,f)
 end
 function PanelPage:obTurn(i,inc)
     self:obOpen(i,false)
@@ -695,16 +770,9 @@ function PanelPage:obTurn(i,inc)
         self:obDraw()
         return
     end
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.OBDelta*inc<0 then self.OBDelta=0 end
-    self.OBDelta=self.OBDelta+inc
-    if math.abs(self.OBDelta)+1e-7<step then return end
-    local dir=self.OBDelta>0 and 1 or -1
-    self.OBDelta=dir*(math.abs(self.OBDelta)%step)
-    local pos=obIndex(self.ParameterHandler.Parameters,i)
-    if self.OBTarget and self.OBTarget.i==i then pos=self.OBTarget.target end
-    local target=math.max(0,math.min(63,pos+dir))
-    self.OBTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    local params=self.ParameterHandler.Parameters
+    if not params[1] or not params[i] then return end
+    patchTurn(self,"OB",i,inc,obIndex(params,i),64)
     self:obFollow()
     self:obDraw()
 end
@@ -725,7 +793,7 @@ function PanelPage:shDraw()
     if self.Panel~="soho101p1" or (not self.SHHeld and self.Ticks>=self.SHUntil) then self:shHide() return end
     local params=self.ParameterHandler.Parameters
     local bank=0
-    local idx=shIndex(params,self.SHCap)
+    local idx=patchPreview(self,"SH",shIndex(params,self.SHCap))
     local key=self.SHCap.."/"..bank.."/"..idx
     if key==self.SHLast then return end
     self.SHLast=key
@@ -754,37 +822,21 @@ function PanelPage:shOpen(i,down)
     self.SHCap=i
     self.SHHeld=down or self.SHHeld
     self.SHUntil=self.Ticks+35
-    self:shDraw()
+    if down then self:shDraw() end
 end
 function PanelPage:shFollow()
     local f=self.SHTarget
     if not f then return end
     if self.Panel~="soho101p1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.SHTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    local pos=shIndex(params,f.i)
-    if pos==f.target or f.tries>=24 then self.SHTarget=nil return end
-    local dist=f.target-pos
-    local sign=dist>0 and 1 or -1
-    local ticks=1
-    if f.last and f.last==pos then ticks=math.min(3,f.ticks+1) end
-    f.tries=f.tries+1
-    f.ticks=ticks
-    f.last=pos
-    move(p,sign*ticks,true,true)
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.SHTarget=nil return end
+    followSelector(self,"SH",p,f)
 end
 function PanelPage:shTurn(i,inc)
     self:shOpen(i,false)
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.SHDelta*inc<0 then self.SHDelta=0 end
-    self.SHDelta=self.SHDelta+inc
-    if math.abs(self.SHDelta)+1e-7<step then return end
-    local dir=self.SHDelta>0 and 1 or -1
-    self.SHDelta=dir*(math.abs(self.SHDelta)%step)
-    local pos=shIndex(self.ParameterHandler.Parameters,i)
-    if self.SHTarget and self.SHTarget.i==i then pos=self.SHTarget.target end
-    local target=math.max(0,math.min(55,pos+dir))
-    self.SHTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    local params=self.ParameterHandler.Parameters
+    if not params[1] or not params[i] then return end
+    patchTurn(self,"SH",i,inc,shIndex(params,i),56)
     self:shFollow()
     self:shDraw()
 end
@@ -799,7 +851,7 @@ local function ccLabel(params,i,c,n)
     return c.labels[bank*c.size+n+1]
 end
 function PanelPage:ccHide()
-    self.CCCap=nil self.CCHeld=nil self.CCDelta=0 self.CCTarget=nil
+    self.CCCap=nil self.CCHeld=nil self.CCDelta=0
     if self.CCWidgets then for _,w in pairs(self.CCWidgets) do w:setVisible(false) end end
 end
 function PanelPage:ccDraw()
@@ -809,6 +861,7 @@ function PanelPage:ccDraw()
     local params=self.ParameterHandler.Parameters
     if not params[self.CCCap] or not params[1] then return end
     local pos,count=ccIndex(params,self.CCCap,c)
+    if self.CCCap<c.cap then pos=bankPreview(self,"CC",pos) else pos=patchPreview(self,"CC",pos) end
     if not self.CCWidgets then
         self.CCWidgets={}
         local function add(id,x,y)
@@ -834,9 +887,10 @@ function PanelPage:ccDraw()
 end
 function PanelPage:ccOpen(i,down)
     local c=fivePick(self.Panel,i)
-    if c and c.dynamic and (down or not self.CCCap) then pcall(fiveRead,c) end
+    if c and c.dynamic and #c.labels==0 then pcall(fiveRead,c) end
     if self.CCCap~=i then self:ccHide() end
-    self.CCCap=i self.CCHeld=down or self.CCHeld self.CCUntil=self.Ticks+35 self:ccDraw()
+    self.CCCap=i self.CCHeld=down or self.CCHeld self.CCUntil=self.Ticks+35
+    if down then self:ccDraw() end
 end
 function PanelPage:ccFollow()
     local f=self.CCTarget
@@ -844,13 +898,7 @@ function PanelPage:ccFollow()
     local c=fivePick(self.Panel,f.i)
     local params=self.ParameterHandler.Parameters
     if not c or not params[f.i] or f.param~=params[f.i] or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.CCTarget=nil return end
-    local pos,count=ccIndex(params,f.i,c)
-    if pos==f.target or count~=f.count or f.tries>=24 then self.CCTarget=nil return end
-    local dir=pos<f.target and 1 or -1
-    f.tries=f.tries+1
-    f.stall=f.last==pos and f.stall+1 or 0
-    f.last=pos
-    move(params[f.i],dir*(1+math.min(2,f.stall)),f.stall<3,true)
+    followSelector(self,"CC",params[f.i],f)
 end
 function PanelPage:ccTurn(i,inc,c)
     self:ccOpen(i,false)
@@ -858,16 +906,7 @@ function PanelPage:ccTurn(i,inc,c)
     if not params[i] then return end
     local pos,count=ccIndex(params,i,c)
     if i<c.cap then bankTurn(self,"CC",inc,pos,count)
-    else
-        local step=self.Controller:getShiftPressed() and .20 or .10
-        if self.CCDelta*inc<0 then self.CCDelta=0 end
-        self.CCDelta=self.CCDelta+inc
-        if math.abs(self.CCDelta)+1e-7<step then return end
-        local dir=self.CCDelta>0 and 1 or -1
-        self.CCDelta=dir*math.max(0,math.abs(self.CCDelta)-math.floor((math.abs(self.CCDelta)+1e-7)/step)*step)
-        if self.CCTarget and self.CCTarget.i==i then pos=self.CCTarget.target end
-        self.CCTarget={target=math.max(0,math.min(count-1,pos+dir)),param=params[i],slot=NI.DATA.StateHelper.getFocusSlot(App),i=i,count=count,tries=0}
-    end
+    else patchTurn(self,"CC",i,inc,pos,count) end
     self:ccFollow() self:ccDraw()
 end
 
@@ -889,7 +928,7 @@ function PanelPage:juDraw()
     if self.Panel~="jupe6p1" or (not self.JUHeld and self.Ticks>=self.JUUntil) then self:juHide() return end
     local params=self.ParameterHandler.Parameters
     local bank=0
-    local idx=juIndex(params,self.JUCap)
+    local idx=patchPreview(self,"JU",juIndex(params,self.JUCap))
     local key=self.JUCap.."/"..bank.."/"..idx
     if key==self.JULast then return end
     self.JULast=key
@@ -918,37 +957,21 @@ function PanelPage:juOpen(i,down)
     self.JUCap=i
     self.JUHeld=down or self.JUHeld
     self.JUUntil=self.Ticks+35
-    self:juDraw()
+    if down then self:juDraw() end
 end
 function PanelPage:juFollow()
     local f=self.JUTarget
     if not f then return end
     if self.Panel~="jupe6p1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.JUTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    local pos=juIndex(params,f.i)
-    if pos==f.target or f.tries>=24 then self.JUTarget=nil return end
-    local dist=f.target-pos
-    local sign=dist>0 and 1 or -1
-    local ticks=1
-    if f.last and f.last==pos then ticks=math.min(3,f.ticks+1) end
-    f.tries=f.tries+1
-    f.ticks=ticks
-    f.last=pos
-    move(p,sign*ticks,true,true)
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.JUTarget=nil return end
+    followSelector(self,"JU",p,f)
 end
 function PanelPage:juTurn(i,inc)
     self:juOpen(i,false)
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.JUDelta*inc<0 then self.JUDelta=0 end
-    self.JUDelta=self.JUDelta+inc
-    if math.abs(self.JUDelta)+1e-7<step then return end
-    local dir=self.JUDelta>0 and 1 or -1
-    self.JUDelta=dir*(math.abs(self.JUDelta)%step)
-    local pos=juIndex(self.ParameterHandler.Parameters,i)
-    if self.JUTarget and self.JUTarget.i==i then pos=self.JUTarget.target end
-    local target=math.max(0,math.min(40,pos+dir))
-    self.JUTarget={target=target,i=i,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    local params=self.ParameterHandler.Parameters
+    if not params[1] or not params[i] then return end
+    patchTurn(self,"JU",i,inc,juIndex(params,i),41)
     self:juFollow()
     self:juDraw()
 end
@@ -1029,7 +1052,8 @@ function PanelPage:dxDraw()
     local bank,total,name,size=dxBank(params)
     self.DXBanks=self.DXBanks or {}
     self.DXBanks[bank]=name
-    local idx,count=dxIndex(params,self.DXCap)
+    local idx,count=patchPreview(self,"DX",number(params[2],size-1)),size
+    if self.DXCap==1 then idx,count=bankPreview(self,"DX",bank),total end
     local key=self.DXCap.."/"..bank.."/"..idx.."/"..count
     if key==self.DXLast then return end
     self.DXLast=key
@@ -1061,45 +1085,20 @@ function PanelPage:dxDraw()
     for _,widget in pairs(w) do widget:setVisible(true) end
 end
 function PanelPage:dxOpen(i,down)
-    if down or not self.DXCap then dxRefresh(self) end
-    if self.DXTarget and self.DXTarget.i~=i then self.DXTarget=nil end
+    if not dxRows and (down or not self.DXCap) then dxRefresh(self) end
     if i~=self.DXCap then self.DXDelta=0 self.DXHeld=nil end
     self.DXCap=i
     self.DXHeld=down or self.DXHeld
     self.DXUntil=self.Ticks+35
-    self:dxDraw()
+    if down then self:dxDraw() end
 end
 function PanelPage:dxFollow()
     local f=self.DXTarget
     if not f then return end
     if self.Panel~="dexedp1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.DXTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    if f.i==1 and p~=f.param then self.DXTarget=nil return end
-    if not p or not params[1] then self.DXTarget=nil return end
-    local pos,count=dxIndex(params,f.i)
-    if count~=f.count or f.tries>=32 or pos==f.target then self.DXTarget=nil return end
-    local dir=pos<f.target and 1 or -1
-    -- Fine wheel deltas can round to zero for a stepped VST parameter.
-    -- Watch the raw value: short banks span several VST steps per slot.
-    local raw=MaschineHelper.getModulatedValueNormalized(p) or 0
-    f.stalled=raw==f.raw and f.stalled+1 or 0
-    f.raw=raw
-    f.tries=f.tries+1
-    if f.stalled>=3 or f.coarse then
-        f.coarse=true
-        move(p,dir,false,true)
-    else
-        local ticks=1
-        if f.i==2 and f.last==pos and f.previous and raw~=f.previous then
-            local distance=math.abs(raw-f.target/(count-1))
-            ticks=math.min(8,math.max(1,math.floor(distance*f.ticks/math.abs(raw-f.previous))))
-        elseif f.stalled>0 then ticks=f.stalled+1 end
-        f.last=pos
-        f.previous=raw
-        f.ticks=ticks
-        move(p,dir*ticks,true,true)
-    end
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.DXTarget=nil return end
+    followSelector(self,"DX",p,f)
 end
 function PanelPage:dxTurn(i,inc)
     self:dxOpen(i,false)
@@ -1111,18 +1110,9 @@ function PanelPage:dxTurn(i,inc)
         self:dxDraw()
         return
     end
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.DXDelta*inc<0 then self.DXDelta=0 end
-    self.DXDelta=self.DXDelta+inc
-    if math.abs(self.DXDelta)+1e-7<step then return end
-    local dir=self.DXDelta>0 and 1 or -1
-    self.DXDelta=dir*math.max(0,math.abs(self.DXDelta)-math.floor((math.abs(self.DXDelta)+1e-7)/step)*step)
     local params=self.ParameterHandler.Parameters
     if not params[1] or not params[i] then return end
-    local pos,count=dxIndex(params,i)
-    if self.DXTarget and self.DXTarget.i==i and self.DXTarget.count==count then pos=self.DXTarget.target end
-    local target=math.max(0,math.min(count-1,pos+dir))
-    self.DXTarget={target=target,i=i,count=count,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    patchTurn(self,"DX",i,inc,dxIndex(params,i))
     self:dxFollow()
     self:dxDraw()
 end
@@ -1203,7 +1193,8 @@ function PanelPage:oxDraw()
     local bank,total,name,size=oxBank(params)
     self.OXBanks=self.OXBanks or {}
     self.OXBanks[bank]=name
-    local idx,count=oxIndex(params,self.OXCap)
+    local idx,count=patchPreview(self,"OX",number(params[2],size-1)),size
+    if self.OXCap==1 then idx,count=bankPreview(self,"OX",bank),total end
     local key=self.OXCap.."/"..bank.."/"..idx.."/"..count
     if key==self.OXLast then return end
     self.OXLast=key
@@ -1235,45 +1226,20 @@ function PanelPage:oxDraw()
     for _,widget in pairs(w) do widget:setVisible(true) end
 end
 function PanelPage:oxOpen(i,down)
-    if down or not self.OXCap then oxRefresh(self) end
-    if self.OXTarget and self.OXTarget.i~=i then self.OXTarget=nil end
+    if not oxRows and (down or not self.OXCap) then oxRefresh(self) end
     if i~=self.OXCap then self.OXDelta=0 self.OXHeld=nil end
     self.OXCap=i
     self.OXHeld=down or self.OXHeld
     self.OXUntil=self.Ticks+35
-    self:oxDraw()
+    if down then self:oxDraw() end
 end
 function PanelPage:oxFollow()
     local f=self.OXTarget
     if not f then return end
     if self.Panel~="oxzygenp1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.OXTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    if f.i==1 and p~=f.param then self.OXTarget=nil return end
-    if not p or not params[1] then self.OXTarget=nil return end
-    local pos,count=oxIndex(params,f.i)
-    if count~=f.count or f.tries>=32 or pos==f.target then self.OXTarget=nil return end
-    local dir=pos<f.target and 1 or -1
-    -- Fine wheel deltas can round to zero for a stepped VST parameter.
-    -- Watch the raw value: short banks span several VST steps per slot.
-    local raw=MaschineHelper.getModulatedValueNormalized(p) or 0
-    f.stalled=raw==f.raw and f.stalled+1 or 0
-    f.raw=raw
-    f.tries=f.tries+1
-    if f.stalled>=3 or f.coarse then
-        f.coarse=true
-        move(p,dir,false,true)
-    else
-        local ticks=1
-        if f.i==2 and f.last==pos and f.previous and raw~=f.previous then
-            local distance=math.abs(raw-f.target/(count-1))
-            ticks=math.min(8,math.max(1,math.floor(distance*f.ticks/math.abs(raw-f.previous))))
-        elseif f.stalled>0 then ticks=f.stalled+1 end
-        f.last=pos
-        f.previous=raw
-        f.ticks=ticks
-        move(p,dir*ticks,true,true)
-    end
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.OXTarget=nil return end
+    followSelector(self,"OX",p,f)
 end
 function PanelPage:oxTurn(i,inc)
     self:oxOpen(i,false)
@@ -1285,18 +1251,9 @@ function PanelPage:oxTurn(i,inc)
         self:oxDraw()
         return
     end
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.OXDelta*inc<0 then self.OXDelta=0 end
-    self.OXDelta=self.OXDelta+inc
-    if math.abs(self.OXDelta)+1e-7<step then return end
-    local dir=self.OXDelta>0 and 1 or -1
-    self.OXDelta=dir*math.max(0,math.abs(self.OXDelta)-math.floor((math.abs(self.OXDelta)+1e-7)/step)*step)
     local params=self.ParameterHandler.Parameters
     if not params[1] or not params[i] then return end
-    local pos,count=oxIndex(params,i)
-    if self.OXTarget and self.OXTarget.i==i and self.OXTarget.count==count then pos=self.OXTarget.target end
-    local target=math.max(0,math.min(count-1,pos+dir))
-    self.OXTarget={target=target,i=i,count=count,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    patchTurn(self,"OX",i,inc,oxIndex(params,i))
     self:oxFollow()
     self:oxDraw()
 end
@@ -1377,7 +1334,8 @@ function PanelPage:dfDraw()
     local bank,total,name,size=dfBank(params)
     self.DFBanks=self.DFBanks or {}
     self.DFBanks[bank]=name
-    local idx,count=dfIndex(params,self.DFCap)
+    local idx,count=patchPreview(self,"DF",number(params[2],size-1)),size
+    if self.DFCap==1 then idx,count=bankPreview(self,"DF",bank),total end
     local key=self.DFCap.."/"..bank.."/"..idx.."/"..count
     if key==self.DFLast then return end
     self.DFLast=key
@@ -1409,45 +1367,20 @@ function PanelPage:dfDraw()
     for _,widget in pairs(w) do widget:setVisible(true) end
 end
 function PanelPage:dfOpen(i,down)
-    if down or not self.DFCap then dfRefresh(self) end
-    if self.DFTarget and self.DFTarget.i~=i then self.DFTarget=nil end
+    if not dfRows and (down or not self.DFCap) then dfRefresh(self) end
     if i~=self.DFCap then self.DFDelta=0 self.DFHeld=nil end
     self.DFCap=i
     self.DFHeld=down or self.DFHeld
     self.DFUntil=self.Ticks+35
-    self:dfDraw()
+    if down then self:dfDraw() end
 end
 function PanelPage:dfFollow()
     local f=self.DFTarget
     if not f then return end
     if self.Panel~="dfiftyp1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.DFTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    if f.i==1 and p~=f.param then self.DFTarget=nil return end
-    if not p or not params[1] then self.DFTarget=nil return end
-    local pos,count=dfIndex(params,f.i)
-    if count~=f.count or f.tries>=32 or pos==f.target then self.DFTarget=nil return end
-    local dir=pos<f.target and 1 or -1
-    -- Fine wheel deltas can round to zero for a stepped VST parameter.
-    -- Watch the raw value: short banks span several VST steps per slot.
-    local raw=MaschineHelper.getModulatedValueNormalized(p) or 0
-    f.stalled=raw==f.raw and f.stalled+1 or 0
-    f.raw=raw
-    f.tries=f.tries+1
-    if f.stalled>=3 or f.coarse then
-        f.coarse=true
-        move(p,dir,false,true)
-    else
-        local ticks=1
-        if f.i==2 and f.last==pos and f.previous and raw~=f.previous then
-            local distance=math.abs(raw-f.target/(count-1))
-            ticks=math.min(8,math.max(1,math.floor(distance*f.ticks/math.abs(raw-f.previous))))
-        elseif f.stalled>0 then ticks=f.stalled+1 end
-        f.last=pos
-        f.previous=raw
-        f.ticks=ticks
-        move(p,dir*ticks,true,true)
-    end
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.DFTarget=nil return end
+    followSelector(self,"DF",p,f)
 end
 function PanelPage:dfTurn(i,inc)
     self:dfOpen(i,false)
@@ -1459,18 +1392,9 @@ function PanelPage:dfTurn(i,inc)
         self:dfDraw()
         return
     end
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.DFDelta*inc<0 then self.DFDelta=0 end
-    self.DFDelta=self.DFDelta+inc
-    if math.abs(self.DFDelta)+1e-7<step then return end
-    local dir=self.DFDelta>0 and 1 or -1
-    self.DFDelta=dir*math.max(0,math.abs(self.DFDelta)-math.floor((math.abs(self.DFDelta)+1e-7)/step)*step)
     local params=self.ParameterHandler.Parameters
     if not params[1] or not params[i] then return end
-    local pos,count=dfIndex(params,i)
-    if self.DFTarget and self.DFTarget.i==i and self.DFTarget.count==count then pos=self.DFTarget.target end
-    local target=math.max(0,math.min(count-1,pos+dir))
-    self.DFTarget={target=target,i=i,count=count,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    patchTurn(self,"DF",i,inc,dfIndex(params,i))
     self:dfFollow()
     self:dfDraw()
 end
@@ -1551,7 +1475,8 @@ function PanelPage:stDraw()
     local bank,total,name,size=stBank(params)
     self.STBanks=self.STBanks or {}
     self.STBanks[bank]=name
-    local idx,count=stIndex(params,self.STCap)
+    local idx,count=patchPreview(self,"ST",number(params[2],size-1)),size
+    if self.STCap==1 then idx,count=bankPreview(self,"ST",bank),total end
     local key=self.STCap.."/"..bank.."/"..idx.."/"..count
     if key==self.STLast then return end
     self.STLast=key
@@ -1583,45 +1508,20 @@ function PanelPage:stDraw()
     for _,widget in pairs(w) do widget:setVisible(true) end
 end
 function PanelPage:stOpen(i,down)
-    if down or not self.STCap then stRefresh(self) end
-    if self.STTarget and self.STTarget.i~=i then self.STTarget=nil end
+    if not stRows and (down or not self.STCap) then stRefresh(self) end
     if i~=self.STCap then self.STDelta=0 self.STHeld=nil end
     self.STCap=i
     self.STHeld=down or self.STHeld
     self.STUntil=self.Ticks+35
-    self:stDraw()
+    if down then self:stDraw() end
 end
 function PanelPage:stFollow()
     local f=self.STTarget
     if not f then return end
     if self.Panel~="soniqts12p1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.STTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    if f.i==1 and p~=f.param then self.STTarget=nil return end
-    if not p or not params[1] then self.STTarget=nil return end
-    local pos,count=stIndex(params,f.i)
-    if count~=f.count or f.tries>=32 or pos==f.target then self.STTarget=nil return end
-    local dir=pos<f.target and 1 or -1
-    -- Fine wheel deltas can round to zero for a stepped VST parameter.
-    -- Watch the raw value: short banks span several VST steps per slot.
-    local raw=MaschineHelper.getModulatedValueNormalized(p) or 0
-    f.stalled=raw==f.raw and f.stalled+1 or 0
-    f.raw=raw
-    f.tries=f.tries+1
-    if f.stalled>=3 or f.coarse then
-        f.coarse=true
-        move(p,dir,false,true)
-    else
-        local ticks=1
-        if f.i==2 and f.last==pos and f.previous and raw~=f.previous then
-            local distance=math.abs(raw-f.target/(count-1))
-            ticks=math.min(8,math.max(1,math.floor(distance*f.ticks/math.abs(raw-f.previous))))
-        elseif f.stalled>0 then ticks=f.stalled+1 end
-        f.last=pos
-        f.previous=raw
-        f.ticks=ticks
-        move(p,dir*ticks,true,true)
-    end
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.STTarget=nil return end
+    followSelector(self,"ST",p,f)
 end
 function PanelPage:stTurn(i,inc)
     self:stOpen(i,false)
@@ -1633,18 +1533,9 @@ function PanelPage:stTurn(i,inc)
         self:stDraw()
         return
     end
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.STDelta*inc<0 then self.STDelta=0 end
-    self.STDelta=self.STDelta+inc
-    if math.abs(self.STDelta)+1e-7<step then return end
-    local dir=self.STDelta>0 and 1 or -1
-    self.STDelta=dir*math.max(0,math.abs(self.STDelta)-math.floor((math.abs(self.STDelta)+1e-7)/step)*step)
     local params=self.ParameterHandler.Parameters
     if not params[1] or not params[i] then return end
-    local pos,count=stIndex(params,i)
-    if self.STTarget and self.STTarget.i==i and self.STTarget.count==count then pos=self.STTarget.target end
-    local target=math.max(0,math.min(count-1,pos+dir))
-    self.STTarget={target=target,i=i,count=count,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    patchTurn(self,"ST",i,inc,stIndex(params,i))
     self:stFollow()
     self:stDraw()
 end
@@ -1725,7 +1616,12 @@ function PanelPage:moDraw()
     local bank,total,name,size=moBank(params)
     self.MOBanks=self.MOBanks or {}
     self.MOBanks[bank]=name
-    local idx,count=moIndex(params,self.MOCap)
+    local idx,count=patchPreview(self,"MO",number(params[2],size-1)),size
+    if self.MOCap==1 then
+        local f=self.MOTarget
+        idx=f and f.i==1 and f.param==params[1] and f.target or bank
+        count=total
+    end
     local key=self.MOCap.."/"..bank.."/"..idx.."/"..count
     if key==self.MOLast then return end
     self.MOLast=key
@@ -1757,45 +1653,20 @@ function PanelPage:moDraw()
     for _,widget in pairs(w) do widget:setVisible(true) end
 end
 function PanelPage:moOpen(i,down)
-    if down or not self.MOCap then moRefresh(self) end
-    if self.MOTarget and self.MOTarget.i~=i then self.MOTarget=nil end
+    if not moRows and (down or not self.MOCap) then moRefresh(self) end
     if i~=self.MOCap then self.MODelta=0 self.MOHeld=nil end
     self.MOCap=i
     self.MOHeld=down or self.MOHeld
     self.MOUntil=self.Ticks+35
-    self:moDraw()
+    if down then self:moDraw() end
 end
 function PanelPage:moFollow()
     local f=self.MOTarget
     if not f then return end
     if self.Panel~="monep1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.MOTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    if f.i==1 and p~=f.param then self.MOTarget=nil return end
-    if not p or not params[1] then self.MOTarget=nil return end
-    local pos,count=moIndex(params,f.i)
-    if count~=f.count or f.tries>=32 or pos==f.target then self.MOTarget=nil return end
-    local dir=pos<f.target and 1 or -1
-    -- Fine wheel deltas can round to zero for a stepped VST parameter.
-    -- Watch the raw value: short banks span several VST steps per slot.
-    local raw=MaschineHelper.getModulatedValueNormalized(p) or 0
-    f.stalled=raw==f.raw and f.stalled+1 or 0
-    f.raw=raw
-    f.tries=f.tries+1
-    if f.stalled>=3 or f.coarse then
-        f.coarse=true
-        move(p,dir,false,true)
-    else
-        local ticks=1
-        if f.i==2 and f.last==pos and f.previous and raw~=f.previous then
-            local distance=math.abs(raw-f.target/(count-1))
-            ticks=math.min(8,math.max(1,math.floor(distance*f.ticks/math.abs(raw-f.previous))))
-        elseif f.stalled>0 then ticks=f.stalled+1 end
-        f.last=pos
-        f.previous=raw
-        f.ticks=ticks
-        move(p,dir*ticks,true,true)
-    end
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.MOTarget=nil return end
+    followSelector(self,"MO",p,f)
 end
 function PanelPage:moTurn(i,inc)
     self:moOpen(i,false)
@@ -1807,18 +1678,9 @@ function PanelPage:moTurn(i,inc)
         self:moDraw()
         return
     end
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.MODelta*inc<0 then self.MODelta=0 end
-    self.MODelta=self.MODelta+inc
-    if math.abs(self.MODelta)+1e-7<step then return end
-    local dir=self.MODelta>0 and 1 or -1
-    self.MODelta=dir*math.max(0,math.abs(self.MODelta)-math.floor((math.abs(self.MODelta)+1e-7)/step)*step)
     local params=self.ParameterHandler.Parameters
     if not params[1] or not params[i] then return end
-    local pos,count=moIndex(params,i)
-    if self.MOTarget and self.MOTarget.i==i and self.MOTarget.count==count then pos=self.MOTarget.target end
-    local target=math.max(0,math.min(count-1,pos+dir))
-    self.MOTarget={target=target,i=i,count=count,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    patchTurn(self,"MO",i,inc,moIndex(params,i))
     self:moFollow()
     self:moDraw()
 end
@@ -1904,7 +1766,12 @@ function PanelPage:nrDraw()
     local bank,total,name,size=nrBank(params)
     self.NRBanks=self.NRBanks or {}
     self.NRBanks[bank]=name
-    local idx,count=nrIndex(params,self.NRCap)
+    local idx,count=patchPreview(self,"NR",number(params[2],size-1)),size
+    if self.NRCap==1 then
+        local f=self.NRTarget
+        idx=f and f.i==1 and f.param==params[1] and f.target or bank
+        count=total
+    end
     local key=self.NRCap.."/"..bank.."/"..idx.."/"..count
     if key==self.NRLast then return end
     self.NRLast=key
@@ -1936,45 +1803,20 @@ function PanelPage:nrDraw()
     for _,widget in pairs(w) do widget:setVisible(true) end
 end
 function PanelPage:nrOpen(i,down)
-    if down or not self.NRCap then nrRefresh(self) end
-    if self.NRTarget and self.NRTarget.i~=i then self.NRTarget=nil end
+    if not nrRows and (down or not self.NRCap) then nrRefresh(self) end
     if i~=self.NRCap then self.NRDelta=0 self.NRHeld=nil end
     self.NRCap=i
     self.NRHeld=down or self.NRHeld
     self.NRUntil=self.Ticks+35
-    self:nrDraw()
+    if down then self:nrDraw() end
 end
 function PanelPage:nrFollow()
     local f=self.NRTarget
     if not f then return end
     if self.Panel~="nodalred2xp1" or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then self.NRTarget=nil return end
-    local params=self.ParameterHandler.Parameters
-    local p=params[f.i]
-    if f.i==1 and p~=f.param then self.NRTarget=nil return end
-    if not p or not params[1] then self.NRTarget=nil return end
-    local pos,count=nrIndex(params,f.i)
-    if count~=f.count or f.tries>=32 or pos==f.target then self.NRTarget=nil return end
-    local dir=pos<f.target and 1 or -1
-    -- Fine wheel deltas can round to zero for a stepped VST parameter.
-    -- Watch the raw value: short banks span several VST steps per slot.
-    local raw=MaschineHelper.getModulatedValueNormalized(p) or 0
-    f.stalled=raw==f.raw and f.stalled+1 or 0
-    f.raw=raw
-    f.tries=f.tries+1
-    if f.stalled>=3 or f.coarse then
-        f.coarse=true
-        move(p,dir,false,true)
-    else
-        local ticks=1
-        if f.i==2 and f.last==pos and f.previous and raw~=f.previous then
-            local distance=math.abs(raw-f.target/(count-1))
-            ticks=math.min(8,math.max(1,math.floor(distance*f.ticks/math.abs(raw-f.previous))))
-        elseif f.stalled>0 then ticks=f.stalled+1 end
-        f.last=pos
-        f.previous=raw
-        f.ticks=ticks
-        move(p,dir*ticks,true,true)
-    end
+    local p=self.ParameterHandler.Parameters[f.i]
+    if not p or p~=f.param then self.NRTarget=nil return end
+    followSelector(self,"NR",p,f)
 end
 function PanelPage:nrTurn(i,inc)
     self:nrOpen(i,false)
@@ -1986,18 +1828,9 @@ function PanelPage:nrTurn(i,inc)
         self:nrDraw()
         return
     end
-    local step=.10*(self.Controller:getShiftPressed() and 2 or 1)
-    if self.NRDelta*inc<0 then self.NRDelta=0 end
-    self.NRDelta=self.NRDelta+inc
-    if math.abs(self.NRDelta)+1e-7<step then return end
-    local dir=self.NRDelta>0 and 1 or -1
-    self.NRDelta=dir*math.max(0,math.abs(self.NRDelta)-math.floor((math.abs(self.NRDelta)+1e-7)/step)*step)
     local params=self.ParameterHandler.Parameters
     if not params[1] or not params[i] then return end
-    local pos,count=nrIndex(params,i)
-    if self.NRTarget and self.NRTarget.i==i and self.NRTarget.count==count then pos=self.NRTarget.target end
-    local target=math.max(0,math.min(count-1,pos+dir))
-    self.NRTarget={target=target,i=i,count=count,tries=0,slot=NI.DATA.StateHelper.getFocusSlot(App)}
+    patchTurn(self,"NR",i,inc,nrIndex(params,i))
     self:nrFollow()
     self:nrDraw()
 end
@@ -2063,7 +1896,37 @@ function PanelPage:onCapTouched(i,down)
         elseif self.JVCap==i then self.JVHold=nil self.JVUntil=self.Ticks+20 end
     elseif PageMaschine.onCapTouched then PageMaschine.onCapTouched(self,i,down) end
 end
+local modelPresets={"Felt Bass", "Saw Monolith", "Feedback Funk", "Tenor Pluck", "Singing Drift", "Horn Bloom", "Brass Choir", "Smoke Flute", "Bright Xylo", "Wide Bow", "Driven Kick", "Split Snare", "Tight Hat", "Loose Hat", "Wide Crash", "Swarm Riser", "Warp Field", "White Lotus", "Cycle of Fifths"}
+function PanelPage:modelFollow()
+    local f=self.M72Target
+    if not f then return end
+    local p=self.ParameterHandler.Parameters[1]
+    if self.Panel~="model72p1" or not p or p~=f.param or f.slot~=NI.DATA.StateHelper.getFocusSlot(App) then
+        self.M72Target=nil return
+    end
+    followSelector(self,"M72",p,f)
+end
 function PanelPage:onScreenEncoder(i,inc)
+    if inc==0 then return end
+    local key=self.JogKey
+    local f=key and self[key.."Target"]
+    if f and f.i~=i and i<=self.JogCount and not self.JogTurning
+        and f.slot==NI.DATA.StateHelper.getFocusSlot(App) then
+        local dir=inc>0 and 1 or -1
+        if self.Controller:getShiftPressed() and self.QueuedHalf~=dir then self.QueuedHalf=dir return end
+        self.QueuedHalf=nil
+        self:queueSelector(i,dir)
+        return
+    end
+    self.QueuedHalf=nil
+    if self.Panel=="model72p1" and i==1 then
+        local p=self.ParameterHandler.Parameters[1]
+        if p then
+            patchTurn(self,"M72",1,inc,number(p,#modelPresets-1),#modelPresets)
+            self:modelFollow()
+        end
+        return
+    end
     if self.Panel=="dexedp1" and (i==1 or i==2) then self:dxTurn(i,inc) return end
     if self.Panel=="oxzygenp1" and (i==1 or i==2) then self:oxTurn(i,inc) return end
     if self.Panel=="dfiftyp1" and (i==1 or i==2) then self:dfTurn(i,inc) return end
@@ -2085,38 +1948,12 @@ function PanelPage:onScreenEncoder(i,inc)
         self:jvDraw()
         return
     end
-    local step=.10 * (self.Controller:getShiftPressed() and 2 or 1)
-    if self.JVDelta*inc<0 then self.JVDelta=0 end
-    self.JVDelta=self.JVDelta+inc
-    local count=math.floor(math.abs(self.JVDelta)/step+1e-7)
-    if count==0 then return end
-    local dir=self.JVDelta>0 and 1 or -1
-    self.JVDelta=self.JVDelta-dir*count*step
     local params=self.ParameterHandler.Parameters
-    local p=params[i]
-    local max=#catalog[number(params[1],22)+1]-1
-    local pos=number(p,254)
-    local target=math.max(0,math.min(max,pos+dir))
-    if target~=pos then
-        -- A wheel tick may span two of the 254 intervals on the host.
-        -- After detecting this, use fine encoder increments with readback.
-        if not self.JVFinePatch then
-            move(p,dir,true,true)
-            if (number(p,254)-target)*dir>0 then self.JVFinePatch=true end
-        end
-        if self.JVFinePatch then
-            local last=number(p,254)
-            local start=last
-            local delta=last<target and 1 or -1
-            for n=1,16 do
-                if (target-last)*delta<=0 then break end
-                NI.DATA.ParameterAccess.addParameterEncoderDelta(App,p,delta*.001,true,true)
-                last=number(p,254)
-            end
-            if last==start then self.JVFinePatch=nil end
-        end
-        self:jvDraw()
-    end
+    if not params[1] or not params[2] then return end
+    local count=#catalog[number(params[1],22)+1]
+    patchTurn(self,"JV",2,inc,number(params[2],254),count,254)
+    self:jvBankFollow()
+    self:jvDraw()
 end
 
 -- Only take the 4D wheel on a selector page. The two bars are part of
@@ -2150,6 +1987,8 @@ function PanelPage:jogPage(panel)
     local key=c and "CC" or jogKeys[panel]
     if self.JogKey then self[self.JogKey.."Target"]=nil end
     self.JogPending=nil
+    self.QueuedHalf=nil
+    if key then self[key.."Delta"]=0 end
     self.JogKey=key
     self.JogCount=c and c.cap or ((key=="JU" or key=="SH" or key=="M72") and 1 or 2)
     self.JogIndex=1
@@ -2187,45 +2026,29 @@ function PanelPage:jogDrain()
     self.JogPending=nil
     local p=self.ParameterHandler.Parameters[q.i]
     if not p or not self.ParameterHandler.Parameters[1] then return end
-    if key=="M72" then
-        local pos=f and f.target or number(p,18)
-        self.M72Target={i=1,param=p,slot=q.slot,tries=0,target=math.max(0,math.min(18,pos+q.steps))}
-        return
-    end
-    local dir=q.steps>0 and 1 or -1
-    local delta=key.."Delta"
-    -- Feed exactly one selector step per detent. Never mix in a partial
-    -- turn left over from a capacitive encoder, including in SHIFT mode.
-    for n=1,math.abs(q.steps) do
-        self[delta]=0
-        self.JogTurning=true
-        self:onScreenEncoder(q.i,dir*(self.Controller:getShiftPressed() and .20 or .10))
-        self.JogTurning=nil
-        self[delta]=0
-    end
+    if q.steps==0 then return end
+    self.JogSteps=math.abs(q.steps)
+    self[key.."Delta"]=0
+    self.JogTurning=true
+    self:onScreenEncoder(q.i,q.steps>0 and .10 or -.10)
+    self.JogTurning=nil
+    self.JogSteps=nil
 end
 function PanelPage:jogTick()
-    local f=self.M72Target
-    if f then
-        local p=self.ParameterHandler.Parameters[1]
-        local diff=f.target-number(f.param,18)
-        if self.JogKey~="M72" or p~=f.param or f.slot~=NI.DATA.StateHelper.getFocusSlot(App)
-            or diff==0 or f.tries>=24 then self.M72Target=nil
-        else
-            f.tries=f.tries+1
-            move(p,diff>0 and 1 or -1,f.tries<=3,true)
-        end
-    end
+    if self.M72Target then self:modelFollow() end
     self:jogDrain()
 end
 function PanelPage:onWheel(inc)
     if not self.JogKey or NHLController:getJogWheelMode()~=NI.HW.JOGWHEEL_MODE_CUSTOM then return false end
     if inc==0 then return true end
+    self:queueSelector(self.JogIndex,(inc<0 and -1 or 1)*math.max(1,math.floor(math.abs(inc)+.5)))
+    return true
+end
+function PanelPage:queueSelector(i,steps)
     local slot=NI.DATA.StateHelper.getFocusSlot(App)
     local q=self.JogPending
-    local steps=(inc<0 and -1 or 1)*math.max(1,math.floor(math.abs(inc)+.5))
-    if q and q.slot==slot and q.i==self.JogIndex then steps=steps+q.steps end
-    self.JogPending={slot=slot,i=self.JogIndex,steps=steps}
+    if q and q.slot==slot and q.i==i then steps=steps+q.steps end
+    self.JogPending={slot=slot,i=i,steps=steps}
     self:jogDrain()
     return true
 end
@@ -2312,7 +2135,7 @@ function PanelPage:setPanel(Key)
     self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:ccHide() self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:stHide() self.STTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
     self.Panel = Key
     self:jogPage(Key)
-    NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or fivePick(Key,1) or Key=="jupe6p1" or Key=="dexedp1" or Key=="oxzygenp1" or Key=="dfiftyp1" or Key=="soniqts12p1" or Key=="monep1" or Key=="nodalred2xp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
+    NHLController:setEncoderMode((Key=="model72p1" or Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or fivePick(Key,1) or Key=="jupe6p1" or Key=="dexedp1" or Key=="oxzygenp1" or Key=="dfiftyp1" or Key=="soniqts12p1" or Key=="monep1" or Key=="nodalred2xp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
     local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or (fivePanel(Key) or string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp"))
     local Width = (JN or JV or string.match(Key, "^model72p")) and 110 or VALUE_WIDTH
@@ -2467,7 +2290,7 @@ function PanelPage:updateParameters(ForceUpdate)
     self.ParameterHandler.PageIndex = NI.DATA.ParameterCache.getFocusPage(App) + 1
     self.ParameterHandler:setParameters(Params, true)
     local caps=Params
-    if (PanelPage.getFocusPanel()=="soho101" or PanelPage.getFocusPanel()=="jupe6") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
+    if (PanelPage.getFocusPanel()=="model72" or PanelPage.getFocusPanel()=="soho101" or PanelPage.getFocusPanel()=="jupe6") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
         caps={}
         for i=2,8 do caps[i]=Params[i] end
     elseif (PanelPage.getFocusPanel()=="minijv" or PanelPage.getFocusPanel()=="jn106" or PanelPage.getFocusPanel()=="obxd") and NI.DATA.ParameterCache.getFocusPage(App)==0 then
@@ -2658,6 +2481,13 @@ function PanelPage:updateKnobs()
         if self.Panel=="jn106p1" and Index==2 and Param then
             local params=self.ParameterHandler.Parameters
             Text=JNNames[64*jnIndex(params,1)+jnIndex(params,2)+1]:sub(5)
+        end
+        if self.Panel=="model72p1" and Index==1 and Param then
+            local dest=patchPreview(self,"M72",nil)
+            if dest then
+                Text=modelPresets[dest+1]
+                Frame=math.floor(dest/(#modelPresets-1)*(FRAMES-1)+.5)
+            end
         end
         if Frame ~= self.Frames[Index] then
             self.Frames[Index] = Frame

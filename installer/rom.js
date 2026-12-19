@@ -1,5 +1,5 @@
-import {NI,romRoot,crc,check,text,assemble} from './setup.js?v=versions-1'
-import {file,folder,bytes,sha} from './card.js?v=versions-1'
+import {NI,romRoot,crc,check,text,assemble} from './setup.js?v=panel-107'
+import {file,folder,bytes,sha} from './card.js?v=panel-107'
 const limit=260*1024*1024
 // Process only recognized data in memory. Never use ZIP paths as SD paths.
 export async function unpack(inputs){
