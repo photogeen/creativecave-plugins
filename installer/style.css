@@ -45,3 +45,8 @@ footer{padding-bottom:42px}.busy{cursor:progress}#status{white-space:pre-line}
 .rom button:first-of-type{background:var(--mint);color:#11251e;padding:10px 14px;margin:6px 12px 6px 0}
 .rom button:last-of-type{margin:0 12px}
 .rom a{display:inline-block;font-size:14px}
+#panelState{font-weight:650}
+#panelState.available,.tile[data-state=update] span{color:#ffcb98}
+.tile[data-state=update]:not(:has(:checked)){border-color:#b88f61}
+.tile[data-state=current] span{color:var(--mint)}
+.tile .upgrade{grid-column:1/-1;border-top:1px solid #ffffff24;text-align:left;padding:10px 14px}

@@ -157,9 +157,17 @@ Play Prophet ’08 programs with two oscillator sections, four LFOs and a gated 
 
 Open **PANEL** with button 4 and go to the first parameter page. Press the 4D encoder **left for BANK** or **right for PATCH/PRESET**. A green bar under the selected control shows what turning the wheel will change. Each click moves one entry, even with SHIFT held. Instruments with a single selector start on PRESET. The eight touch encoders still work as before.
 
-**Already installed?** Save your project and back up your card. In Chrome, select one installed instrument that needs no ROMs, leave **Interactive PANEL** enabled and install on the card. Alternatively, use the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.4/CreativeCave-PANEL.zip) below. Run **Custom Resources → RELOAD** on Maschine+. One update covers every instrument. Use the latest shared Setup.html if an older instrument ZIP includes a previous version.
+**Already installed?** Save your project and back up your card. If the installer detects an older shared PANEL, leave **Interactive PANEL** enabled with no instruments selected and choose **Update PANEL only**. This requires the 3.7.3 export. Alternatively, use the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.4/CreativeCave-PANEL.zip) below. Run **Custom Resources → RELOAD** on Maschine+. One update covers every instrument. Use the latest shared Setup.html if an older instrument ZIP includes a previous version.
 
-The installer compares installed binaries with the available builds. Select a different version to install the listed release. Selecting an installed instrument checks and repairs its files. **Uninstall** removes matching files for the current version and keeps shared controls, ROMs and additional presets. Files being replaced or removed are backed up in `Native Instruments/CreativeCave Backups`. Keep backups private. If necessary, unzip the backup and merge its Native Instruments folder onto the card. Check other custom overlays before updating PANEL.
+### Check the SD card for updates
+
+Connecting a card scans the CreativeCave instruments in this catalog and the shared PANEL. Use **Rescan SD card** after changing files. ZIP mode has no access to the card.
+
+- **Update available** shows the installed and available versions. Choose **Select update** on one instrument or **Select all updates**, review the selection and press **Update selection**. Selecting updates alone writes nothing.
+- **Up to date** means the installed build matches the current release. Where two releases shipped identical files, both version labels appear together. The shared PANEL is checked separately.
+- **Custom or unknown build** means the files do not match a known release. Any version shown comes from the embedded VST3 label or matching binary. These builds are excluded from bulk updates. Replacing one requires explicit confirmation. Recognizably newer versions are protected against downgrades.
+
+The installer checks required ROMs before installing updates and rescans the card after writing. Selecting an installed instrument checks and repairs its files. **Uninstall** removes matching files for the current version and keeps shared controls, ROMs and additional presets. Files being replaced or removed are backed up in `Native Instruments/CreativeCave Backups`. Keep backups private. If necessary, unzip the backup and merge its Native Instruments folder onto the card. Check other custom overlays before updating PANEL.
 
 If Chrome cannot write to your card, choose **Create ZIP instead**. Select the exported Built-in/3.7.3 folder for PANEL, then merge the generated ZIP as below. Keep generated ZIPs private. The installer retrieves public packages from this site and processes personal files locally. Source and licence links are provided for each instrument.
 

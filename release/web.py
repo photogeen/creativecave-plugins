@@ -51,12 +51,26 @@ def inputs(item):
                 item['binary']=dest
                 item['sha']=checksum
         yield dest,b
+# Retain known fingerprints when rolling the web installer forward. Historical
+# entries include binaries released before the web installer was available.
+previous=json.loads((web/'catalog.json').read_text())
+history={item['name']:item['releases'] for item in previous['items']}
 for item in catalog:
     item['chunks']=packs(inputs(item))
     assert item['binary']
+    art=next(h for c in item['chunks'] for path,_,h in c['files'] if path.endswith('/MST_artwork_v2.png'))
+    versions=item['releases']=history.get(item['name'],{})
+    current=dict(binary=item['sha'],art=art)
+    if versions.setdefault(item['version'],current)!=current:
+        raise ValueError('Bump version for '+item['name'])
     print(item['name'],sum(c['size'] for c in item['chunks']))
+panel=previous['panel']
+panel['version']='1.0.4'
+current=dict(lua=sha((root/'panel/PanelPage.lua.in').read_bytes()),css=sha((root/'panel/PanelPage.txt').read_bytes()))
+if panel['releases'].setdefault(panel['version'],current)!=current:
+    raise ValueError('Bump PANEL version')
 common=packs((pic+'Panel/'+p.name,p.read_bytes()) for p in sorted((root/'panel/pictures').glob('*.png')))
 # Share the offline setup code. Exclude its UI and all original NI export files.
 script=package.setup(Path(sys.argv[1])).split('<script>\n',1)[1].split('if(typeof document',1)[0]
 (web/'setup.js').write_text(script+'\nexport {NI,custom,romRoot,assets,assemble,zip,crc,enc,text,check};\n')
-(web/'catalog.json').write_text(json.dumps(dict(items=catalog,common=common),ensure_ascii=False,separators=(',',':'))+'\n')
+(web/'catalog.json').write_text(json.dumps(dict(items=catalog,common=common,panel=panel),ensure_ascii=False,separators=(',',':'))+'\n')

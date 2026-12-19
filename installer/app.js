@@ -1,6 +1,7 @@
-import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js?v=rom-check-1'
-import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js?v=rom-check-1'
-import {prepare,requirements,destination} from './rom.js?v=rom-check-1'
+import {inspectPlugin,inspectPanel} from './versions.js?v=versions-1'
+import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js?v=versions-1'
+import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js?v=versions-1'
+import {prepare,requirements,destination} from './rom.js?v=versions-1'
 const $=id=>document.getElementById(id)
 const de=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('de')
 const t=(a,b)=>de?a:b
@@ -24,7 +25,7 @@ const copy={
  how:t('Speichere dein Projekt und sichere die Karte. Für die grafischen Panels wähle einmal auf Maschine+ Settings → System → Advanced → Custom Resources → EXPORT. Verbinde die SD-Karte mit dem Computer und wähle darauf den Ordner „Native Instruments“.','Save your project and back up your card. For graphical panels, first use Settings → System → Advanced → Custom Resources → EXPORT on Maschine+. Connect the SD card to your computer and select its “Native Instruments” folder.'),
  pick:t('SD-Karte auswählen','Choose SD card'),offline:t('ZIP erstellen','Create ZIP'),
  switch:t('Zur SD-Karte wechseln','Switch to SD card'),copyURL:t('Link für Chrome kopieren','Copy link for Chrome'),
- easy:t('Alle ohne ROMs','All without ROMs'),clear:t('Auswahl leeren','Clear selection'),remove:t('Deinstallieren','Uninstall'),
+ rescan:t('SD-Karte erneut prüfen','Rescan SD card'),easy:t('Alle ohne ROMs','All without ROMs'),clear:t('Auswahl leeren','Clear selection'),remove:t('Deinstallieren','Uninstall'),
  back:t('← Zur Galerie','← Gallery'),help:t('Anleitung & Lizenzen ↗','Guide & licenses ↗'),
  protect:t('Eigene Dateien kannst du als ZIP oder einzeln hinzufügen. Bereits installierte ROMs und Presets bleiben erhalten.','Add personal files as ZIPs or individual files. Installed ROMs and presets are preserved.'),
  save:t('ZIP speichern','Save ZIP'),finish:t('Weiter auf der Maschine+','Next on Maschine+')}
@@ -32,7 +33,7 @@ for(const [id,value] of Object.entries(copy))$(id).textContent=value
 function report(id,msg,error=false){$(id).textContent=msg;$(id).classList.toggle('error',error)}
 function lock(on){
  busy=on
- for(const el of ['step2','options','pick','offline','language','go','switch'])$(el).inert=on
+ for(const el of ['step2','options','pick','offline','language','go','switch','rescan'])$(el).inert=on
  document.body.classList.toggle('busy',on)
  window.onbeforeunload=on?e=>{e.preventDefault();e.returnValue=''}:null
 }
@@ -43,17 +44,50 @@ function reset(){
 }
 function panelInfo(){
  $('panel').disabled=!base.length
- $('panel').checked=!!base.length
+ $('panel').checked=!!base.length&&installedPanel.state!=='custom'
  $('export').hidden=!!root
- report('hint',base.length?t('Export 3.7.3 gefunden. Die grafische Bedienung wird automatisch eingerichtet.','3.7.3 export found. Graphical controls will be configured automatically.'):t('Optional für die grafische Bedienung. Ohne Export funktionieren die Standardregler. Für PANEL den Ordner Native Instruments/Maschine Resources/Built-in/3.7.3 '+(root?'exportieren und die Karte erneut wählen.':'unten auswählen.'),'Optional for graphical controls. Standard controls work without an export. For PANEL, '+(root?'export on Maschine+ and reconnect the card.':'choose Native Instruments/Maschine Resources/Built-in/3.7.3 below.')))
+ report('hint',base.length?t('Export 3.7.3 gefunden. Mit gesetztem Häkchen wird das gemeinsame PANEL installiert.','3.7.3 export found. Leave the box checked to install the shared PANEL.'):t('Optional für die grafische Bedienung. Ohne Export funktionieren die Standardregler. Für PANEL den Ordner Native Instruments/Maschine Resources/Built-in/3.7.3 '+(root?'exportieren und die Karte erneut wählen.':'unten auswählen.'),'Optional for graphical controls. Standard controls work without an export. For PANEL, '+(root?'export on Maschine+ and reconnect the card.':'choose Native Instruments/Maschine Resources/Built-in/3.7.3 below.')))
 }
-async function scan(dir=root,list=items){
- for(const i of list){
-   const f=await file(dir,i.binary)
-   i.state=!f?'new':f.size<16000000&&await sha(await bytes(f))===i.sha?'current':'other'
+let panel,installedPanel={state:'new'}
+async function scan(dir,list){
+ for(const i of list)Object.assign(i,await inspectPlugin(dir,i))
+ return inspectPanel(dir,panel)
+}
+const updates=()=>items.filter(i=>i.state==='update')
+const panelOnly=()=>root&&!remove&&!selected.size&&installedPanel.state==='update'&&$('panel').checked
+function description(i){
+ const v=i.version
+ switch(i.state){
+   case 'current':return t('Installiert','Installed')+' '+i.installed+' · '+t('Aktuell','Up to date')
+   case 'update':return t('Update verfügbar','Update available')+' · '+i.installed+' → '+v
+   case 'newer':return t('Neuere Version auf SD','Newer version on SD')+' · '+i.installed+' · '+t('Katalog','Catalog')+' '+v
+   case 'custom':return t('Eigener oder unbekannter Build','Custom or unknown build')+(i.installed?' · '+i.installed:'')+' · '+t('Katalog','Catalog')+' '+v
+   default:return v+' · '+Math.ceil(i.chunks.reduce((a,c)=>a+c.size,0)/1e6)+' MB'
+ }
+}
+function inventory(){
+ const count=items.filter(i=>i.state!=='new').length
+ const available=updates()
+ if(root)report('card',t('SD-Karte verbunden','SD card connected')+' · '+count+' '+t('installiert','installed')+' · '+available.length+' '+t('Plugin-Updates','plug-in updates'))
+ $('rescan').hidden=!root
+ $('updates').hidden=!root||remove||!available.length
+ $('updates').textContent=t('Alle Updates auswählen','Select all updates')+' ('+available.length+')'
+ $('panelState').hidden=!root||installedPanel.state==='new'
+ $('panelState').textContent='PANEL · '+description({...installedPanel,version:panel.version,chunks:[]})
+ $('panelState').classList.toggle('available',installedPanel.state==='update')
+}
+async function recheck(){
+ for(const i of items)if(selected.has(i.name)){
+   const now=await inspectPlugin(root,i)
+   check(now.fingerprint===i.fingerprint&&now.art===i.art&&now.state===i.state,i.name+' · '+t('Datei geändert. Bitte SD-Karte erneut prüfen.','File changed. Rescan the SD card.'))
+ }
+ if(!remove&&$('panel').checked){
+   const now=await inspectPanel(root,panel)
+   check(now.fingerprint===installedPanel.fingerprint&&now.style===installedPanel.style&&now.state===installedPanel.state,t('PANEL geändert. Bitte SD-Karte erneut prüfen.','PANEL changed. Rescan the SD card.'))
  }
 }
 function draw(){
+ inventory()
  $('items').replaceChildren()
  for(const i of items){
   const tile=document.createElement('div')
@@ -65,7 +99,8 @@ function draw(){
   q('a').href=i.url+'/tree/'+i.commit
   q('a').textContent=t('Quellcode ↗','Source ↗')
   q('a').title=i.license
-  q('span').textContent=[i.version,i.state==='current'?t('Installiert','Installed'):i.state==='other'?t('Andere Version','Different version'):Math.ceil(i.chunks.reduce((a,c)=>a+c.size,0)/1e6)+' MB',requirements(i.name).length?t('ROM erforderlich','ROM required'):personal.has(i.name)?t('Optionaler Import','Optional import'):null,i.name==='MINI-JV'?t('Nur privat','Non-commercial'):null].filter(Boolean).join(' · ')
+  tile.dataset.state=i.state
+  q('span').textContent=[description(i),requirements(i.name).length?t('ROM erforderlich','ROM required'):personal.has(i.name)?t('Optionaler Import','Optional import'):null,i.name==='MINI-JV'?t('Nur privat','Non-commercial'):null].filter(Boolean).join(' · ')
   if(requirements(i.name).length&&!remove){
     const link=document.createElement('a')
     link.className='checklink'
@@ -75,8 +110,16 @@ function draw(){
   }
   const box=q('input')
   box.checked=selected.has(i.name)
-  box.disabled=remove&&i.state!=='current'
-  box.onchange=()=>{if(box.checked)selected.add(i.name);else selected.delete(i.name);details()}
+  box.disabled=remove?i.state!=='current':i.state==='newer'
+  if(i.state==='update'&&!remove){
+    const button=document.createElement('button')
+    button.className='link upgrade'
+    button.textContent=t('Update auswählen','Select update')
+    button.hidden=box.checked
+    button.onclick=()=>box.click()
+    tile.append(button)
+  }
+  box.onchange=()=>{if(q('.upgrade'))q('.upgrade').hidden=box.checked;if(box.checked)selected.add(i.name);else selected.delete(i.name);details()}
   $('items').append(tile)
  }
  details()
@@ -85,7 +128,7 @@ let revision=0
 const checks=new Map()
 function gate(){
  const blocked=[...checks].filter(([,state])=>state!=='ready')
- $('go').disabled=!selected.size||!!blocked.length
+ $('go').disabled=(!selected.size&&!panelOnly())||!!blocked.length
  for(const link of document.querySelectorAll('.checklink')){
    const state=checks.get(link.dataset.name)
    link.hidden=!state
@@ -228,6 +271,12 @@ function summary(){
  $('summary').textContent=selected.size?[...selected].join(' · ')+(remove?'':'  /  '+Math.ceil(size/1e6)+' MB Download'):t('Noch keine Auswahl','No instruments selected')
  $('explain').textContent=remove?t('Nur unveränderte Dateien der aktuellen Version werden entfernt. Eigene ROMs, zusätzliche Presets und das gemeinsame PANEL bleiben.','Only unmodified files of the current version will be removed. Personal ROMs, additional presets and shared PANEL files stay.'):root?t('Geänderte Dateien werden vor dem Ersetzen unter Native Instruments/CreativeCave Backups gesichert.','Files to be replaced are backed up in Native Instruments/CreativeCave Backups.')+(selected.size&&$('panel').checked?t(' Das gemeinsame PANEL wird aktualisiert. Andere eigene Anpassungen der gleichen Systemdateien können dabei ersetzt werden.',' The shared PANEL will be updated. Other customizations of the same host files may be replaced.'):''):t('ZIP entpacken und „Native Instruments“ mit dem Ordner auf der SD-Karte zusammenführen. Niemals den gesamten Ordner ersetzen.','Unzip and merge Native Instruments with the folder on your SD card. Never replace the entire folder.')
  $('go').textContent=remove?t('Sichern und deinstallieren','Back up and uninstall'):root?t('Auf SD-Karte installieren','Install on SD card'):t('ZIP erstellen','Build ZIP')
+ if(panelOnly()){
+   $('summary').textContent='PANEL '+installedPanel.installed+' → '+panel.version
+   $('go').textContent=t('Nur PANEL aktualisieren','Update PANEL only')
+ }else if(root&&!remove&&chosen.length&&chosen.every(i=>i.state==='update')){
+   $('go').textContent=t('Auswahl aktualisieren','Update selection')
+ }
  gate()
  if(!root&&$('panel').checked&&!selected.has('MINI-JV'))$('explain').textContent+=t(' Bestehende MINI-JV-Namensliste? Nutze den direkten SD-Zugriff, damit sie erhalten bleibt.',' Already use MINI-JV? Use direct SD access to keep its patch names.')
 }
@@ -255,9 +304,10 @@ async function connect(handle){
        nextBase.push({webkitRelativePath:builtin+path,size:f.size,text:()=>f.text()})
      }
    }
-   await scan(nextRoot,nextItems)
+   const nextPanel=await scan(nextRoot,nextItems)
    // Commit the mode switch only after the new folder has been validated.
-   if(root&&nextRoot&&!await root.isSameEntry(nextRoot))uploads.clear()
+   if(root&&nextRoot&&!await root.isSameEntry(nextRoot)){uploads.clear();selected.clear()}
+   installedPanel=nextPanel
    root=nextRoot;base=nextBase;items=nextItems
    $('pick').textContent=root?t('SD-Karte wechseln','Change SD card'):copy.pick
    $('switch').hidden=!!root
@@ -267,12 +317,13 @@ async function connect(handle){
    $('pick').classList.remove('link')
    $('support').hidden=direct()
    $('copyURL').hidden=direct()
-   report('card',root?t('Verbunden · ','Connected · ')+handle.name+' · '+items.filter(i=>i.state!=='new').length+t(' installiert',' installed'):t('ZIP-Modus · Kein Direktzugriff auf die SD-Karte','ZIP mode · No direct card access'))
+   if(!root)report('card',t('ZIP-Modus · Kein Direktzugriff auf die SD-Karte','ZIP mode · No direct card access'))
    $('remove').hidden=!root||!items.some(i=>i.state==='current')
    $('step2').hidden=$('step3').hidden=false
    $('export').value=''
    const target=new URLSearchParams(location.search).get('instrument')
-   if(first&&items.some(i=>i.name===target))selected.add(target)
+   if(first&&items.some(i=>i.name===target&&i.state!=='newer'))selected.add(target)
+   for(const i of items)if(i.state==='newer')selected.delete(i.name)
    panelInfo();mode(false,!remove)
  }catch(e){report('card',e.message,true);$('card').scrollIntoView({block:'center'})}finally{lock(false)}
 }
@@ -296,11 +347,18 @@ $('switch').onclick=$('pick').onclick=async()=>{
    report('card',e.message,true);$('card').scrollIntoView({block:'center'})
  }
 }
+$('rescan').onclick=()=>connect(root)
+$('updates').onclick=()=>{
+ selected.clear()
+ for(const i of updates())selected.add(i.name)
+ draw()
+ $('step3').scrollIntoView({block:'nearest'})
+}
 $('offline').onclick=()=>connect(null)
 $('export').onchange=()=>{base=[...$('export').files];panelInfo();summary()}
 $('panel').onchange=summary
 $('remove').onclick=()=>mode(!remove)
-$('easy').onclick=()=>{for(const i of items)if(!requirements(i.name).length)selected.add(i.name);draw()}
+$('easy').onclick=()=>{for(const i of items)if(!requirements(i.name).length&&!['custom','newer'].includes(i.state))selected.add(i.name);draw()}
 $('clear').onclick=()=>mode(remove)
 function progress(label,n){$('progress').value=n;report('status',label+' · '+Math.round(n)+' %')}
 async function collect(){
@@ -343,15 +401,21 @@ function finish(removing=remove){
  $('done').hidden=false
 }
 $('go').onclick=async()=>{
- if(!selected.size||busy||$('go').disabled)return
+ if(busy||$('go').disabled||(!selected.size&&!panelOnly()))return
  reset();lock(true)
  $('progress').hidden=false
  try{
   if(remove&&!confirm(t('Ausgewählte Instrumente nach Sicherung deinstallieren?','Back up and uninstall the selected instruments?')+'\n'+[...selected].join(', ')))return
+  if(root&&!remove){
+    const customBuilds=items.filter(i=>selected.has(i.name)&&i.state==='custom').map(i=>i.name)
+    if($('panel').checked&&installedPanel.state==='custom')customBuilds.push('PANEL')
+    if(customBuilds.length&&!confirm(t('Diese Dateien weichen von den bekannten Versionen ab. Nach Sicherung durch die Katalogversion ersetzen?','These files differ from known releases. Back up and replace with the catalog version?')+'\n'+customBuilds.join(', ')))return
+  }
   if(root)check(await root.requestPermission({mode:'readwrite'})==='granted',t('Schreibzugriff fehlt. Wähle die Karte erneut.','Write access needed. Reconnect your card.'))
   const files=await collect()
   if(root){
     const checked=await plan(root,files,remove,(i,n)=>progress(t('Prüfen','Checking'),55+10*i/n))
+    await recheck()
     if(!remove)for(const path of checked.kept){
       for(const name of selected)if(requirements(name).length&&path.startsWith(destination(name))){
         throw Error(t('Abweichende Datei auf SD. Bitte sichern und vor dem Ersetzen aus dem Zielordner verschieben.','Conflicting file on SD. Back it up and move it out of the destination folder first.')+' · '+path)
@@ -360,7 +424,7 @@ $('go').onclick=async()=>{
     if(remove)for(const i of items)if(selected.has(i.name))check(checked.edits.some(e=>e.path===i.binary),t('Version geändert. Bitte neu verbinden.','Version changed. Reconnect your card.'))
     progress(t('Sicherung','Backup'),65)
     await commit(root,checked.edits,(i,n)=>progress(t('Schreiben und prüfen','Writing and verifying'),65+35*i/n),p=>report('backup',t('Sicherung · ','Backup · ')+p))
-    await scan()
+    installedPanel=await scan(root,items)
     const result=remove?t('Deinstalliert','Uninstalled'):checked.edits.length?t('Installation geprüft','Installation verified'):t('Bereits aktuell','Already up to date')
     const removing=remove,backup=$('backup').textContent
     uploads.clear();mode(false)
@@ -369,7 +433,6 @@ $('go').onclick=async()=>{
     $('explain').textContent=''
     report('backup',backup)
     $('step3').scrollIntoView({block:'nearest'})
-    report('card',items.filter(i=>i.state!=='new').length+t(' installiert',' installed'))
     report('status',checked.edits.length+t(' Dateien geändert',' files changed')+(checked.kept.length?' · '+checked.kept.length+t(' eigene Dateien beibehalten',' existing files preserved'):''))
     $('go').hidden=true
     finish(removing)
@@ -388,10 +451,10 @@ $('go').onclick=async()=>{
 }
 try{
  check(window.isSecureContext&&window.DecompressionStream,t('Bitte in aktuellem Chrome über HTTPS öffnen.','Open in current Chrome over HTTPS.'))
- const r=await fetch('catalog.json?v=rom-check-1',{cache:'no-cache'})
+ const r=await fetch('catalog.json?v=versions-1',{cache:'no-cache'})
  check(r.ok,'Catalog · HTTP '+r.status)
- ;({items,common}=await r.json())
- for(const item of items)check(item.needsROM===(requirements(item.name).length>0),t('Katalog geändert. Bitte neu laden.','Catalog changed. Please reload.'))
+ ;({items,common,panel}=await r.json())
+ for(const item of items)check(panel?.releases?.[panel.version]&&item.releases?.[item.version]?.binary===item.sha&&item.needsROM===(requirements(item.name).length>0),t('Katalog geändert. Bitte neu laden.','Catalog changed. Please reload.'))
  $('pick').disabled=$('offline').disabled=false
  if(!direct())helpSD()
 }catch(e){report('card',e.message,true);$('offline').disabled=true}
