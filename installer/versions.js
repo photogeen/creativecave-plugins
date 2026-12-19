@@ -15,11 +15,29 @@ function embedded(data){
   if(![127,69,76,70,2,1].every((v,i)=>data[i]===v)||data[18]!==62||data[19]!==0)return null
   return new TextDecoder().decode(data).match(/CreativeCave(\d{1,5}\.\d{1,5}\.\d{1,5})VST 3/)?.[1]||null
 }
+// These two pre-release builds used the same version as the first public
+// release, but lacked the dynamic bank list. Only migrate with intact banks.
+const previews={
+ 'SQ80':{
+   binary:'09215e5b5456d5ac4885b128303317b05f9368b9da08d571d3f0ddfe89143334',
+   path:'sq80/presets.pcb',bank:'7ef22f9406d9efb7f6d26cc70323e679ecac642554980456d48e0e8852ec8b3c'
+ },
+ 'Profit-08':{
+   binary:'e4f92127df226add8d22c0575eacff4f084f3aa485a4e2a9030893237641fb6f',
+   path:'factory.dat',bank:'3f2c1de2d9be2a78a92c58fd2b141da960f16e420a5c5e03d2b332b40bb74793'
+ }
+}
 export async function inspectPlugin(root,item){
   const f=await file(root,item.binary)
   if(!f)return {state:'new',installed:null,fingerprint:null}
   const data=f.size<=64*1024*1024?await bytes(f):null
   const fingerprint=data?await sha(data):null
+  const preview=previews[item.name]
+  if(preview&&preview.binary===fingerprint){
+    const path=item.binary.slice(0,item.binary.lastIndexOf('/x86_64-linux/'))+'/Resources/'+preview.path
+    const bank=await digest(await file(root,path))
+    return {state:bank===preview.bank?'update':'custom',installed:'0.1.0 Preview',fingerprint}
+  }
   let matches=Object.keys(item.releases).filter(v=>item.releases[v].binary===fingerprint).sort(compare)
   if(!matches.length){
     const installed=data&&embedded(data)

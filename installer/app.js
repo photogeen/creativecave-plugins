@@ -1,4 +1,4 @@
-import {inspectPlugin,inspectPanel} from './versions.js?v=versions-1'
+import {inspectPlugin,inspectPanel} from './versions.js?v=banks-1'
 import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js?v=versions-1'
 import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js?v=versions-1'
 import {prepare,requirements,destination} from './rom.js?v=jv-legacy-1'
