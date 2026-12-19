@@ -8,7 +8,7 @@
 
 1. Save your project and back up your SD card. For interactive panels, choose **Settings → System → Advanced → Custom Resources → EXPORT** once on Maschine+. Skip this step if you only want the standard controls.
 2. Connect the SD card to the computer. Choose **Native Instruments** on the card and allow Chrome to edit this folder. Select instruments. **All without ROMs** selects all instruments that work without extra files.
-3. For MINI-JV, NODALRED2X, M-ONE, D-FIFTY or soniq-TS12, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
+3. For MINI-JV, NODALRED2X, M-ONE, D-FIFTY or soniq-TS12, follow **Add required files** under each selected instrument. The checklist shows the destination, file names, sizes and which files are already on your card. Add your own files or ZIPs in the matching box. Files are checked locally. Missing or invalid requirements block the entire selection until corrected or deselected. ZIP mode requires all files because the installer cannot read your card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
 
 ### PANEL 1.0.4 · 4D encoder

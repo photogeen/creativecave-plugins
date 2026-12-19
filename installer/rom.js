@@ -1,5 +1,5 @@
-import {NI,romRoot,crc,check,text,assemble} from './setup.js?v=panel-104'
-import {file,folder,bytes} from './card.js?v=panel-104'
+import {NI,romRoot,crc,check,text,assemble} from './setup.js?v=rom-check-1'
+import {file,folder,bytes,sha} from './card.js?v=rom-check-1'
 const limit=260*1024*1024
 // Process only recognized data in memory. Never use ZIP paths as SD paths.
 export async function unpack(inputs){
@@ -86,8 +86,142 @@ function d50Bank(b){
   }
   return false
 }
-export async function prepare(root,name,inputs,t){
-  const files=await unpack(inputs),out={}
+// Required inputs and the UI checklist use the same paths and validators.
+// A card file takes precedence because the writer preserves personal files.
+const m1=[0x5a3adc4c,0xfe15f7ca,0x14554a91,0xef8324c4,0x77ac122b,0xe0dce6ad,0xbf404899,0x77c39278]
+const chip=(path,size,sum)=>({path,size,sum})
+const requiredSets={
+ 'M-ONE':[
+  chip('ROMs/IC23.bin',65536,0x397bce2d),chip('ROMs/IC32.bin',65536,0x4e33fc09),
+  chip('ROMs/IC30.bin',65536,0x8b23ba0f),
+  ...m1.map((sum,i)=>chip('ROMs/IC'+(36+i)+'.bin',524288,sum)),
+  {path:'ROMs/M1preld.syx',kind:'m1bank',label:'M1 ALL DATA · .syx'}
+ ],
+ 'MINI-JV':[
+  chip('jv880_rom1.bin',32768,0xb3d611b1),chip('jv880_rom2.bin',262144,0xb266efe9),
+  chip('jv880_waverom1.bin',2097152,0x1348c0dc),chip('jv880_waverom2.bin',2097152,0xd55fcf90),
+  {path:'jv880_nvram.bin',size:32768,kind:'nvram'}
+ ],
+ 'soniq-TS12':[
+  chip('roms/os/ts12_310h.bin',262144,0x99823433),chip('roms/os/ts12_310l.bin',524288,0x7e64a659),
+  chip('roms/waves/901401_u41.bin',2097152,0xf98f2085),chip('roms/waves/901301_u43.bin',1048576,0xce864565),
+  chip('roms/waves/901402_u45.bin',2097152,0x9dfc4dda),chip('roms/waves/901302_u46.bin',1048576,0xba5a9a95)
+ ],
+ 'D-FIFTY':[chip('ROMs/IC30.bin',262144,0x1461c0fb),chip('ROMs/IC29.bin',262144,0xe50599bf),
+  {path:'Banks/',kind:'d50bank',label:'D-50 DT1 · .mid / .midi / .syx'}],
+ NODALRED2X:[{path:'roms/nord_lead_2x.bin',size:524288,kind:'nord'}]
+}
+export const requirements=name=>requiredSets[name]||[]
+export const destination=name=>name==='MINI-JV'?romRoot:base(name)
+const leaf=path=>path.split('/').pop()
+const clean=name=>name.replace(/[^\w. +()-]/g,'_')
+function validM1(b){
+ const end=b.indexOf(247,8)
+ return b[0]===240&&b[1]===66&&(b[2]&240)===48&&b[3]===25&&b[4]===80&&end>=31512&&b.subarray(8,end).every(v=>v<128)
+}
+async function requiredFiles(root,name,files,t,report){
+ const dir=destination(name),out={},jv=[],problems=[]
+ const specs=requirements(name)
+ const disk=new Map()
+ const cache=new Map()
+ async function read(f){
+   if(!cache.has(f))cache.set(f,await bytes(f))
+   return cache.get(f)
+ }
+ async function match(spec,f){
+   const {kind,size,sum}=spec
+   if(kind==='m1bank'||kind==='d50bank'){
+     if(f.size>4194304||!(kind==='m1bank'?/\.syx$/i:/\.(syx|mid|midi)$/i).test(f.name))return
+     const data=await read(f)
+     if(kind==='m1bank'?validM1(data):d50Bank(data))return data
+     return
+   }
+   if(!/\.bin$/i.test(f.name)||f.size!==size&&!(name==='D-FIFTY'&&f.size===524288))return
+   if(name==='MINI-JV'&&f.name.toLowerCase()!==spec.path)return
+   const data=await read(f)
+   if(kind==='nord'){
+     if(text.decode(data).includes('nr2\x00nL2\x00')&&new Set(data).size>=128)return data
+   }else if(kind==='nvram'){
+     if(data.some(x=>x!==data[0]))return data
+   }else if(data.length===size&&crc(data)===sum)return data
+   else if(name==='D-FIFTY'&&data.length===524288){
+     if(crc(data)===0xe2aed2d9)return spec.path.endsWith('30.bin')?data.slice(0,size):data.slice(size)
+     if(data.subarray(0,size).every((v,i)=>v===data[i+size])&&crc(data.subarray(0,size))===sum)return data.slice(0,size)
+   }
+ }
+ for(const spec of specs){
+   const {path,kind}=spec,sub=path.slice(0,path.lastIndexOf('/')+1)
+   if(!disk.has(sub))disk.set(sub,await existing(root,dir+sub))
+   const present=disk.get(sub)
+   const target=leaf(path).toLowerCase()
+   let candidates=present.filter(f=>f.name.toLowerCase()===target)
+   if(name==='D-FIFTY'||kind==='m1bank'||kind==='nord')candidates=present
+   if(target==='ic30.bin'&&name==='M-ONE'){
+     for(const id of ['ic30.bin','ic26.bin','ic20.bin']){
+       const f=present.find(x=>x.name.toLowerCase()===id)
+       if(f){candidates=[f];break}
+     }
+   }
+   let data,source,saved=false
+   for(const f of candidates){
+     data=await match(spec,f)
+     if(data){source=f;saved=true;break}
+   }
+   // Ignore unrelated files in the same folder, but never silently keep
+   // an invalid existing file under a required destination name.
+   const conflict=candidates.find(f=>f.name.toLowerCase()===target||
+     (name==='M-ONE'&&target==='ic30.bin')||(kind==='m1bank'&&/\.syx$/i.test(f.name)))
+   if(!data&&!conflict){
+     for(const f of files.values()){
+       data=await match(spec,f)
+       if(data){source=f;break}
+     }
+   }
+   if(!data){
+     const wrong=files.get(target)||[...files.values()].find(f=>kind==='m1bank'?/\.syx$/i.test(f.name):kind==='d50bank'?/\.(mid|midi|syx)$/i.test(f.name):kind==='nord'?/\.bin$/i.test(f.name):false)
+     report(path,conflict?'conflict':wrong?'invalid':'missing',conflict?.name||wrong?.name)
+     problems.push(spec.label||leaf(path))
+     continue
+   }
+   report(path,saved?'sd':'ready',source.name)
+   if(name==='MINI-JV')jv.push(source)
+   if(!saved&&kind!=='d50bank')out[dir+path]=data
+ }
+ check(!problems.length,t('Fehlt oder ungültig','Missing or invalid')+' · '+problems.join(', '))
+ if(name==='MINI-JV'){
+   const saved=await file(root,romRoot+'catalog.tsv')
+   const extras=[...files.values()].filter(f=>/^(SR-JV80-|rd500_).*\.bin$/i.test(f.name))
+   const issue=t('JV-Bänke auf der SD-Karte sichern und den bisherigen Ordner vor einem Bankwechsel entfernen.','Back up and move the existing JV folder off the card before changing banks.')
+   if(saved){
+     check(!extras.length,issue)
+     await assemble([],[saved])
+     const rows=(await saved.text()).trimEnd().split(/\r?\n/).map(x=>x.split('\t'))
+     check(rows.slice(0,3).every(row=>row.length===64),'catalog.tsv · '+issue)
+     for(let i=3;i<23;i++){
+       if(rows[i].length===1&&rows[i][0]==='Unavailable')continue
+       const id=i===22?'RD500':String(i-2).padStart(2,'0')
+       const path='expansions/SR-JV80-'+id+'.bin'
+       check((await file(root,romRoot+path))?.size===8388608,path+' · '+issue)
+       if(i===22)check((await file(root,romRoot+'rd500_patches.bin'))?.size===131072,'rd500_patches.bin · '+issue)
+     }
+   }else{
+     const built=await assemble([],[...jv,...extras])
+     for(const [p,b] of Object.entries(built))if(p.startsWith(romRoot)&&!specs.some(s=>romRoot+s.path===p))out[p]=b
+   }
+ }else if(name==='D-FIFTY'){
+   for(const f of files.values()){
+     if(!/\.(syx|mid|midi)$/i.test(f.name))continue
+     check(f.size<=4194304&&d50Bank(await read(f)),t('Ungültige D-50-Bank','Invalid D-50 bank')+' · '+f.name)
+     const path=dir+'Banks/'+clean(f.name)
+     check(!out[path],path)
+     out[path]=await read(f)
+   }
+ }
+ return out
+}
+
+export async function prepare(root,name,inputs,t,report=()=>{}){
+  const files=await unpack(inputs),out=requirements(name).length?await requiredFiles(root,name,files,t,report):{}
   const required=t('Fehlt oder ungültig','Missing or invalid')+' · '
   if(name==='Profit-08'&&inputs.length){
     const src=[...files.values()].filter(f=>/\.syx$/i.test(f.name)&&f.size===256*446)
@@ -161,29 +295,7 @@ export async function prepare(root,name,inputs,t){
     }
     check(Object.keys(out).length,required+'SQ80')
   }
-  if(name==='MINI-JV'){
-    const saved=await file(root,romRoot+'catalog.tsv')
-    if(saved&&!inputs.length){
-      for(const k of ['rom1','rom2','waverom1','waverom2','nvram'])check(await file(root,romRoot+'jv880_'+k+'.bin'),required+k)
-      return out
-    }
-    check(!saved,t('Bestehende JV-Bänke geschützt. Für ein Update die Dateiauswahl leeren.','Existing JV banks protected. Clear the file selection to update.'))
-    const list=[...files.values()].filter(f=>/^(jv880_|SR-JV80-|rd500_).*\.bin$/i.test(f.name))
-    check(list.length,required+'JV-880')
-    const built=await assemble([],list)
-    for(const [p,b] of Object.entries(built))if(p.startsWith(romRoot))out[p]=b
-  }else if(name==='NODALRED2X'){
-    const dest=base(name)+'roms/'
-    const installed=(await existing(root,dest)).filter(f=>/\.bin$/i.test(f.name)&&f.size===524288)
-    const valid=async f=>text.decode(await bytes(f)).includes('nr2\x00nL2\x00')
-    if(installed.length)check(await valid(installed[0]),required+'Nord Lead 2X')
-    const matches=[...files.values()].filter(f=>/\.bin$/i.test(f.name)&&f.size===524288&&!/lead[-_ ]?[12][-_ ]|^ic\d+/i.test(f.name))
-    if(!installed.length){
-      const genuine=[]
-      for(const f of matches)if(await valid(f))genuine.push(f)
-      check(genuine.length===1,required+'Nord Lead 2X · 512 KiB')
-      out[dest+'nord_lead_2x.bin']=await bytes(genuine[0])
-    }
+  if(name==='NODALRED2X'){
     for(const [key,f] of files){
       if(!/\.(syx|mid|midi)$/i.test(key)||/pf\.mid$/i.test(key))continue
       const data=await bytes(f)
@@ -193,91 +305,7 @@ export async function prepare(root,name,inputs,t){
       const label=files.get(key.replace(/\.[^.]+$/,'.txt'))
       if(label)out[p.replace(/\.[^.]+$/,'.txt')]=await bytes(label)
     }
-  }else if(name==='soniq-TS12'){
-    const dir=base(name)+'roms/'
-    const chips=[
-      ['os/ts12_310h.bin',262144,0x99823433],
-      ['os/ts12_310l.bin',524288,0x7e64a659],
-      ['waves/901401_u41.bin',2097152,0xf98f2085],
-      ['waves/901301_u43.bin',1048576,0xce864565],
-      ['waves/901402_u45.bin',2097152,0x9dfc4dda],
-      ['waves/901302_u46.bin',1048576,0xba5a9a95]
-    ]
-    const dumps=new Map()
-    for(const f of files.values()){
-      if(!chips.some(([,n])=>f.size===n))continue
-      const data=await bytes(f)
-      dumps.set(crc(data),data)
-    }
-    const missing=[]
-    for(const [name,n,sum] of chips){
-      const path=dir+name
-      const saved=await file(root,path)
-      if(saved){
-        check(saved.size===n&&crc(await bytes(saved))===sum,required+name)
-        continue
-      }
-      const data=dumps.get(sum)
-      if(!data||data.length!==n)missing.push(name.split('/')[1])
-      else out[path]=data
-    }
-    check(!missing.length,required+missing.join(', '))
-  }else if(name==='D-FIFTY'){
-    const r=base(name)+'ROMs/',disk=await existing(root,r)
-    const banks=await existing(root,base(name)+'Banks/')
-    let hasBank=false
-    for(const f of banks){
-      if(/\.(syx|mid|midi)$/i.test(f.name)&&f.size<=4194304&&d50Bank(await bytes(f))){hasBank=true;break}
-    }
-    const chips=new Map()
-    const accept=(id,data,saved)=>{
-      if(!chips.has(id))chips.set(id,data)
-      if(!saved&&!out[r+id+'.bin']&&!disk.some(f=>f.name.toLowerCase()===id.toLowerCase()+'.bin'))out[r+id+'.bin']=data
-    }
-    for(const f of [...disk,...files.values()]){
-      const saved=disk.includes(f)
-      if(!saved&&/\.(syx|mid|midi)$/i.test(f.name)){
-        check(f.size<=4194304,required+f.name)
-        const data=await bytes(f)
-        check(d50Bank(data),required+'D-50 DT1 · '+f.name)
-        const path=base(name)+'Banks/'+f.name.replace(/[^\w. +()-]/g,'_')
-        check(!out[path],required+f.name)
-        hasBank=true
-        out[path]=data
-        continue
-      }
-      if(!/\.bin$/i.test(f.name))continue
-      if(![65536,262144,524288].includes(f.size)){check(saved,required+f.name);continue}
-      let data=await bytes(f)
-      if(data.length===524288&&data.subarray(0,262144).every((v,i)=>v===data[i+262144]))data=data.slice(0,262144)
-      const id=new Map([[0xccba4e46,'IC22'],[0x1461c0fb,'IC30'],[0xe50599bf,'IC29']]).get(crc(data))
-      if(id==='IC22')continue
-      if(id)accept(id,data,saved)
-      else if(data.length===524288&&crc(data)===0xe2aed2d9){
-        accept('IC30',data.slice(0,262144),saved)
-        accept('IC29',data.slice(262144),saved)
-      }else check(saved,required+f.name)
-    }
-    for(const id of ['IC30','IC29'])check(chips.has(id),required+id+'.bin')
-    check(hasBank,required+'D-50 Factory Patches (.zip, .mid, .syx)')
   }else if(name==='M-ONE'){
-    const r=base(name)+'ROMs/',disk=await existing(root,r)
-    const all=[...disk,...files.values()]
-    const ic=(n,size)=>all.find(f=>new RegExp('(?:^|[^a-z0-9])ic'+n+'(?:[^0-9]|$)','i').test(f.name)&&f.size===size)
-    for(const n of [23,32,30,36,37,38,39,40,41,42,43]){
-      const size=n>=36?524288:65536
-      const f=ic(n,size)||(n===30&&(ic(20,size)||ic(26,size)))
-      check(f,required+'IC'+n+'.bin')
-      if(!disk.includes(f))out[r+'IC'+n+'.bin']=await bytes(f)
-    }
-    const os=await Promise.all([32,23].map(n=>bytes(ic(n,65536))))
-    const piano='Piano     '
-    check([...piano].every((x,i)=>os[i%2][(0x1df3c+i)>>1]===x.charCodeAt(0)),required+'M1 Rev 19')
-    const syx=all.find(f=>/\.syx$/i.test(f.name)&&f.size>=31512)
-    check(syx,required+'M1 ALL DATA .syx')
-    const a=await bytes(syx)
-    check(a[0]===240&&a[1]===66&&(a[2]&240)===48&&a[3]===25&&a[4]===80&&a.indexOf(247,8)>=31512,required+'M1 ALL DATA .syx')
-    if(!disk.includes(syx))out[r+'M1preld.syx']=a
     if(Object.keys(board).some(k=>files.has(k))){
       check(Object.keys(board).every(k=>files.has(k)),required+Object.keys(board).filter(k=>!files.has(k)).join(', '))
       for(const [key,sum] of Object.entries(board)){
@@ -286,6 +314,15 @@ export async function prepare(root,name,inputs,t){
         out[base(name)+'Plus1/'+key.replace(/^u/,'U')]=b
       }
     }
+  }
+  // The SD writer preserves private files. Reject conflicting inputs here
+  // so a new bank cannot silently depend on a file that will be skipped.
+  if(root&&requirements(name).length)for(const [path,value] of Object.entries(out)){
+    const old=await file(root,path)
+    if(!old)continue
+    const next=typeof value==='string'?new TextEncoder().encode(value):value
+    check(old.size===next.length&&await sha(await bytes(old))===await sha(next),
+      t('Datei auf SD weicht ab. Sichere und verschiebe sie vor dem Ersetzen.','Different file on SD. Back it up and move it before replacing it.')+' · '+path)
   }
   return out
 }

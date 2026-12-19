@@ -16,7 +16,9 @@ for n,item in enumerate(items,1):
     url=item['url']
     download=f"{url}/releases/download/v{item['version']}/{name}-{item['version']}-MaschinePlus.zip"
     rows.extend([f'## [{name}]({url})', f'[![{name} panel]({image})]({url})', item['desc'], f"**{item['spec']}** · {item['license']} · [Download SD ZIP]({download}) · [Original project]({item['src']})"])
-    data={k:escape(v) for k,v in item.items()}
+    data={k:escape(v) for k,v in item.items() if isinstance(v,str)}
+    if item['needsROM']:
+        data['kind']+=' · Own ROMs required'
     cards.append(('''<article><div class="info"><small>{index:02} / {kind}</small><h2><a href="{url}">{name}</a></h2>
 <p>{desc}</p><b>{spec}</b></div>
 <a class="screen" href="{url}">

@@ -28,3 +28,20 @@ progress{width:100%;accent-color:var(--mint);margin-top:16px}
 #card,#status,#done h3{color:var(--mint)}.error,#remove.active{color:#ffb79b!important}
 :focus-visible{outline:3px solid var(--mint);outline-offset:3px}[hidden]{display:none!important}
 footer{padding-bottom:42px}.busy{cursor:progress}#status{white-space:pre-line}
+.rom{overflow-wrap:anywhere;scroll-margin-top:16px}
+.rom.valid{border-color:var(--mint)}
+.rom p:first-of-type{color:#f6f5ee;line-height:1.75}
+.rom .dest{display:block;color:#cad2dc;font-size:13px;margin:12px 0}
+.rom ul{padding:0;margin:12px 0 0}
+.rom li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:8px 0;margin:0;font-size:14px;max-width:none}
+.rom li b{font-size:13px;flex:none;color:#ffcb98}
+.rom li[data-state=sd] b,.rom li[data-state=ready] b,.rom output{color:var(--mint)}
+.rom li small{display:block;color:var(--gray)}
+.rom output{display:block;margin-top:8px;font-size:14px}
+#requirements{padding:12px 15px;border-left:3px solid #ffcb98;background:#242529;font-size:15px}
+#requirements a{display:inline-block;margin-right:8px}
+.tile .checklink{grid-column:1/-1;border-top:1px solid #ffffff24;padding:10px 14px;color:#ffcb98}
+.tile .checklink[data-state=ready]{color:var(--mint)}
+.rom button:first-of-type{background:var(--mint);color:#11251e;padding:10px 14px;margin:6px 12px 6px 0}
+.rom button:last-of-type{margin:0 12px}
+.rom a{display:inline-block;font-size:14px}

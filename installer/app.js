@@ -1,6 +1,6 @@
-import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js?v=panel-104'
-import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js?v=panel-104'
-import {prepare} from './rom.js?v=panel-104'
+import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js?v=rom-check-1'
+import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js?v=rom-check-1'
+import {prepare,requirements,destination} from './rom.js?v=rom-check-1'
 const $=id=>document.getElementById(id)
 const de=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('de')
 const t=(a,b)=>de?a:b
@@ -9,15 +9,14 @@ const language=new URL(location.href);language.searchParams.set('lang',t('en','d
 const direct=()=>typeof window.showDirectoryPicker==='function'
 let root=null,base=[],items=[],common=[],remove=false,busy=false
 const selected=new Set(),uploads=new Map()
-const optional=new Set(['SQ80','Profit-08'])
 const personal=new Map([
  ['SQ80',t('Optional · SQ80-Archiv mit sq80rom.low und 2202–2205.bin für die Wellenformen. Für 80 Programme VSD-2.gz oder beide .bnk-Dateien hinzufügen. Ohne Dateien sind 6 Startklänge verfügbar.','Optional · Add the SQ80 ZIP with sq80rom.low and 2202–2205.bin for waveforms. Add VSD-2.gz or both .bnk files for 80 programs. Includes 6 starter sounds without files.')],
  ['Profit-08',t('Optional · Für 256 Programme die Prophet-08-Werks-ZIP von Sequential oder die vollständige .syx-Datei hinzufügen. Ohne Dateien sind 16 Startklänge verfügbar.','Optional · Add the Prophet-08 factory ZIP from Sequential or its full .syx for 256 programs. Includes 16 starter sounds without files.')],
- ['soniq-TS12',t('TS-12 OS 3.10 (High und Low) und die vier Wave-ROMs U41, U43, U45 und U46 hinzufügen. PANEL mitinstallieren. Neue Instanzen starten in ECO. Bleibt FX auf Seite 2, soniq in einen leeren Sound-Slot neu laden.','Add TS-12 OS 3.10 (high and low) and wave ROMs U41, U43, U45 and U46. Include PANEL. New instances use ECO. If FX stays on page 2, load a fresh instance in an empty Sound slot.')],
- ['D-FIFTY',t('IC30 und IC29 sowie eine D-50-Bank hinzufügen. Für die 64 Werksklänge die ZIP direkt bei Roland herunterladen und hier auswählen.','Add IC30 and IC29 plus a D-50 bank. For the 64 factory patches, download the ZIP from Roland and select it here.')],
- ['M-ONE',t('Rev 19 (IC23 und IC32), IC30, IC36–43 und M1 ALL DATA (.syx). Plus+1 ist optional.','Rev 19 (IC23 and IC32), IC30, IC36–43 and M1 ALL DATA (.syx). Plus+1 is optional.')],
- ['MINI-JV',t('Fünf JV-880-ROMs v1.0.0. SR-JV80-Karten und das RD-500-Paar sind optional. Nur für nicht kommerzielle Nutzung.','Five JV-880 v1.0.0 ROMs. SR-JV80 cards and the RD-500 pair are optional. Non-commercial use only.')],
- ['NODALRED2X',t('Nord Lead 2X Flash-Dump (512 KiB). MIDI- und SysEx-Bänke sind optional. Experimentelle Version.','Nord Lead 2X flash dump (512 KiB). Optional MIDI and SysEx banks. Experimental version.')]])
+ ['soniq-TS12',t('1. Beide Ensoniq TS-12 OS 3.10-Dateien (High und Low) hinzufügen.\n2. Alle vier Wave-ROMs U41, U43, U45 und U46 hinzufügen. Die OS-ZIP allein enthält diese oft nicht. Die Prüfsummen bestimmen den Zielordner. OS und Waves benötigen die Endung .bin.','1. Add both Ensoniq TS-12 OS 3.10 files (high and low).\n2. Add all four wave ROMs U41, U43, U45 and U46. The OS ZIP often omits them. Checksums determine the correct folders. Use .bin files for the OS and waves.')],
+ ['D-FIFTY',t('1. Roland D-50 PCM-ROMs IC30 und IC29 hinzufügen. Auch ein kombinierter 512-KiB-Dump ist möglich. Die Firmware IC22 allein reicht nicht.\n2. Mindestens eine Bank mit vollständigen D-50-Patches hinzufügen, z. B. die Werks-ZIP von Roland. Der Dateiname der Bank bleibt im Ordner Banks erhalten.','1. Add Roland D-50 PCM chips IC30 and IC29 or a combined 512 KiB dump. IC22 firmware alone is insufficient.\n2. Add at least one bank containing complete D-50 patches, such as the Roland factory ZIP. The bank filename is retained in Banks.')],
+ ['M-ONE',t('1. Beide Hälften der Korg M1-Firmware Rev 19 hinzufügen. Die Firmware-ZIP allein enthält keine PCM-Samples. Die ROMs müssen .bin-Dateien sein.\n2. IC30 (auch IC20 oder IC26) und alle acht PCM-Chips IC36 bis IC43 hinzufügen.\n3. Korg M1 Factory Preload als ZIP oder einen M1 ALL DATA Dump (.syx) auswählen. Eine .mid-Datei reicht nicht. Plus+1 ist optional.','1. Add both Korg M1 Rev 19 firmware halves. The firmware ZIP alone contains no PCM samples. Use .bin files for the ROMs.\n2. Add IC30 (or IC20 or IC26) plus all eight PCM chips IC36 through IC43.\n3. Select the Korg M1 Factory Preload ZIP or an M1 ALL DATA dump (.syx). A .mid file alone will not work. Plus+1 is optional.')],
+ ['MINI-JV',t('Alle fünf Dateien mit den unten aufgeführten Namen auswählen. Nur JV-880 v1.0.0, kein v1.0.1. Der Installer erzeugt catalog.tsv automatisch. SR-JV80-01 bis -19 sind einzeln optional. Für RD-500 beide Dateien rd500_expansion.bin und rd500_patches.bin hinzufügen. Nur für nicht kommerzielle Nutzung.','Select all five files with the names below. Only JV-880 v1.0.0 is supported. The installer builds catalog.tsv. Each SR-JV80 card from 01 to 19 is optional. For RD-500 add both rd500_expansion.bin and rd500_patches.bin. Non-commercial use only.')],
+ ['NODALRED2X',t('Einen vollständigen Flash-Dump des Nord Lead 2X (.bin, 524.288 Bytes) auswählen. Der Dateiname darf abweichen. Nord Lead 1 und 2 sind inkompatibel. MIDI- oder SysEx-Bänke sind optional und kommen in Resources/banks/. Experimentelle Version.','Select a full Nord Lead 2X flash dump (.bin, 524,288 bytes). The filename may differ. Nord Lead 1 and 2 are incompatible. Optional MIDI or SysEx banks go in Resources/banks/. Experimental build.')]])
 const copy={
  language:t('English','Deutsch'),title:t('SD-Karten-Installer','SD card installer'),
  lead:t('Instrumente für deine Maschine+ direkt auf die Karte kopieren. Eigene ROMs und Projekte bleiben auf deinem Rechner oder deiner Karte.','Install instruments directly on your Maschine+ card. Your ROMs and projects stay on your computer or card.'),
@@ -66,7 +65,14 @@ function draw(){
   q('a').href=i.url+'/tree/'+i.commit
   q('a').textContent=t('Quellcode ↗','Source ↗')
   q('a').title=i.license
-  q('span').textContent=[i.version,i.state==='current'?t('Installiert','Installed'):i.state==='other'?t('Andere Version','Different version'):Math.ceil(i.chunks.reduce((a,c)=>a+c.size,0)/1e6)+' MB',personal.has(i.name)?t('Eigene ROMs','Own ROMs'):null,i.name==='MINI-JV'?t('Nur privat','Non-commercial'):null].filter(Boolean).join(' · ')
+  q('span').textContent=[i.version,i.state==='current'?t('Installiert','Installed'):i.state==='other'?t('Andere Version','Different version'):Math.ceil(i.chunks.reduce((a,c)=>a+c.size,0)/1e6)+' MB',requirements(i.name).length?t('ROM erforderlich','ROM required'):personal.has(i.name)?t('Optionaler Import','Optional import'):null,i.name==='MINI-JV'?t('Nur privat','Non-commercial'):null].filter(Boolean).join(' · ')
+  if(requirements(i.name).length&&!remove){
+    const link=document.createElement('a')
+    link.className='checklink'
+    link.href='#files-'+i.name
+    link.dataset.name=i.name
+    tile.append(link)
+  }
   const box=q('input')
   box.checked=selected.has(i.name)
   box.disabled=remove&&i.state!=='current'
@@ -75,11 +81,81 @@ function draw(){
  }
  details()
 }
+let revision=0
+const checks=new Map()
+function gate(){
+ const blocked=[...checks].filter(([,state])=>state!=='ready')
+ $('go').disabled=!selected.size||!!blocked.length
+ for(const link of document.querySelectorAll('.checklink')){
+   const state=checks.get(link.dataset.name)
+   link.hidden=!state
+   link.dataset.state=state||''
+   link.textContent=state==='ready'?t('Dateien geprüft ✓','Files verified ✓'):state==='pending'?t('Prüfe Dateien …','Checking files …'):t('Pflichtdateien ergänzen ↓','Add required files ↓')
+ }
+ const notice=$('requirements')
+ notice.replaceChildren()
+ notice.hidden=!blocked.length
+ if(!blocked.length)return
+ const waiting=blocked.some(([,s])=>s==='pending')
+ notice.append(t('Dateien prüfen','Check files')+' · ')
+ for(const [name,state] of blocked){
+   const a=document.createElement('a')
+   a.href='#files-'+name
+   a.textContent=name+(state==='pending'?' …':'')
+   notice.append(a,' ')
+ }
+ notice.append(document.createElement('br'),waiting?t('Prüfung läuft …','Checking files …'):t('Ergänze die Dateien oder wähle das Instrument ab. Bis dahin bleibt die gesamte Auswahl gesperrt.','Add the missing files or deselect the instrument. The entire selection is paused until then.'))
+}
+async function inspect(box,name,inputs,token){
+ const specs=requirements(name)
+ const table=box.querySelector('ul'),result=box.querySelector('output')
+ const rows=new Map()
+ const describe={
+  pending:t('Prüfe …','Checking …'),missing:t('Fehlt','Missing'),invalid:t('Ungültig','Invalid'),
+  conflict:t('SD prüfen','Check SD'),ready:t('Ausgewählt ✓','Selected ✓'),sd:t('Auf SD ✓','On SD ✓')
+ }
+ let conflicts=false
+ function status(path,state,source){
+   const row=rows.get(path)
+   row.dataset.state=state
+   row.querySelector('b').textContent=describe[state]
+   row.querySelector('small').textContent=source&&source!==path.split('/').pop()?source:''
+   if(state==='conflict')conflicts=true
+ }
+ for(const spec of specs){
+   const li=document.createElement('li')
+   li.innerHTML='<div><code></code><small></small></div><b></b>'
+   li.querySelector('code').textContent=spec.path+(spec.label?' · '+spec.label:'')+(spec.size?' · '+spec.size/1024+' KiB':'')
+   table.append(li)
+   rows.set(spec.path,li)
+   status(spec.path,'pending')
+ }
+ try{
+   await prepare(root,name,inputs,t,status)
+   if(token!==revision)return
+   checks.set(name,'ready')
+   result.textContent=specs.length?t('Alle Pflichtdateien geprüft.','All required files verified.'):t('Zusatzdateien geprüft.','Optional files verified.')
+   box.classList.add('valid')
+ }catch(e){
+   if(token!==revision)return
+   checks.set(name,'error')
+   for(const row of rows.values())if(row.dataset.state==='pending')row.querySelector('b').textContent=t('Ungeprüft','Unchecked')
+   result.classList.add('error')
+   if(!conflicts&&e.message.startsWith(t('Fehlt oder ungültig','Missing or invalid'))&&box.querySelector('[data-state=missing],[data-state=invalid]')){
+     result.textContent=t('Ergänze die markierten Dateien oder wähle das Instrument ab.','Supply the marked files or deselect this instrument.')
+   }else result.textContent=conflicts?t('Die markierten Dateien auf der SD-Karte sind ungültig. Sichere sie, verschiebe sie aus dem Zielordner und wähle die Karte erneut.','Invalid files on the SD card. Back them up, move them out of the destination folder and reconnect the card.'):e.message
+ }
+ gate()
+}
+
 function details(){
+ const token=++revision
+ checks.clear()
  $('private').replaceChildren()
  if(!remove)for(const [name,info] of personal)if(selected.has(name)){
    const box=document.createElement('div')
    box.className='rom'
+   box.id='files-'+name
    box.innerHTML='<strong></strong><p></p><button class="link"></button> <input type="file" multiple hidden><span></span> <button class="link"></button>'
    const guide=document.createElement('a')
    guide.href=items.find(i=>i.name===name).url
@@ -91,14 +167,32 @@ function details(){
      link.textContent=t('Werksbänke bei Sequential ↗','Factory banks at Sequential ↗')
      box.append(' · ',link)
    }
+   if(name==='M-ONE'){
+     const link=guide.cloneNode(false)
+     link.href='https://www.korg.com/us/support/download/software/1/139/3374/'
+     link.textContent=t('Werksbank bei Korg ↗','Factory bank from Korg ↗')
+     box.append(' · ',link)
+   }
    if(name==='D-FIFTY'){
      const link=guide.cloneNode(false)
      link.href='https://www.roland.com/us/support/by_product/all/general_apps_tools/24899a73-2733-4079-b91b-6f1015249f8b/'
      link.textContent=t('Werksbank bei Roland herunterladen ↗','Download factory bank from Roland ↗')
      box.append(' · ',link)
    }
-   box.querySelector('strong').textContent=name+' · '+t('Eigene Dateien','Personal files')
-   box.querySelector('p').textContent=info+' '+(root?t('Schon vorhanden? Dann frei lassen.','Already installed? Leave blank.'):'')
+   const mandatory=requirements(name).length>0
+   box.querySelector('strong').textContent=name+' · '+(mandatory?t('Pflichtdateien','Required files'):t('Optionaler Import','Optional import'))
+   box.querySelector('p').textContent=info
+   if(mandatory){
+     const note=document.createElement('p')
+     note.textContent=t('Wähle unten Dateien oder ZIPs aus oder ziehe sie in dieses Feld. Die Prüfung läuft lokal, ohne Upload. Der Installer ordnet sie automatisch zu.','Choose files or ZIPs below or drop them here. Files are checked locally without uploading. The installer places each file automatically.')+' '+(root?t('Grüne SD-Einträge sind bereits vorhanden.','Green SD entries are already present.'):t('Im ZIP-Modus musst du alle Pflichtdateien auswählen.','In ZIP mode, select every required file.'))
+     const dest=document.createElement('code')
+     dest.className='dest'
+     dest.textContent=(root?t('SD-Ziel','SD destination'):t('Ziel in der ZIP','ZIP destination'))+' · '+destination(name)
+     box.querySelector('p').after(note,dest)
+   }
+   const table=document.createElement('ul'),result=document.createElement('output')
+   result.setAttribute('aria-live','polite')
+   box.append(table,result)
    const input=box.querySelector('input'),[add,clear]=box.querySelectorAll('button')
    add.textContent=t('Dateien oder ZIP hinzufügen','Add files or ZIPs')
    clear.textContent=t('Leeren','Clear')
@@ -116,7 +210,12 @@ function details(){
    const list=uploads.get(name)||[]
    clear.hidden=!list.length
    box.querySelector('span').textContent=list.map(f=>f.name).join(', ')
+   input.setAttribute('aria-label',name+' · '+add.textContent)
    $('private').append(box)
+   if(mandatory||list.length){
+     checks.set(name,'pending')
+     inspect(box,name,list,token)
+   }
  }
  $('protect').hidden=!$('private').children.length
  summary()
@@ -129,7 +228,7 @@ function summary(){
  $('summary').textContent=selected.size?[...selected].join(' · ')+(remove?'':'  /  '+Math.ceil(size/1e6)+' MB Download'):t('Noch keine Auswahl','No instruments selected')
  $('explain').textContent=remove?t('Nur unveränderte Dateien der aktuellen Version werden entfernt. Eigene ROMs, zusätzliche Presets und das gemeinsame PANEL bleiben.','Only unmodified files of the current version will be removed. Personal ROMs, additional presets and shared PANEL files stay.'):root?t('Geänderte Dateien werden vor dem Ersetzen unter Native Instruments/CreativeCave Backups gesichert.','Files to be replaced are backed up in Native Instruments/CreativeCave Backups.')+(selected.size&&$('panel').checked?t(' Das gemeinsame PANEL wird aktualisiert. Andere eigene Anpassungen der gleichen Systemdateien können dabei ersetzt werden.',' The shared PANEL will be updated. Other customizations of the same host files may be replaced.'):''):t('ZIP entpacken und „Native Instruments“ mit dem Ordner auf der SD-Karte zusammenführen. Niemals den gesamten Ordner ersetzen.','Unzip and merge Native Instruments with the folder on your SD card. Never replace the entire folder.')
  $('go').textContent=remove?t('Sichern und deinstallieren','Back up and uninstall'):root?t('Auf SD-Karte installieren','Install on SD card'):t('ZIP erstellen','Build ZIP')
- $('go').disabled=!selected.size
+ gate()
  if(!root&&$('panel').checked&&!selected.has('MINI-JV'))$('explain').textContent+=t(' Bestehende MINI-JV-Namensliste? Nutze den direkten SD-Zugriff, damit sie erhalten bleibt.',' Already use MINI-JV? Use direct SD access to keep its patch names.')
 }
 function mode(del,keep=false){
@@ -201,7 +300,7 @@ $('offline').onclick=()=>connect(null)
 $('export').onchange=()=>{base=[...$('export').files];panelInfo();summary()}
 $('panel').onchange=summary
 $('remove').onclick=()=>mode(!remove)
-$('easy').onclick=()=>{for(const i of items)if(!personal.has(i.name)||optional.has(i.name))selected.add(i.name);draw()}
+$('easy').onclick=()=>{for(const i of items)if(!requirements(i.name).length)selected.add(i.name);draw()}
 $('clear').onclick=()=>mode(remove)
 function progress(label,n){$('progress').value=n;report('status',label+' · '+Math.round(n)+' %')}
 async function collect(){
@@ -244,7 +343,7 @@ function finish(removing=remove){
  $('done').hidden=false
 }
 $('go').onclick=async()=>{
- if(!selected.size||busy)return
+ if(!selected.size||busy||$('go').disabled)return
  reset();lock(true)
  $('progress').hidden=false
  try{
@@ -253,6 +352,11 @@ $('go').onclick=async()=>{
   const files=await collect()
   if(root){
     const checked=await plan(root,files,remove,(i,n)=>progress(t('Prüfen','Checking'),55+10*i/n))
+    if(!remove)for(const path of checked.kept){
+      for(const name of selected)if(requirements(name).length&&path.startsWith(destination(name))){
+        throw Error(t('Abweichende Datei auf SD. Bitte sichern und vor dem Ersetzen aus dem Zielordner verschieben.','Conflicting file on SD. Back it up and move it out of the destination folder first.')+' · '+path)
+      }
+    }
     if(remove)for(const i of items)if(selected.has(i.name))check(checked.edits.some(e=>e.path===i.binary),t('Version geändert. Bitte neu verbinden.','Version changed. Reconnect your card.'))
     progress(t('Sicherung','Backup'),65)
     await commit(root,checked.edits,(i,n)=>progress(t('Schreiben und prüfen','Writing and verifying'),65+35*i/n),p=>report('backup',t('Sicherung · ','Backup · ')+p))
@@ -284,9 +388,10 @@ $('go').onclick=async()=>{
 }
 try{
  check(window.isSecureContext&&window.DecompressionStream,t('Bitte in aktuellem Chrome über HTTPS öffnen.','Open in current Chrome over HTTPS.'))
- const r=await fetch('catalog.json',{cache:'no-cache'})
+ const r=await fetch('catalog.json?v=rom-check-1',{cache:'no-cache'})
  check(r.ok,'Catalog · HTTP '+r.status)
  ;({items,common}=await r.json())
+ for(const item of items)check(item.needsROM===(requirements(item.name).length>0),t('Katalog geändert. Bitte neu laden.','Catalog changed. Please reload.'))
  $('pick').disabled=$('offline').disabled=false
  if(!direct())helpSD()
 }catch(e){report('card',e.message,true);$('offline').disabled=true}

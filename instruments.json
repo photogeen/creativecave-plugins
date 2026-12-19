@@ -1,6 +1,7 @@
 [
   {
     "name": "Model-72",
+    "needsROM": false,
     "version": "0.1.1",
     "kind": "Circuit-modelled synth",
     "desc": "Play Idle Foundry’s CA-72 engine across eight panel pages. Sweep the ladder filter from MAIN, patch the output back into the mixer or spread a unison lead across the stereo field.",
@@ -11,6 +12,7 @@
   },
   {
     "name": "MINI-JV",
+    "needsROM": true,
     "version": "0.3.2",
     "kind": "JV-880 emulator",
     "desc": "Touch an encoder to scroll through JV-880 patches. Isolate a tone, choose a PCM wave and edit its envelopes, velocity range and effects sends across both displays.",
@@ -21,6 +23,7 @@
   },
   {
     "name": "JN-106",
+    "needsROM": false,
     "version": "0.1.0",
     "kind": "Six-voice polysynth",
     "desc": "Browse 128 Juno-60 and 128 Juno-106 sounds, shape the filter and switch between the two chorus modes. The arpeggiator has its own page for range, timing and transpose.",
@@ -31,6 +34,7 @@
   },
   {
     "name": "OB-Xd",
+    "needsROM": false,
     "version": "0.1.0",
     "kind": "Eight-voice polysynth",
     "desc": "Start with 128 factory sounds. Blend two oscillators, shape the multimode filter and spread up to eight voices across the stereo field with individual pan controls.",
@@ -41,6 +45,7 @@
   },
   {
     "name": "SOHO-101",
+    "needsROM": false,
     "version": "0.1.2",
     "kind": "Monophonic circuit model",
     "desc": "Play the Lemus SH-101 voice with glide, a resonant filter and a sub oscillator. Switch from Pure to Bent for overdrive, filter FM and tempo-synced modulation. No ROM required.",
@@ -51,6 +56,7 @@
   },
   {
     "name": "JUPE-6",
+    "needsROM": false,
     "version": "0.1.0",
     "kind": "Six-voice analog model",
     "desc": "Stack oscillators, switch the multimode filter and play a synced arpeggio. Browse 40 factory sounds in ten categories. AUTO runs in ECO on Maschine+.",
@@ -61,6 +67,7 @@
   },
   {
     "name": "NODALRED2X",
+    "needsROM": true,
     "version": "0.1.5",
     "kind": "Firmware emulation · preview",
     "desc": "Explore two oscillators, FM, ring modulation and 25 morph amounts. Requires your own Nord Lead 2X ROM. Reduced-rate playback changes modulation speed and filter response.",
@@ -71,6 +78,7 @@
   },
   {
     "name": "DEXED",
+    "needsROM": false,
     "version": "0.1.1",
     "kind": "Six-operator FM · preview",
     "desc": "Browse 33 cartridges by name, switch between 32 FM algorithms and shape each operator with four-stage envelopes. Import your own DX7 SysEx banks.",
@@ -81,6 +89,7 @@
   },
   {
     "name": "OxZygen",
+    "needsROM": false,
     "version": "0.1.0",
     "kind": "Layered sample synth · preview",
     "desc": "Blend choir vowels with winds, strings or synthesized textures. Add motion with pad pressure and the tempo-synced sequencer.",
@@ -91,6 +100,7 @@
   },
   {
     "name": "M-ONE",
+    "needsROM": true,
     "version": "0.1.3",
     "kind": "PCM workstation · preview",
     "desc": "Browse M1 programs and layered combinations by name. Adjust the filter, envelopes and both effects from five panel pages. The optional Plus+1 board adds 200 sounds.",
@@ -101,6 +111,7 @@
   },
   {
     "name": "D-FIFTY",
+    "needsROM": true,
     "version": "0.1.3",
     "kind": "Linear arithmetic synth · preview",
     "desc": "A port of Michi71’s PicoFaceD5. Load the 64 factory patches from Roland or your own D-50 banks. Layer two tones and edit four partials across seven pages.",
@@ -111,6 +122,7 @@
   },
   {
     "name": "soniq-TS12",
+    "needsROM": true,
     "version": "0.1.4",
     "kind": "TS-12 workstation · preview",
     "desc": "A port of Anthony C. Bartman’s TS Reborn. Browse three original ROM banks and shape the sound with pressure, patch switches and stereo controls. ECO uses about a third less CPU than 0.1.3 in eight-note tests. Switch on the original effects from the FX page.",
@@ -121,6 +133,7 @@
   },
   {
     "name": "Profit-5",
+    "needsROM": false,
     "version": "0.1.0",
     "kind": "Five-voice analog model",
     "desc": "Play a Prophet-5-style voice with two oscillators, hard sync and Poly-Mod. Switch between Rev 2 and Rev 4 voicings or add vintage drift.",
@@ -131,6 +144,7 @@
   },
   {
     "name": "Ju-08",
+    "needsROM": false,
     "version": "0.1.0",
     "kind": "Eight-voice polysynth",
     "desc": "A Jupiter-8-style synth with two oscillators, cross modulation, sync and an arpeggiator. Shape the filter and both envelopes with the on-screen faders.",
@@ -141,6 +155,7 @@
   },
   {
     "name": "MS-20XXL",
+    "needsROM": false,
     "version": "0.1.0",
     "kind": "Semi-modular monosynth",
     "desc": "Sweep the two resonant filters together or route a modulation source to a new destination. Includes both filter revisions and an SQ-10-style sequencer.",
@@ -151,6 +166,7 @@
   },
   {
     "name": "SQ80",
+    "needsROM": false,
     "version": "0.1.0",
     "kind": "Cross-wave synthesizer",
     "desc": "Blend three digital oscillators with a resonant low-pass filter, four envelopes and three LFOs. Add your own SQ-80 waves and two program banks independently.",
@@ -161,6 +177,7 @@
   },
   {
     "name": "Profit-08",
+    "needsROM": false,
     "version": "0.1.0",
     "kind": "Eight-voice analog model",
     "desc": "Play Prophet ’08 programs with two oscillator sections, four LFOs and a gated sequencer. Load both banks from the Sequential factory download in Chrome.",
