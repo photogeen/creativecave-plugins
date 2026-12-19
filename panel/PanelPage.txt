@@ -2453,3 +2453,6 @@ Label#PanelKnob5[panel=profit08p14] { width: 110; height: 124; image: url("Masch
 Label#PanelKnob6[panel=profit08p14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Profit08/dial.png"); animations: 64; }
 Label#PanelKnob7[panel=profit08p14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Profit08/dial.png"); animations: 64; }
 Label#PanelKnob8[panel=profit08p14] { width: 110; height: 124; image: url("Maschine/HW/MH1071/Profit08/dial.png"); animations: 64; }
+
+Label.JogBright { width: 28; height: 5; background-color: rgb(114,255,86); }
+Label.JogDark { width: 28; height: 5; background-color: rgb(45,53,43); }

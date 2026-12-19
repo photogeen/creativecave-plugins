@@ -11,7 +11,11 @@
 3. For MINI-JV, NODALRED2X, M-ONE, D-FIFTY or soniq-TS12, add your own files or ZIPs below the selection. Existing personal data stays on the card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
 
-**BANK** · Each nonzero encoder event moves one bank, regardless of how many banks are installed. Hold SHIFT for one bank every two events. PRESET travel stays the same. To update all nine bank selectors, select one installed instrument and enable PANEL.
+### PANEL 1.0.4 · 4D encoder
+
+Open **PANEL** with button 4 and go to the first parameter page. Press the 4D encoder **left for BANK** or **right for PATCH/PRESET**. A green bar under the selected control shows what turning the wheel will change. Each click moves one entry, even with SHIFT held. Instruments with a single selector start on PRESET. The eight touch encoders still work as before.
+
+**Already installed?** Save your project and back up your card. In Chrome, select one installed instrument that needs no ROMs, leave **Interactive PANEL** enabled and install on the card. Alternatively, use the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.4/CreativeCave-PANEL.zip) below. Run **Custom Resources → RELOAD** on Maschine+. One update covers every instrument. Use the latest shared Setup.html if an older instrument ZIP includes a previous version.
 
 The installer compares installed binaries with the available builds. Select a different version to install the listed release. Selecting an installed instrument checks and repairs its files. **Uninstall** removes matching files for the current version and keeps shared controls, ROMs and additional presets. Files being replaced or removed are backed up in `Native Instruments/CreativeCave Backups`. Keep backups private. If necessary, unzip the backup and merge its Native Instruments folder onto the card. Check other custom overlays before updating PANEL.
 
@@ -37,13 +41,13 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 
 **DEXED** includes 33 cartridges and uses no firmware. Add standard DX7 32-voice .syx cartridges in `Native Instruments/VST/DEXED.vst3/Contents/Resources/carts/`. Save and restart after changing files. [Read the DEXED guide](https://github.com/photogeen/maschine-vst-dexed#cartridges).
 
-**NODALRED2X is an experimental build.** Copy one private 512 KiB Nord Lead 2X flash dump into `Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/roms/`. See the [firmware guide](https://github.com/photogeen/maschine-vst-nodalred2x#installation) and [Nord Lead 2 factory bank import instructions](https://github.com/photogeen/maschine-vst-nodalred2x#import-nord-lead-2-programs). Use Setup.html from the M-ONE release once for dynamic BANK and PRESET lists on PLAY. [Naming rules and custom labels](https://github.com/photogeen/maschine-vst-nodalred2x#how-names-work) cover embedded names, companion text files, factory matches and generated descriptions. Restart after changing banks.
+**NODALRED2X is an experimental build.** Copy one private 512 KiB Nord Lead 2X flash dump into `Native Instruments/VST/NODALRED2X.vst3/Contents/Resources/roms/`. See the [firmware guide](https://github.com/photogeen/maschine-vst-nodalred2x#installation) and [Nord Lead 2 factory bank import instructions](https://github.com/photogeen/maschine-vst-nodalred2x#import-nord-lead-2-programs). Use the latest shared PANEL Setup.html once for dynamic BANK and PRESET lists on PLAY. [Naming rules and custom labels](https://github.com/photogeen/maschine-vst-nodalred2x#how-names-work) cover embedded names, companion text files, factory matches and generated descriptions. Restart after changing banks.
 
 **MINI-JV requires your own [JV-880 v1.0.0 ROMs](https://github.com/photogeen/maschine-vst-mini-jv#roms-and-banks).** If your SD card already has the CreativeCave ROMs and index, keep them. Otherwise open the MINI-JV 0.3.2 `Setup.html` and select your five base files and any SR-JV80 cards you own (01–19). RD-500 is optional and needs both files. Back up and move the old ROM folder off the SD card before changing sets. You can do this together with panel setup below. For standard controls alone, leave the export field empty. Save and unpack the generated ZIP and merge its **Native Instruments** folder onto the card.
 
 ### Interactive PANEL · once for all instruments
 
-Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.3/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.4/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open `Setup.html` from the shared PANEL ZIP on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.

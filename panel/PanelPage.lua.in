@@ -347,7 +347,7 @@ local function bankTurn(self,key,inc,pos,count)
     if not p or inc==0 or count<2 then return end
     local dir=inc>0 and 1 or -1
     local delta=key.."Delta"
-    if self.Controller:getShiftPressed() and self[delta]~=dir then
+    if not self.JogTurning and self.Controller:getShiftPressed() and self[delta]~=dir then
         self[delta]=dir
         return
     end
@@ -2119,6 +2119,117 @@ function PanelPage:onScreenEncoder(i,inc)
     end
 end
 
+-- Only take the 4D wheel on a selector page. The two bars are part of
+-- the display, independent of the capacitive encoders and their list.
+local jogKeys={minijvp1="JV",jn106p1="JN",obxdp1="OB",soho101p1="SH",
+    jupe6p1="JU",dexedp1="DX",oxzygenp1="OX",dfiftyp1="DF",soniqts12p1="ST",
+    monep1="MO",nodalred2xp1="NR",model72p1="M72"}
+function PanelPage:jogLights()
+    if not self.JogLights and self.JogKey then
+        self.JogLights={}
+        for i=1,2 do
+            for state=0,1 do
+                local id=i*2+state
+                local w=NI.GUI.insertLabel(self.Screen.ScreenLeft,"JogLED"..id)
+                w:style("",state==1 and "JogBright" or "JogDark")
+                w:setNoAlign(true)
+                w:setPos(46+120*(i-1),HEAD_HEIGHT+230)
+                self.JogLights[id]=w
+            end
+        end
+    end
+    if not self.JogLights then return end
+    for i=1,2 do
+        local show=self.JogKey~=nil and i<=self.JogCount
+        self.JogLights[2*i]:setVisible(show and self.JogIndex~=i)
+        self.JogLights[2*i+1]:setVisible(show and self.JogIndex==i)
+    end
+end
+function PanelPage:jogPage(panel)
+    local c=panel and fivePick(panel,1)
+    local key=c and "CC" or jogKeys[panel]
+    if self.JogKey then self[self.JogKey.."Target"]=nil end
+    self.JogPending=nil
+    self.JogKey=key
+    self.JogCount=c and c.cap or ((key=="JU" or key=="SH" or key=="M72") and 1 or 2)
+    self.JogIndex=1
+    if key and self.JogOld==nil then
+        self.JogOld=NHLController:getJogWheelMode()
+        NHLController:setJogWheelMode(NI.HW.JOGWHEEL_MODE_CUSTOM)
+    elseif not key and self.JogOld~=nil then
+        if NHLController:getJogWheelMode()==NI.HW.JOGWHEEL_MODE_CUSTOM then
+            NHLController:setJogWheelMode(self.JogOld)
+        end
+        self.JogOld=nil
+    end
+    self:jogLights()
+end
+function PanelPage:onWheelDirection(pressed,button)
+    if not self.JogKey then return PageMaschine.onWheelDirection(self,pressed,button) end
+    if not pressed then return end
+    if button==NI.HW.BUTTON_WHEEL_LEFT or button==NI.HW.BUTTON_WHEEL_RIGHT then
+        self.JogIndex=button==NI.HW.BUTTON_WHEEL_LEFT and 1 or self.JogCount
+        NHLController:setJogWheelMode(NI.HW.JOGWHEEL_MODE_CUSTOM)
+        self:jogLights()
+    end
+end
+-- Wait for the previous selector to settle before changing the other
+-- one. A new bank may have a different number of programs.
+function PanelPage:jogDrain()
+    local key=self.JogKey
+    local q=self.JogPending
+    if not key or not q then return end
+    if q.slot~=NI.DATA.StateHelper.getFocusSlot(App) or NI.DATA.ParameterCache.getFocusPage(App)~=0 then
+        self.JogPending=nil return
+    end
+    local f=self[key.."Target"]
+    if f and f.i~=q.i then return end
+    self.JogPending=nil
+    local p=self.ParameterHandler.Parameters[q.i]
+    if not p or not self.ParameterHandler.Parameters[1] then return end
+    if key=="M72" then
+        local pos=f and f.target or number(p,18)
+        self.M72Target={i=1,param=p,slot=q.slot,tries=0,target=math.max(0,math.min(18,pos+q.steps))}
+        return
+    end
+    local dir=q.steps>0 and 1 or -1
+    local delta=key.."Delta"
+    -- Feed exactly one selector step per detent. Never mix in a partial
+    -- turn left over from a capacitive encoder, including in SHIFT mode.
+    for n=1,math.abs(q.steps) do
+        self[delta]=0
+        self.JogTurning=true
+        self:onScreenEncoder(q.i,dir*(self.Controller:getShiftPressed() and .20 or .10))
+        self.JogTurning=nil
+        self[delta]=0
+    end
+end
+function PanelPage:jogTick()
+    local f=self.M72Target
+    if f then
+        local p=self.ParameterHandler.Parameters[1]
+        local diff=f.target-number(f.param,18)
+        if self.JogKey~="M72" or p~=f.param or f.slot~=NI.DATA.StateHelper.getFocusSlot(App)
+            or diff==0 or f.tries>=24 then self.M72Target=nil
+        else
+            f.tries=f.tries+1
+            move(p,diff>0 and 1 or -1,f.tries<=3,true)
+        end
+    end
+    self:jogDrain()
+end
+function PanelPage:onWheel(inc)
+    if not self.JogKey or NHLController:getJogWheelMode()~=NI.HW.JOGWHEEL_MODE_CUSTOM then return false end
+    if inc==0 then return true end
+    local slot=NI.DATA.StateHelper.getFocusSlot(App)
+    local q=self.JogPending
+    local steps=(inc<0 and -1 or 1)*math.max(1,math.floor(math.abs(inc)+.5))
+    if q and q.slot==slot and q.i==self.JogIndex then steps=steps+q.steps end
+    self.JogPending={slot=slot,i=self.JogIndex,steps=steps}
+    self:jogDrain()
+    return true
+end
+
 function PanelPage:setPanel(Key)
 
     if Key=="dexed" then
@@ -2200,6 +2311,7 @@ function PanelPage:setPanel(Key)
     self:jnHide()
     self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:ccHide() self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:stHide() self.STTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
     self.Panel = Key
+    self:jogPage(Key)
     NHLController:setEncoderMode((Key=="minijvp1" or Key=="jn106p1" or Key=="obxdp1" or Key=="soho101p1" or fivePick(Key,1) or Key=="jupe6p1" or Key=="dexedp1" or Key=="oxzygenp1" or Key=="dfiftyp1" or Key=="soniqts12p1" or Key=="monep1" or Key=="nodalred2xp1") and NI.HW.ENC_MODE_NONE or NI.HW.ENC_MODE_CONTROL)
     local JV = string.match(Key, "^minijvp")
     local JN=string.match(Key,"^jn106p") or string.match(Key,"^obxdp") or string.match(Key,"^soho101p") or (fivePanel(Key) or string.match(Key,"^jupe6p") or string.match(Key,"^dexedp") or string.match(Key,"^oxzygenp") or string.match(Key,"^dfiftyp") or string.match(Key,"^soniqts12p") or string.match(Key,"^monep") or string.match(Key,"^nodalred2xp"))
@@ -2250,6 +2362,7 @@ function PanelPage:onShow(Show)
         self.JNTarget=nil self:obHide() self.OBTarget=nil self:shHide() self.SHTarget=nil self:ccHide() self:juHide() self.JUTarget=nil self:nrHide() self.NRTarget=nil self:dfHide() self.DFTarget=nil self:stHide() self.STTarget=nil self:moHide() self.MOTarget=nil self:oxHide() self.OXTarget=nil self:dxHide() self.DXTarget=nil
         self.JVFollow=nil
         self:jvClose()
+        self:jogPage(nil)
         NHLController:setEncoderMode(NI.HW.ENC_MODE_NONE)
 
     end
@@ -2593,6 +2706,7 @@ function PanelPage:onControllerTimer()
         if Key=="jn106" then self:jnFollow() self:jnDraw() else self.JNTarget=nil end
         if Key=="minijv" then self:jvBankFollow() self:jvFollow() else self.JVTarget=nil self.JVFollow=nil end
         self:setPanel(Key)
+        self:jogTick()
 
         for Index = 1, 8 do
             self.ParameterHandler.Parameters[Index] = NI.DATA.ParameterCache.getParameterByPosition(App, Index - 1)

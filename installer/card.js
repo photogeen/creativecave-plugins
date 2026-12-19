@@ -1,4 +1,4 @@
-import {NI,custom,zip,enc,check} from './setup.js'
+import {NI,custom,zip,enc,check} from './setup.js?v=panel-104'
 export const bytes=async f=>new Uint8Array(await f.arrayBuffer())
 export const sha=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('')
 const asBytes=x=>typeof x==='string'?enc.encode(x):x

@@ -1,6 +1,6 @@
-import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js'
-import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js'
-import {prepare} from './rom.js'
+import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js?v=panel-104'
+import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js?v=panel-104'
+import {prepare} from './rom.js?v=panel-104'
 const $=id=>document.getElementById(id)
 const de=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('de')
 const t=(a,b)=>de?a:b
@@ -238,7 +238,7 @@ function finish(removing=remove){
  if(!root)steps.push($('explain').textContent)
  steps.push(t('Karte sicher auswerfen, in die Maschine+ einsetzen und neu starten.','Safely eject the card, insert it into Maschine+ and restart.'))
  steps.push(t('Settings → System → Advanced → Custom VSTs aktivieren und RESCAN drücken.','Enable Settings → System → Advanced → Custom VSTs and press RESCAN.'))
- if(!removing&&$('panel').checked)steps.push(t('Custom Resources aktivieren und RELOAD drücken.','Enable Custom Resources and press RELOAD.'))
+ if(!removing&&$('panel').checked)steps.push(t('Custom Resources aktivieren und RELOAD drücken. Auf der ersten PANEL-Seite den 4D-Encoder nach links für BANK oder rechts für PATCH drücken. Pro Rastung wechselst du einen Eintrag.','Enable Custom Resources and press RELOAD. On the first PANEL page, press the 4D encoder left for BANK or right for PATCH. Turn one click per entry.'))
  if(!removing)steps.push(t('Im ersten Sound-Slot Instrument → VST3 → CreativeCave wählen.','In the first Sound slot choose Instrument → VST3 → CreativeCave.')+($('panel').checked?t(' Taste 4 öffnet PANEL.',' Button 4 opens PANEL.'):''))
  $('after').replaceChildren(...steps.map(s=>{const el=document.createElement('li');el.textContent=s;return el}))
  $('done').hidden=false

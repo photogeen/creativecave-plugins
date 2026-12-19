@@ -80,6 +80,8 @@ With MINI-JV, also choose your ROMs or existing catalog.tsv to keep patch names.
 Unpack the private ZIP and merge Native Instruments onto your SD card as above.
 The setup patches five host files. Back up or manually merge any other overlays.
 Enable Custom Resources and press RELOAD. Button 4 opens PANEL.
+On page 1, press the 4D encoder left for BANK or right for PATCH. Turn one
+click per entry. The green bar marks the active selector.
 
 Source, documentation and original licences are included in Source.
 {item['url']}/tree/{version}
