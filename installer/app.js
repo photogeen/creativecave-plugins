@@ -1,7 +1,7 @@
 import {inspectPlugin,inspectPanel} from './versions.js?v=versions-1'
 import {NI,romRoot,assets,assemble,zip,check,custom} from './setup.js?v=versions-1'
 import {file,folder,bytes,sha,builtin,download,plan,commit} from './card.js?v=versions-1'
-import {prepare,requirements,destination} from './rom.js?v=versions-1'
+import {prepare,requirements,destination} from './rom.js?v=jv-legacy-1'
 const $=id=>document.getElementById(id)
 const de=(new URLSearchParams(location.search).get('lang')||navigator.language).startsWith('de')
 const t=(a,b)=>de?a:b

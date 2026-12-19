@@ -119,6 +119,27 @@ function validM1(b){
  const end=b.indexOf(247,8)
  return b[0]===240&&b[1]===66&&(b[2]&240)===48&&b[3]===25&&b[4]===80&&end>=31512&&b.subarray(8,end).every(v=>v<128)
 }
+// Older MINI-JV imports kept descriptive names such as SR-JV80-01_Pop.bin.
+// Match the two-digit slot exactly. RD-500 uses a literal filename in the engine.
+export async function checkJVExpansions(root,rows,t){
+ const cards=new Map()
+ for(const f of await existing(root,romRoot+'expansions/')){
+   const id=f.name==='SR-JV80-RD500.bin'?'RD500':/^SR-JV80-(0[1-9]|1[0-9])(?:[ _].*)?\.[bB][iI][nN]$/.exec(f.name)?.[1]
+   if(!id)continue
+   if(!cards.has(id))cards.set(id,[])
+   cards.get(id).push(f)
+ }
+ for(let i=3;i<23;i++){
+   if(rows[i].length===1&&rows[i][0]==='Unavailable')continue
+   const id=i===22?'RD500':String(i-2).padStart(2,'0')
+   const found=cards.get(id)||[]
+   const path='expansions/SR-JV80-'+id+'.bin'
+   check(found.length<=1,t('Mehrere Dateien für denselben Steckplatz','Multiple files for the same slot')+' · '+found.map(f=>f.name).join(', '))
+   check(found.length,t('In catalog.tsv eingetragen, auf der SD-Karte fehlt','Listed in catalog.tsv but missing from the SD card')+' · '+path)
+   check(found[0].size===8388608,found[0].name+' · '+t('Erwartete Größe','Expected size')+' 8 MiB')
+   if(i===22)check((await file(root,romRoot+'rd500_patches.bin'))?.size===131072,t('Fehlt oder ungültig','Missing or invalid')+' · rd500_patches.bin · 128 KiB')
+ }
+}
 async function requiredFiles(root,name,files,t,report){
  const dir=destination(name),out={},jv=[],problems=[]
  const specs=requirements(name)
@@ -191,19 +212,13 @@ async function requiredFiles(root,name,files,t,report){
  if(name==='MINI-JV'){
    const saved=await file(root,romRoot+'catalog.tsv')
    const extras=[...files.values()].filter(f=>/^(SR-JV80-|rd500_).*\.bin$/i.test(f.name))
-   const issue=t('JV-Bänke auf der SD-Karte sichern und den bisherigen Ordner vor einem Bankwechsel entfernen.','Back up and move the existing JV folder off the card before changing banks.')
+   const issue=t('Für ein Update die Dateiauswahl leeren. Bereits installierte JV-Bänke bleiben erhalten.','Clear the file selection for an update. Existing JV banks will be preserved.')
    if(saved){
      check(!extras.length,issue)
      await assemble([],[saved])
      const rows=(await saved.text()).trimEnd().split(/\r?\n/).map(x=>x.split('\t'))
-     check(rows.slice(0,3).every(row=>row.length===64),'catalog.tsv · '+issue)
-     for(let i=3;i<23;i++){
-       if(rows[i].length===1&&rows[i][0]==='Unavailable')continue
-       const id=i===22?'RD500':String(i-2).padStart(2,'0')
-       const path='expansions/SR-JV80-'+id+'.bin'
-       check((await file(root,romRoot+path))?.size===8388608,path+' · '+issue)
-       if(i===22)check((await file(root,romRoot+'rd500_patches.bin'))?.size===131072,'rd500_patches.bin · '+issue)
-     }
+     check(rows.slice(0,3).every(row=>row.length===64),t('Ungültige Basisbänke in catalog.tsv','Invalid base banks in catalog.tsv'))
+     await checkJVExpansions(root,rows,t)
    }else{
      const built=await assemble([],[...jv,...extras])
      for(const [p,b] of Object.entries(built))if(p.startsWith(romRoot)&&!specs.some(s=>romRoot+s.path===p))out[p]=b
