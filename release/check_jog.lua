@@ -150,6 +150,7 @@ run("soho101",nil,55)
 run("jupe6",nil,40)
 run("jn106",3,63)
 run("obxd",1,63)
+assert(Five.chipcore.size==64 and #Five.chipcore.labels==64 and #Five.chipcore.pages==11)
 for k in pairs(Five) do run(k,1,63) end
 run("minijv",22,254)
 for _,k in ipairs({"dexed","oxzygen","soniqts12","mone","dfifty","nodalred2x"}) do run(k,2,31) end

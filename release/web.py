@@ -65,7 +65,7 @@ for item in catalog:
         raise ValueError('Bump version for '+item['name'])
     print(item['name'],sum(c['size'] for c in item['chunks']))
 panel=previous['panel']
-panel['version']='1.0.7'
+panel['version']='1.0.8'
 current=dict(lua=sha((root/'panel/PanelPage.lua.in').read_bytes()),css=sha((root/'panel/PanelPage.txt').read_bytes()))
 if panel['releases'].setdefault(panel['version'],current)!=current:
     raise ValueError('Bump PANEL version')

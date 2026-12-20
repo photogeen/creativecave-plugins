@@ -30,6 +30,9 @@ function ResourceHelper.model72Preview(Name, Kind)
             if Part:lower():gsub("[%s%-_]", "") == "nodalred2x" then
                 return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/NodalRed2x/"..Kind..".png"
             end
+            if Part:lower():gsub("[%s%-_]", "") == "chipcore" then
+                return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/ChipCore/"..Kind..".png"
+            end
             if Part:lower():gsub("[%s%-_]", "") == "profit5" then
                 return "/run/media/mmcblk0p1/Native Instruments/Maschine Resources/Custom/3.7.3/pictures/Maschine/HW/MH1071/Profit5/"..Kind..".png"
             end

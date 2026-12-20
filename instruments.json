@@ -185,5 +185,16 @@
     "license": "GPL-3.0-or-later",
     "url": "https://github.com/photogeen/maschine-vst-profit-08",
     "src": "https://github.com/sd88me/mpc-vst-profit8"
+  },
+  {
+    "name": "CHIPCORE",
+    "needsROM": false,
+    "version": "0.1.0",
+    "kind": "Chiptune synthesizer",
+    "desc": "Switch between eleven sound engines, from handheld pulse waves to four-operator FM. Build tracker patterns, animate notes with three macro lanes and bend the circuit. No ROMs required.",
+    "spec": "64 factory presets · 11 pages",
+    "license": "MIT",
+    "url": "https://github.com/photogeen/maschine-vst-chipcore",
+    "src": "https://github.com/GreasyCratez/ChipCore"
   }
 ]

@@ -23,6 +23,7 @@ Bar#PanelTable
     panel-ms20xxl: url("Maschine/HW/MH1071/MS20XXL/ms20xxlp1-left.png");
     panel-ju08: url("Maschine/HW/MH1071/Ju08/ju08p1-left.png");
     panel-profit5: url("Maschine/HW/MH1071/Profit5/profit5p1-left.png");
+    panel-chipcore: url("Maschine/HW/MH1071/ChipCore/chipcorep1-left.png");
     panel-soho101: url("Maschine/HW/MH1071/Soho101/soho101p1-left.png");
     panel-obxd: url("Maschine/HW/MH1071/OBXd/obxdp1-left.png");
     panel-jn106: url("Maschine/HW/MH1071/JN106/jn106p1-left.png");
@@ -2456,3 +2457,129 @@ Label#PanelKnob8[panel=profit08p14] { width: 110; height: 124; image: url("Masch
 
 Label.JogBright { width: 28; height: 5; background-color: rgb(114,255,86); }
 Label.JogDark { width: 28; height: 5; background-color: rgb(45,53,43); }
+
+Label.CHPicker { width: 480; height: 237; image: url("Maschine/HW/MH1071/ChipCore/picker.png"); }
+Label.CHTitle { width: 352; height: 28; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(132,255,162); horizontal-alignment: center; vertical-alignment: center; }
+Label.CHRow { width: 442; height: 26; font-name: $fontPragmatica; font-size: 17; foreground-color: rgb(132,255,162); horizontal-alignment: center; vertical-alignment: center; }
+Label.CHCurrent { width: 442; height: 26; font-name: $fontPragmatica; font-size: 19; foreground-color: rgb(10,26,14); horizontal-alignment: center; vertical-alignment: center; }
+Label.PanelValue[panel=chipcorep1] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep1] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep1-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep1] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep1-right.png"); }
+Label#PanelKnob1[panel=chipcorep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/wheel.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/cart.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/lane.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/stack.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep1] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep2] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep2] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep2-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep2] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep2-right.png"); }
+Label#PanelKnob1[panel=chipcorep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep2] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep3] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep3] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep3-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep3] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep3-right.png"); }
+Label#PanelKnob1[panel=chipcorep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep3] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep4] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep4] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep4-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep4] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep4-right.png"); }
+Label#PanelKnob1[panel=chipcorep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/key.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep4] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/key.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep5] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep5] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep5-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep5] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep5-right.png"); }
+Label#PanelKnob1[panel=chipcorep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep5] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep6] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep6] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep6-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep6] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep6-right.png"); }
+Label#PanelKnob1[panel=chipcorep6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep6] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep7] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep7] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep7-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep7] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep7-right.png"); }
+Label#PanelKnob1[panel=chipcorep7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep7] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep8] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep8] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep8-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep8] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep8-right.png"); }
+Label#PanelKnob1[panel=chipcorep8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep8] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/slider.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep9] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep9] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep9-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep9] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep9-right.png"); }
+Label#PanelKnob1[panel=chipcorep9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep9] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep10] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep10] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep10-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep10] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep10-right.png"); }
+Label#PanelKnob1[panel=chipcorep10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dip.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dip.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dip.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dip.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dip.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dip.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dip.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep10] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dip.png"); animations: 64; }
+Label.PanelValue[panel=chipcorep11] { foreground-color: rgb(132,255,162); font-size: 15; width: 100; }
+Label#PanelBackgroundLeft[panel=chipcorep11] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep11-left.png"); }
+Label#PanelBackgroundRight[panel=chipcorep11] { image: url("Maschine/HW/MH1071/ChipCore/chipcorep11-right.png"); }
+Label#PanelKnob1[panel=chipcorep11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob2[panel=chipcorep11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob3[panel=chipcorep11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob4[panel=chipcorep11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob5[panel=chipcorep11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob6[panel=chipcorep11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob7[panel=chipcorep11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/dial.png"); animations: 64; }
+Label#PanelKnob8[panel=chipcorep11] { width: 110; height: 124; image: url("Maschine/HW/MH1071/ChipCore/key.png"); animations: 64; }

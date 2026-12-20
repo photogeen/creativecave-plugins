@@ -1,6 +1,6 @@
 # CreativeCave Plugins
 
-CreativeCave ports instruments by [Lichthaus](https://github.com/lichthaus), [eldontyrellcorp](https://github.com/eldontyrellcorp), [sunskiefer](https://github.com/sunskiefer), [rommix0](https://github.com/rommix0), [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
+CreativeCave ports instruments by [Lichthaus](https://github.com/lichthaus), [eldontyrellcorp](https://github.com/eldontyrellcorp), [sunskiefer](https://github.com/sunskiefer), [rommix0](https://github.com/rommix0), [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann), [GreasyCratez](https://github.com/GreasyCratez) and [saustin2010](https://github.com/saustin2010) to **standalone Maschine+**. Each Linux VST3 has a panel designed for two displays, eight touch-sensitive encoders and the buttons above them.
 
 [Install with Chrome](https://photogeen.github.io/creativecave-plugins/installer/) · [Open the gallery](https://photogeen.github.io/creativecave-plugins/) · [Installation](#installation)
 
@@ -140,6 +140,14 @@ Play Prophet ’08 programs with two oscillator sections, four LFOs and a gated 
 
 **16 starters or 256 programs · 14 pages** · GPL-3.0-or-later · [Download SD ZIP](https://github.com/photogeen/maschine-vst-profit-08/releases/download/v0.1.0/Profit-08-0.1.0-MaschinePlus.zip) · [Original project](https://github.com/sd88me/mpc-vst-profit8)
 
+## [CHIPCORE](https://github.com/photogeen/maschine-vst-chipcore)
+
+[![CHIPCORE panel](images/CHIPCORE.png)](https://github.com/photogeen/maschine-vst-chipcore)
+
+Switch between eleven sound engines, from handheld pulse waves to four-operator FM. Build tracker patterns, animate notes with three macro lanes and bend the circuit. No ROMs required.
+
+**64 factory presets · 11 pages** · MIT · [Download SD ZIP](https://github.com/photogeen/maschine-vst-chipcore/releases/download/v0.1.0/CHIPCORE-0.1.0-MaschinePlus.zip) · [Original project](https://github.com/GreasyCratez/ChipCore)
+
 ## Installation
 
 **Maschine+ · NativeOS 2.4 · Maschine 3.7.3**
@@ -153,13 +161,13 @@ Play Prophet ’08 programs with two oscillator sections, four LFOs and a gated 
 3. For MINI-JV, NODALRED2X, M-ONE, D-FIFTY or soniq-TS12, follow **Add required files** under each selected instrument. The checklist shows the destination, file names, sizes and which files are already on your card. Add your own files or ZIPs in the matching box. Files are checked locally. Missing or invalid requirements block the entire selection until corrected or deselected. ZIP mode requires all files because the installer cannot read your card. Choose **Install on SD card** and wait for verification.
 4. Safely eject the card, insert it into Maschine+ and restart. Enable **Custom VSTs → RESCAN** and, if selected, **Custom Resources → RELOAD**. In the first Sound slot choose **Instrument → VST3 → CreativeCave**. Button 4 opens PANEL.
 
-### PANEL 1.0.7 · 4D encoder
+### PANEL 1.0.8 · 4D encoder
 
-PATCH and PRESET respond immediately across all 17 instruments. All twelve instruments with BANK use the same adaptive control. MINI-JV skips cards that are not installed. The BANK knob and 4D encoder use the same bank positions.
+PANEL 1.0.8 adds CHIPCORE. PATCH and PRESET respond immediately across all 18 instruments. All twelve instruments with BANK use the same adaptive control. MINI-JV skips cards that are not installed. The BANK knob and 4D encoder use the same bank positions.
 
 Open **PANEL** with button 4 and go to the first parameter page. Press the 4D encoder **left for BANK** or **right for PATCH/PRESET**. A green bar under the selected control shows what turning the wheel will change. Each click moves one entry, even with SHIFT held. Instruments with a single selector start on PRESET. Turn the corresponding touch encoder to browse directly. Hold SHIFT for finer control on the touch encoders.
 
-**Already installed?** Save your project and back up your card. If the installer detects an older shared PANEL, leave **Interactive PANEL** enabled with no instruments selected and choose **Update PANEL only**. This requires the 3.7.3 export. Alternatively, use the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.7/CreativeCave-PANEL.zip) below. Run **Custom Resources → RELOAD** on Maschine+. One update covers every instrument. Use the latest shared Setup.html if an older instrument ZIP includes a previous version.
+**Already installed?** Save your project and back up your card. If the installer detects an older shared PANEL, leave **Interactive PANEL** enabled with no instruments selected and choose **Update PANEL only**. This requires the 3.7.3 export. Alternatively, use the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.8/CreativeCave-PANEL.zip) below. Run **Custom Resources → RELOAD** on Maschine+. One update covers every instrument. Use the latest shared Setup.html if an older instrument ZIP includes a previous version.
 
 ### Check the SD card for updates
 
@@ -199,7 +207,7 @@ If Chrome cannot write to your card, choose **Create ZIP instead**. Select the e
 
 ### Interactive PANEL · once for all instruments
 
-Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.7/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
+Download the [shared PANEL ZIP](https://github.com/photogeen/creativecave-plugins/releases/download/panel-1.0.8/CreativeCave-PANEL.zip), unzip it and run **Setup.html** once, even if you have an earlier panel. This setup supports all instruments. Keep it when adding older instruments. The VST3 works with standard Maschine controls without a resource export.
 
 1. Choose **Custom Resources → EXPORT** and open `Setup.html` from the shared PANEL ZIP on your computer. It works offline in a current desktop browser. No terminal or Python is required.
 2. Select the SD card’s `Native Instruments/Maschine Resources/Built-in/3.7.3` folder. For MINI-JV, also select your own ROMs or your existing `catalog.tsv` to preserve the patch list.
@@ -217,7 +225,7 @@ Setup uses your local copy of five NI host files to add the PANEL button and bro
 
 ### Credits and reuse
 
-Thank you to [rommix0](https://github.com/rommix0), [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
+Thank you to [rommix0](https://github.com/rommix0), [Michi71](https://github.com/Michi71), [sd88me](https://github.com/sd88me), [saustin2010](https://github.com/saustin2010), [3dthc](https://github.com/3dthc/OxZygen), [Fullban](https://github.com/fullbann), [GreasyCratez](https://github.com/GreasyCratez) and the original synth developers linked above. Each instrument has its own licence. MINI-JV is non-commercial only. The gallery shows rendered Maschine+ panels and the images retain their respective project terms. The installer and panel integration adapt the inMusic NI Lab example under the [MIT notice](panel/LICENSE.txt). NI host files must come from your own export. This independent project is unaffiliated with the manufacturers.
 
 ### Adding instruments
 
